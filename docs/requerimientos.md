@@ -36,8 +36,8 @@
 | Código | Tema | Se cumple cuando |
 | --- | --- | --- |
 | RNF-01 | Permisos | Cada ruta de la API rechaza los roles que no corresponden, con prueba automática |
-| RNF-02 | Seguridad | Sesión, CSRF, contraseñas y cabeceras cumplen la sección Seguridad del plan |
-| RNF-03 | Privacidad | Solo se guardan nombre y correo del personal; ningún dato de estudiantes |
+| RNF-02 | Seguridad | La sesión usa cookie HttpOnly, Secure y SameSite; todo cambio exige token CSRF; las contraseñas se guardan con hash y el servidor envía cabeceras de seguridad |
+| RNF-03 | Privacidad | Del personal se guarda nombre, correo, autoría de los cambios e IP de los ingresos fallidos; ningún dato de estudiantes |
 | RNF-04 | Rendimiento | El listado muestra 50 registros en menos de 2 segundos en un celular con 4G |
 | RNF-05 | Accesibilidad | Se usa completo con teclado y cumple contraste WCAG AA |
 | RNF-06 | Compatibilidad | Funciona desde 360 px de ancho, en Chrome, Edge, Firefox y Safari actuales |
