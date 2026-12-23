@@ -8,17 +8,17 @@ La norma de referencia es la Ley 8968 de Costa Rica, Protección de la Persona f
 
 «Todos los roles» son Admin, Profesor y Administración, siempre con la sesión iniciada.
 
-| Dato | Para qué se usa | Quién lo ve | Cuánto se guarda |
-| --- | --- | --- | --- |
-| Nombre | Identificar a la persona en los registros y el historial | Todos los roles | Mientras el sistema esté en uso |
-| Correo | Ingresar al sistema | Admin y la propia persona | Mientras el sistema esté en uso |
-| Contraseña (solo el hash) | Comprobar la contraseña al ingresar | Nadie en pantalla | Hasta que se cambia; el hash nuevo reemplaza al anterior |
-| Rol | Definir los permisos; en el historial, mostrar con qué rol se hizo cada cambio | El de la cuenta, Admin y la propia persona; el del historial, todos los roles | Mientras el sistema esté en uso |
-| Último ingreso | Saber si una cuenta se usa | Admin | Hasta el siguiente ingreso, que lo reemplaza |
-| Quién registró, procesó o anuló cada producción | Saber quién es responsable y aplicar los permisos | Todos los roles | Mientras el sistema esté en uso |
-| Quién cambió cada producción, y cuándo | Dejar rastro de cada cambio | Todos los roles | Mientras el sistema esté en uso |
-| Quién cerró cada mes, y cuándo | Dejar rastro del cierre | Admin | Mientras el sistema esté en uso |
-| Correo e IP de los ingresos fallidos | Frenar a quien prueba contraseñas | Nadie en pantalla | 24 horas |
+| Dato                                            | Para qué se usa                                                                | Quién lo ve                                                                   | Cuánto se guarda                                         |
+| ----------------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Nombre                                          | Identificar a la persona en los registros y el historial                       | Todos los roles                                                               | Mientras el sistema esté en uso                          |
+| Correo                                          | Ingresar al sistema                                                            | Admin y la propia persona                                                     | Mientras el sistema esté en uso                          |
+| Contraseña (solo el hash)                       | Comprobar la contraseña al ingresar                                            | Nadie en pantalla                                                             | Hasta que se cambia; el hash nuevo reemplaza al anterior |
+| Rol                                             | Definir los permisos; en el historial, mostrar con qué rol se hizo cada cambio | El de la cuenta, Admin y la propia persona; el del historial, todos los roles | Mientras el sistema esté en uso                          |
+| Último ingreso                                  | Saber si una cuenta se usa                                                     | Admin                                                                         | Hasta el siguiente ingreso, que lo reemplaza             |
+| Quién registró, procesó o anuló cada producción | Saber quién es responsable y aplicar los permisos                              | Todos los roles                                                               | Mientras el sistema esté en uso                          |
+| Quién cambió cada producción, y cuándo          | Dejar rastro de cada cambio                                                    | Todos los roles                                                               | Mientras el sistema esté en uso                          |
+| Quién cerró cada mes, y cuándo                  | Dejar rastro del cierre                                                        | Admin                                                                         | Mientras el sistema esté en uso                          |
+| Correo e IP de los ingresos fallidos            | Frenar a quien prueba contraseñas                                              | Nadie en pantalla                                                             | 24 horas                                                 |
 
 El hash es un texto calculado a partir de la contraseña; la contraseña nunca se guarda. «Nadie en pantalla» no significa que nadie pueda leerlo: quien administra el servidor tiene acceso a la base de datos.
 

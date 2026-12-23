@@ -13,13 +13,13 @@ Web application for recording and reviewing agro-industrial production at an edu
 
 ## Roles
 
-| | Admin | Professor | Administration |
-|---|:---:|:---:|:---:|
-| Record productions | Yes | Yes | Yes |
-| Edit any production | Yes | Own only | Yes |
-| Manage products, sections, users | Yes | No | No |
-| Reset passwords | Yes | No | No |
-| View and export reports | No | No | Yes |
+|                                  | Admin | Professor | Administration |
+| -------------------------------- | :---: | :-------: | :------------: |
+| Record productions               |  Yes  |    Yes    |      Yes       |
+| Edit any production              |  Yes  | Own only  |      Yes       |
+| Manage products, sections, users |  Yes  |    No     |       No       |
+| Reset passwords                  |  Yes  |    No     |       No       |
+| View and export reports          |  No   |    No     |      Yes       |
 
 Permissions are enforced server-side on every page, not by hiding links.
 
