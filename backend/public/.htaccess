@@ -1,0 +1,39 @@
+# Lleva a index.php todos los pedidos que recibe la API en Apache.
+#
+# IMPORTANTE: sin mod_rewrite la API no enruta, porque Apache se salta todo este
+# bloque. Tampoco enruta si el servidor ignora los .htaccess (AllowOverride None)
+# o si tiene apagado FollowSymLinks, que mod_rewrite exige y que viene encendido.
+# Hay que confirmar las tres cosas con el encargado de sistemas del colegio antes
+# de publicar.
+<IfModule mod_rewrite.c>
+  # backend/.htaccess cierra toda la carpeta backend/; aquí se vuelve a abrir
+  # solo esta, que es la única que debe verse desde la web.
+  <IfModule mod_authz_core.c>
+    # Apache 2.4 o más.
+    Require all granted
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    # Apache 2.2, que no conoce Require all.
+    Order allow,deny
+    Allow from all
+  </IfModule>
+
+  # Que nadie pueda ver la lista de archivos de una carpeta.
+  Options -Indexes
+
+  # La entrada es siempre index.php, aunque el servidor prefiera otro nombre,
+  # como index.html.
+  DirectoryIndex index.php
+
+  # Viene apagado: sin esta línea, las reglas de abajo no se aplican.
+  RewriteEngine On
+
+  # Un archivo que existe se entrega tal cual. También evita un ciclo: después
+  # de pasar a index.php, Apache vuelve a revisar estas reglas.
+  RewriteCond %{REQUEST_FILENAME} !-f
+
+  # Es un paso interno, sin redirigir (sin R): la dirección no cambia y PHP
+  # recibe en REQUEST_URI la ruta original, que es la que lee Request. Los
+  # filtros (?page=2) se conservan solos. L termina aquí la revisión.
+  RewriteRule ^ index.php [L]
+</IfModule>
