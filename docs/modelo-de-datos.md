@@ -61,6 +61,7 @@ erDiagram
         int id PK
         int production_id FK
         int user_id FK
+        varchar user_name
         enum user_role
         enum action
         longtext changes
@@ -190,13 +191,18 @@ Historial de cada producción: una fila por acción.
 | `id` | INT UNSIGNED | Sí | Llave primaria |
 | `production_id` | INT UNSIGNED | Sí | Qué producción cambió; apunta a `productions` |
 | `user_id` | INT UNSIGNED | Sí | Quién hizo el cambio; apunta a `users` |
+| `user_name` | VARCHAR(100) | Sí | Nombre que tenía al hacer el cambio, aunque después se corrija en `users` |
 | `user_role` | ENUM(`admin`, `professor`, `administration`) | Sí | Rol que tenía al hacer el cambio, aunque después sea otro |
 | `action` | ENUM(`create`, `update`, `void`) | Sí | Si registró, editó o anuló |
 | `changes` | LONGTEXT | Sí | JSON con cada campo, su valor anterior y el nuevo |
 | `reason` | VARCHAR(500) | No | Motivo; obligatorio al anular y en meses cerrados |
 | `created_at` | DATETIME | Sí | Cuándo se hizo el cambio |
 
-`changes` usa `LONGTEXT` porque MySQL y MariaDB no guardan igual el tipo `JSON`. La API revisa que el contenido sea válido.
+`changes` usa `LONGTEXT` porque MySQL y MariaDB no guardan igual el tipo `JSON`. La API revisa que el contenido sea válido. Lo que lleva depende de la acción:
+
+- **Al registrar:** los valores iniciales, con el anterior vacío.
+- **Al editar:** solo los campos que cambiaron.
+- **Al anular:** una lista vacía, porque el motivo va en `reason`.
 
 ### `month_closings`
 
@@ -226,7 +232,7 @@ Productos, unidades, secciones y cuentas se desactivan; las producciones se anul
 
 Lo inactivo no se ofrece en registros nuevos, pero los que ya lo usan lo conservan, también al editarlos. Una producción anulada sigue visible y deja de contar en los reportes.
 
-La excepción son los intentos fallidos de ingreso: son datos temporales y solo importan los recientes.
+La excepción son los intentos fallidos de ingreso: los que tienen más de 24 horas se borran solos, porque solo importan los recientes.
 
 ### El código sale del `id`
 
@@ -239,6 +245,15 @@ Puede haber saltos en la numeración: si un registro falla al guardarse, la base
 ### La unidad se copia al registrar
 
 Al registrar, `unit_id` se copia de la unidad habitual del producto. Si después cambia la unidad del producto, los registros viejos no cambian. Sin esa copia, 20 litros podrían pasar a leerse como 20 kilogramos.
+
+Al editar, depende de si cambia el producto:
+
+- **Si cambia,** `unit_id` pasa a la unidad habitual del producto nuevo y la cantidad se valida otra vez, porque esa unidad puede no aceptar decimales. El historial guarda los dos cambios: el producto y la unidad.
+- **Si no cambia,** `unit_id` tampoco, aunque el producto ya tenga otra unidad habitual.
+
+### Una unidad con decimales en uso los conserva
+
+`allows_decimals` no se puede quitar si ya hay producciones con decimales en esa unidad. Si se quitara, esas cantidades quedarían contra la regla de su propia unidad.
 
 ### El estado se calcula
 
