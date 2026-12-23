@@ -1,0 +1,48 @@
+name: Reportar un error
+description: Algo no funciona como debería.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **No pegues contraseñas ni datos personales.** Este reporte es público; revisa también las capturas de pantalla.
+  - type: textarea
+    id: actual
+    attributes:
+      label: Qué pasó
+      description: Si apareció un mensaje de error, cópialo tal como salió.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Qué se esperaba
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo
+      placeholder: |
+        1. Entrar a...
+        2. Presionar...
+        3. Aparece...
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Rol con el que ocurrió
+      options:
+        - Admin
+        - Profesor
+        - Administración
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Dispositivo y navegador
+      placeholder: Celular Android, Chrome
+    validations:
+      required: true

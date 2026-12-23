@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Reportar una vulnerabilidad
+    url: https://github.com/paulina-rc/Production-Manager/security/advisories/new
+    about: NO la reportes en un issue público. Usa este formulario privado.
