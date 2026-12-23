@@ -4,15 +4,15 @@ Este documento dice qué puede hacer cada rol en Control de Producciones y quié
 
 ## Acciones por rol
 
-| Acción | Admin | Profesor | Administración |
-| --- | --- | --- | --- |
-| Ver producciones | Todas | Todas | Todas |
-| Registrar producciones | Sí | Sí | Sí |
-| Editar y anular producciones | Todas | Solo las que registró | Todas |
-| Cerrar un mes | Sí | No | No |
-| Cambiar registros de un mes cerrado, con motivo | Sí | No | No |
-| Ver y exportar reportes | Sí | No | Sí |
-| Administrar productos, unidades, secciones y cuentas | Sí | No | No |
+| Acción                                               | Admin | Profesor              | Administración |
+| ---------------------------------------------------- | ----- | --------------------- | -------------- |
+| Ver producciones                                     | Todas | Todas                 | Todas          |
+| Registrar producciones                               | Sí    | Sí                    | Sí             |
+| Editar y anular producciones                         | Todas | Solo las que registró | Todas          |
+| Cerrar un mes                                        | Sí    | No                    | No             |
+| Cambiar registros de un mes cerrado, con motivo      | Sí    | No                    | No             |
+| Ver y exportar reportes                              | Sí    | No                    | Sí             |
+| Administrar productos, unidades, secciones y cuentas | Sí    | No                    | No             |
 
 El historial guarda el nombre y el rol de quien hizo cada cambio.
 

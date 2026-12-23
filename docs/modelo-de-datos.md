@@ -93,92 +93,92 @@ Los tipos funcionan igual en MySQL y en MariaDB. Los `id` los asigna la base en 
 
 Personas con cuenta en el sistema.
 
-| Columna | Tipo | Obligatoria | Para qué sirve |
-| --- | --- | --- | --- |
-| `id` | INT UNSIGNED | Sí | Llave primaria |
-| `full_name` | VARCHAR(100) | Sí | Nombre que se muestra en registros e historial |
-| `email` | VARCHAR(150) | Sí | Correo para ingresar; único |
-| `password_hash` | VARCHAR(255) | Sí | Hash de la contraseña; la contraseña nunca se guarda |
-| `role` | ENUM(`admin`, `professor`, `administration`) | Sí | Rol que define los permisos |
-| `is_active` | TINYINT(1) | Sí | Si la cuenta puede usar el sistema |
-| `must_change_password` | TINYINT(1) | Sí | Si debe cambiar la contraseña al entrar |
-| `temporary_password_expires_at` | DATETIME | No | Cuándo vence la contraseña temporal; vacía si no hay una |
-| `session_version` | INT UNSIGNED | Sí | Sube al cambiar la contraseña y cierra las demás sesiones |
-| `last_login_at` | DATETIME | No | Último ingreso; vacía si nunca ha entrado |
-| `created_at` | DATETIME | Sí | Cuándo se creó |
-| `updated_at` | DATETIME | Sí | Cuándo se modificó por última vez |
+| Columna                         | Tipo                                         | Obligatoria | Para qué sirve                                            |
+| ------------------------------- | -------------------------------------------- | ----------- | --------------------------------------------------------- |
+| `id`                            | INT UNSIGNED                                 | Sí          | Llave primaria                                            |
+| `full_name`                     | VARCHAR(100)                                 | Sí          | Nombre que se muestra en registros e historial            |
+| `email`                         | VARCHAR(150)                                 | Sí          | Correo para ingresar; único                               |
+| `password_hash`                 | VARCHAR(255)                                 | Sí          | Hash de la contraseña; la contraseña nunca se guarda      |
+| `role`                          | ENUM(`admin`, `professor`, `administration`) | Sí          | Rol que define los permisos                               |
+| `is_active`                     | TINYINT(1)                                   | Sí          | Si la cuenta puede usar el sistema                        |
+| `must_change_password`          | TINYINT(1)                                   | Sí          | Si debe cambiar la contraseña al entrar                   |
+| `temporary_password_expires_at` | DATETIME                                     | No          | Cuándo vence la contraseña temporal; vacía si no hay una  |
+| `session_version`               | INT UNSIGNED                                 | Sí          | Sube al cambiar la contraseña y cierra las demás sesiones |
+| `last_login_at`                 | DATETIME                                     | No          | Último ingreso; vacía si nunca ha entrado                 |
+| `created_at`                    | DATETIME                                     | Sí          | Cuándo se creó                                            |
+| `updated_at`                    | DATETIME                                     | Sí          | Cuándo se modificó por última vez                         |
 
 ### `login_attempts`
 
 Intentos fallidos de ingreso, para frenar a quien prueba contraseñas. No apunta a `users` porque también cuenta correos sin cuenta.
 
-| Columna | Tipo | Obligatoria | Para qué sirve |
-| --- | --- | --- | --- |
-| `id` | INT UNSIGNED | Sí | Llave primaria |
-| `email` | VARCHAR(150) | Sí | Correo que se escribió, exista o no |
-| `ip` | VARCHAR(45) | Sí | Dirección desde donde se intentó; alcanza para IPv4 e IPv6 |
-| `created_at` | DATETIME | Sí | Cuándo ocurrió; permite contar solo los recientes |
+| Columna      | Tipo         | Obligatoria | Para qué sirve                                             |
+| ------------ | ------------ | ----------- | ---------------------------------------------------------- |
+| `id`         | INT UNSIGNED | Sí          | Llave primaria                                             |
+| `email`      | VARCHAR(150) | Sí          | Correo que se escribió, exista o no                        |
+| `ip`         | VARCHAR(45)  | Sí          | Dirección desde donde se intentó; alcanza para IPv4 e IPv6 |
+| `created_at` | DATETIME     | Sí          | Cuándo ocurrió; permite contar solo los recientes          |
 
 ### `units`
 
 Unidades en que se mide lo producido.
 
-| Columna | Tipo | Obligatoria | Para qué sirve |
-| --- | --- | --- | --- |
-| `id` | INT UNSIGNED | Sí | Llave primaria |
-| `name` | VARCHAR(50) | Sí | Nombre de la unidad; único |
-| `symbol` | VARCHAR(10) | Sí | Abreviatura que acompaña a la cantidad; única |
-| `allows_decimals` | TINYINT(1) | Sí | Si la cantidad puede llevar decimales |
-| `is_active` | TINYINT(1) | Sí | Si se puede elegir |
-| `created_at` | DATETIME | Sí | Cuándo se creó |
-| `updated_at` | DATETIME | Sí | Cuándo se modificó por última vez |
+| Columna           | Tipo         | Obligatoria | Para qué sirve                                |
+| ----------------- | ------------ | ----------- | --------------------------------------------- |
+| `id`              | INT UNSIGNED | Sí          | Llave primaria                                |
+| `name`            | VARCHAR(50)  | Sí          | Nombre de la unidad; único                    |
+| `symbol`          | VARCHAR(10)  | Sí          | Abreviatura que acompaña a la cantidad; única |
+| `allows_decimals` | TINYINT(1)   | Sí          | Si la cantidad puede llevar decimales         |
+| `is_active`       | TINYINT(1)   | Sí          | Si se puede elegir                            |
+| `created_at`      | DATETIME     | Sí          | Cuándo se creó                                |
+| `updated_at`      | DATETIME     | Sí          | Cuándo se modificó por última vez             |
 
 ### `products`
 
 Productos que se pueden registrar.
 
-| Columna | Tipo | Obligatoria | Para qué sirve |
-| --- | --- | --- | --- |
-| `id` | INT UNSIGNED | Sí | Llave primaria |
-| `name` | VARCHAR(150) | Sí | Nombre del producto; único |
-| `default_unit_id` | INT UNSIGNED | Sí | Unidad habitual; apunta a `units` |
-| `is_active` | TINYINT(1) | Sí | Si se puede elegir en un registro nuevo |
-| `created_at` | DATETIME | Sí | Cuándo se creó |
-| `updated_at` | DATETIME | Sí | Cuándo se modificó por última vez |
+| Columna           | Tipo         | Obligatoria | Para qué sirve                          |
+| ----------------- | ------------ | ----------- | --------------------------------------- |
+| `id`              | INT UNSIGNED | Sí          | Llave primaria                          |
+| `name`            | VARCHAR(150) | Sí          | Nombre del producto; único              |
+| `default_unit_id` | INT UNSIGNED | Sí          | Unidad habitual; apunta a `units`       |
+| `is_active`       | TINYINT(1)   | Sí          | Si se puede elegir en un registro nuevo |
+| `created_at`      | DATETIME     | Sí          | Cuándo se creó                          |
+| `updated_at`      | DATETIME     | Sí          | Cuándo se modificó por última vez       |
 
 ### `sections`
 
 Secciones de cada curso lectivo. `name` y `school_year` son únicos juntos: la 10-1 de 2026 y la de 2027 son dos secciones.
 
-| Columna | Tipo | Obligatoria | Para qué sirve |
-| --- | --- | --- | --- |
-| `id` | INT UNSIGNED | Sí | Llave primaria |
-| `name` | VARCHAR(20) | Sí | Nombre de la sección, por ejemplo 10-1 |
-| `school_year` | SMALLINT UNSIGNED | Sí | Curso lectivo, por ejemplo 2026 |
-| `is_active` | TINYINT(1) | Sí | Si se puede elegir en un registro nuevo |
-| `created_at` | DATETIME | Sí | Cuándo se creó |
-| `updated_at` | DATETIME | Sí | Cuándo se modificó por última vez |
+| Columna       | Tipo              | Obligatoria | Para qué sirve                          |
+| ------------- | ----------------- | ----------- | --------------------------------------- |
+| `id`          | INT UNSIGNED      | Sí          | Llave primaria                          |
+| `name`        | VARCHAR(20)       | Sí          | Nombre de la sección, por ejemplo 10-1  |
+| `school_year` | SMALLINT UNSIGNED | Sí          | Curso lectivo, por ejemplo 2026         |
+| `is_active`   | TINYINT(1)        | Sí          | Si se puede elegir en un registro nuevo |
+| `created_at`  | DATETIME          | Sí          | Cuándo se creó                          |
+| `updated_at`  | DATETIME          | Sí          | Cuándo se modificó por última vez       |
 
 ### `productions`
 
 Cada producción registrada.
 
-| Columna | Tipo | Obligatoria | Para qué sirve |
-| --- | --- | --- | --- |
-| `id` | INT UNSIGNED | Sí | Llave primaria; de aquí sale el código |
-| `production_date` | DATE | Sí | Día en que se produjo, sin hora |
-| `product_id` | INT UNSIGNED | Sí | Qué se produjo; apunta a `products` |
-| `section_id` | INT UNSIGNED | Sí | Con qué sección; apunta a `sections` |
-| `quantity` | DECIMAL(10,2) | Sí | Cuánto se produjo; guarda el valor exacto, sin redondeos |
-| `unit_id` | INT UNSIGNED | Sí | Unidad de la cantidad, copiada del producto; apunta a `units` |
-| `raw_materials` | TEXT | Sí | Materia prima usada |
-| `registered_by` | INT UNSIGNED | Sí | Quién la registró; apunta a `users` |
-| `processed_by` | INT UNSIGNED | Sí | Quién la procesó; apunta a `users` |
-| `created_at` | DATETIME | Sí | Cuándo se registró |
-| `updated_at` | DATETIME | Sí | Cuándo se modificó por última vez |
-| `voided_at` | DATETIME | No | Cuándo se anuló; vacía si no está anulada |
-| `voided_by` | INT UNSIGNED | No | Quién la anuló; apunta a `users` |
-| `void_reason` | VARCHAR(500) | No | Por qué se anuló |
+| Columna           | Tipo          | Obligatoria | Para qué sirve                                                |
+| ----------------- | ------------- | ----------- | ------------------------------------------------------------- |
+| `id`              | INT UNSIGNED  | Sí          | Llave primaria; de aquí sale el código                        |
+| `production_date` | DATE          | Sí          | Día en que se produjo, sin hora                               |
+| `product_id`      | INT UNSIGNED  | Sí          | Qué se produjo; apunta a `products`                           |
+| `section_id`      | INT UNSIGNED  | Sí          | Con qué sección; apunta a `sections`                          |
+| `quantity`        | DECIMAL(10,2) | Sí          | Cuánto se produjo; guarda el valor exacto, sin redondeos      |
+| `unit_id`         | INT UNSIGNED  | Sí          | Unidad de la cantidad, copiada del producto; apunta a `units` |
+| `raw_materials`   | TEXT          | Sí          | Materia prima usada                                           |
+| `registered_by`   | INT UNSIGNED  | Sí          | Quién la registró; apunta a `users`                           |
+| `processed_by`    | INT UNSIGNED  | Sí          | Quién la procesó; apunta a `users`                            |
+| `created_at`      | DATETIME      | Sí          | Cuándo se registró                                            |
+| `updated_at`      | DATETIME      | Sí          | Cuándo se modificó por última vez                             |
+| `voided_at`       | DATETIME      | No          | Cuándo se anuló; vacía si no está anulada                     |
+| `voided_by`       | INT UNSIGNED  | No          | Quién la anuló; apunta a `users`                              |
+| `void_reason`     | VARCHAR(500)  | No          | Por qué se anuló                                              |
 
 Las tres columnas de anulación se llenan juntas o quedan vacías las tres.
 
@@ -186,17 +186,17 @@ Las tres columnas de anulación se llenan juntas o quedan vacías las tres.
 
 Historial de cada producción: una fila por acción.
 
-| Columna | Tipo | Obligatoria | Para qué sirve |
-| --- | --- | --- | --- |
-| `id` | INT UNSIGNED | Sí | Llave primaria |
-| `production_id` | INT UNSIGNED | Sí | Qué producción cambió; apunta a `productions` |
-| `user_id` | INT UNSIGNED | Sí | Quién hizo el cambio; apunta a `users` |
-| `user_name` | VARCHAR(100) | Sí | Nombre que tenía al hacer el cambio, aunque después se corrija en `users` |
-| `user_role` | ENUM(`admin`, `professor`, `administration`) | Sí | Rol que tenía al hacer el cambio, aunque después sea otro |
-| `action` | ENUM(`create`, `update`, `void`) | Sí | Si registró, editó o anuló |
-| `changes` | LONGTEXT | Sí | JSON con cada campo, su valor anterior y el nuevo |
-| `reason` | VARCHAR(500) | No | Motivo; obligatorio al anular y en meses cerrados |
-| `created_at` | DATETIME | Sí | Cuándo se hizo el cambio |
+| Columna         | Tipo                                         | Obligatoria | Para qué sirve                                                            |
+| --------------- | -------------------------------------------- | ----------- | ------------------------------------------------------------------------- |
+| `id`            | INT UNSIGNED                                 | Sí          | Llave primaria                                                            |
+| `production_id` | INT UNSIGNED                                 | Sí          | Qué producción cambió; apunta a `productions`                             |
+| `user_id`       | INT UNSIGNED                                 | Sí          | Quién hizo el cambio; apunta a `users`                                    |
+| `user_name`     | VARCHAR(100)                                 | Sí          | Nombre que tenía al hacer el cambio, aunque después se corrija en `users` |
+| `user_role`     | ENUM(`admin`, `professor`, `administration`) | Sí          | Rol que tenía al hacer el cambio, aunque después sea otro                 |
+| `action`        | ENUM(`create`, `update`, `void`)             | Sí          | Si registró, editó o anuló                                                |
+| `changes`       | LONGTEXT                                     | Sí          | JSON con cada campo, su valor anterior y el nuevo                         |
+| `reason`        | VARCHAR(500)                                 | No          | Motivo; obligatorio al anular y en meses cerrados                         |
+| `created_at`    | DATETIME                                     | Sí          | Cuándo se hizo el cambio                                                  |
 
 `changes` usa `LONGTEXT` porque MySQL y MariaDB no guardan igual el tipo `JSON`. La API revisa que el contenido sea válido. Lo que lleva depende de la acción:
 
@@ -208,21 +208,21 @@ Historial de cada producción: una fila por acción.
 
 Meses cerrados. La llave es el año más el mes, así que un mes no se puede cerrar dos veces. Si un mes no aparece, está abierto.
 
-| Columna | Tipo | Obligatoria | Para qué sirve |
-| --- | --- | --- | --- |
-| `closing_year` | SMALLINT UNSIGNED | Sí | Año del mes cerrado; parte de la llave primaria |
-| `closing_month` | TINYINT UNSIGNED | Sí | Mes cerrado, de 1 a 12; parte de la llave primaria |
-| `closed_by` | INT UNSIGNED | Sí | Quién lo cerró; apunta a `users` |
-| `closed_at` | DATETIME | Sí | Cuándo se cerró |
+| Columna         | Tipo              | Obligatoria | Para qué sirve                                     |
+| --------------- | ----------------- | ----------- | -------------------------------------------------- |
+| `closing_year`  | SMALLINT UNSIGNED | Sí          | Año del mes cerrado; parte de la llave primaria    |
+| `closing_month` | TINYINT UNSIGNED  | Sí          | Mes cerrado, de 1 a 12; parte de la llave primaria |
+| `closed_by`     | INT UNSIGNED      | Sí          | Quién lo cerró; apunta a `users`                   |
+| `closed_at`     | DATETIME          | Sí          | Cuándo se cerró                                    |
 
 ### `schema_migrations`
 
 Migraciones ya aplicadas, para no correr ninguna dos veces.
 
-| Columna | Tipo | Obligatoria | Para qué sirve |
-| --- | --- | --- | --- |
-| `filename` | VARCHAR(255) | Sí | Nombre del archivo de la migración; llave primaria |
-| `applied_at` | DATETIME | Sí | Cuándo se aplicó |
+| Columna      | Tipo         | Obligatoria | Para qué sirve                                     |
+| ------------ | ------------ | ----------- | -------------------------------------------------- |
+| `filename`   | VARCHAR(255) | Sí          | Nombre del archivo de la migración; llave primaria |
+| `applied_at` | DATETIME     | Sí          | Cuándo se aplicó                                   |
 
 ## Reglas que protegen los datos
 

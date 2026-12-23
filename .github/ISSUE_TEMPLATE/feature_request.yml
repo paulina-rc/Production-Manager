@@ -1,0 +1,28 @@
+name: Proponer una mejora
+description: Una función nueva o un cambio a algo que ya existe.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qué problema resuelve
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Qué se propone
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: A qué rol afecta
+      description: Puedes elegir más de uno.
+      multiple: true
+      options:
+        - Admin
+        - Profesor
+        - Administración
+    validations:
+      required: true

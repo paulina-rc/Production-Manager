@@ -1,0 +1,25 @@
+{
+  "name": "production-manager",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Control de Producciones: registro de producciones agroindustriales",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "prettier": "3.10.3",
+    "vite": "8.4.5"
+  }
+}

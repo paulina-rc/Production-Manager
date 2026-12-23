@@ -10,28 +10,28 @@ La versión 1 ya cubría lo básico, pero tenía fallas que podían dejar datos 
 
 ## Para quién
 
-| Rol | Para qué lo usa |
-| --- | --- |
-| Admin | Tiene todos los permisos; solo este rol administra cuentas y catálogos y cierra meses |
-| Profesor | Registra producciones, las consulta todas y corrige o anula las que registró |
-| Administración | Registra, corrige y anula cualquier producción; consulta y exporta reportes |
+| Rol            | Para qué lo usa                                                                       |
+| -------------- | ------------------------------------------------------------------------------------- |
+| Admin          | Tiene todos los permisos; solo este rol administra cuentas y catálogos y cierra meses |
+| Profesor       | Registra producciones, las consulta todas y corrige o anula las que registró          |
+| Administración | Registra, corrige y anula cualquier producción; consulta y exporta reportes           |
 
 Habrá dos personas con el rol Admin: la docente a cargo y el encargado de sistemas del colegio.
 
 ## Qué corrige de la versión 1
 
-| Problema en la versión 1 | Qué hace la versión 2 |
-| --- | --- |
-| Editar un registro con un producto o una sección inactivos los cambiaba por otros, sin avisar | Conserva los originales |
-| No se podía anular un registro, y editarlo borraba el valor anterior | Anula con motivo y guarda quién cambió qué y cuándo |
-| La unidad personalizada salía como «Otro» | Usa un catálogo de unidades |
-| Desactivar una cuenta o cambiar su rol no tenía efecto hasta el siguiente ingreso | Revisa el estado y el rol en cada pedido |
-| El ingreso no renovaba la sesión ni limitaba los intentos | Renueva la sesión y frena los intentos después de 5 fallos en 15 minutos |
-| Los errores técnicos salían en pantalla y todo el proyecto estaba en la carpeta pública | Guarda los errores en el servidor y publica solo las páginas y la entrada de la API |
-| Una instalación nueva quedaba incompleta | Se completa con un solo comando |
-| Había cuatro reportes casi iguales | Un solo reporte sirve para todo periodo |
-| El README y el código no coincidían sobre qué puede editar Administración | Administración edita cualquier registro, y el cambio queda en el historial |
-| No había pruebas automáticas | Prueba reglas y permisos en cada cambio |
+| Problema en la versión 1                                                                      | Qué hace la versión 2                                                               |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Editar un registro con un producto o una sección inactivos los cambiaba por otros, sin avisar | Conserva los originales                                                             |
+| No se podía anular un registro, y editarlo borraba el valor anterior                          | Anula con motivo y guarda quién cambió qué y cuándo                                 |
+| La unidad personalizada salía como «Otro»                                                     | Usa un catálogo de unidades                                                         |
+| Desactivar una cuenta o cambiar su rol no tenía efecto hasta el siguiente ingreso             | Revisa el estado y el rol en cada pedido                                            |
+| El ingreso no renovaba la sesión ni limitaba los intentos                                     | Renueva la sesión y frena los intentos después de 5 fallos en 15 minutos            |
+| Los errores técnicos salían en pantalla y todo el proyecto estaba en la carpeta pública       | Guarda los errores en el servidor y publica solo las páginas y la entrada de la API |
+| Una instalación nueva quedaba incompleta                                                      | Se completa con un solo comando                                                     |
+| Había cuatro reportes casi iguales                                                            | Un solo reporte sirve para todo periodo                                             |
+| El README y el código no coincidían sobre qué puede editar Administración                     | Administración edita cualquier registro, y el cambio queda en el historial          |
+| No había pruebas automáticas                                                                  | Prueba reglas y permisos en cada cambio                                             |
 
 ## Qué incluye la versión 2.2.0
 

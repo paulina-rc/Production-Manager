@@ -1,0 +1,9 @@
+# Texto siempre con LF, para evitar diferencias entre Windows y Linux.
+* text=auto eol=lf
+
+# Binarios: Git no debe convertir sus saltos de línea ni compararlos como texto.
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary
+*.woff2 binary
