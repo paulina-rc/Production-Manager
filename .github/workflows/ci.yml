@@ -1,0 +1,34 @@
+name: CI
+
+# Revisa cada pull request antes de unirlo a main. No publica nada.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Si se suben dos commits seguidos, se cancela la revisión vieja.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Los nombres "frontend" y "backend" son los que se eligen como revisión
+  # obligatoria en la regla de main. Si cambian aquí, hay que cambiarlos allá.
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Formato (Prettier)
+        run: npm run format:check
+      - name: Errores de código (ESLint)
+        run: npm run lint
+      - name: Compilación (Vite)
+        run: npm run build
