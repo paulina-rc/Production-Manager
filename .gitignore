@@ -1,2 +1,25 @@
+# Dependencias y compilación: se regeneran con npm, Composer y Vite.
+node_modules/
+vendor/
+dist/
+
+# Configuración real: contiene contraseñas y nunca debe subirse.
+backend/config.php
 .env
-/vendor/
+.env.*
+
+# Datos reales y respaldos: contienen información privada del negocio.
+backups/
+*.sql.gz
+*.xlsx
+*.xls
+*.csv
+
+# Cachés de herramientas: son temporales y propias de cada equipo.
+.phpunit.cache/
+.php-cs-fixer.cache
+
+# Sistema operativo: archivos que Windows y macOS crean solos.
+Thumbs.db
+desktop.ini
+.DS_Store
