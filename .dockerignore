@@ -1,7 +1,0 @@
-.git
-.gitignore
-.env
-node_modules
-vendor
-*.md
-.DS_Store
