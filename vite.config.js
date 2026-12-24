@@ -28,6 +28,16 @@ export default defineConfig({
   // servidor real. Con el valor por defecto mostraría index.html, y un
   // enlace mal escrito pasaría sin notarse.
   appType: 'mpa',
+  // En desarrollo la API corre aparte, con php -S (backend/public/router.php).
+  // El proxy la deja en el mismo origen que las páginas y evita usar CORS.
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+      },
+    },
+  },
   build: {
     outDir: 'dist',
     emptyOutDir: true,

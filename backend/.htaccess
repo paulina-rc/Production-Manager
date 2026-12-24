@@ -1,0 +1,20 @@
+# Niega el acceso web a todo backend/: config.php, src/, tests/, vendor/, etc.
+#
+# Es una segunda barrera. Lo ideal en producción es que backend/ quede fuera de
+# la carpeta pública del servidor; esto protege si alguien la copia adentro.
+# Solo sirve si el servidor lee los .htaccess (AllowOverride).
+#
+# backend/public/ vuelve a permitir el acceso con su propio .htaccess, porque
+# Apache le da prioridad al de la carpeta más interna.
+
+# Se revisa el módulo y no la versión porque cada forma de negar depende de él,
+# y una directiva desconocida haría fallar todos los pedidos con un error 500.
+<IfModule mod_authz_core.c>
+  # Apache 2.4 o más.
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  # Apache 2.2, que no conoce Require all.
+  Order deny,allow
+  Deny from all
+</IfModule>

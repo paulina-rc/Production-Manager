@@ -1,0 +1,44 @@
+# Lleva a index.php todos los pedidos que recibe la API en Apache.
+#
+# IMPORTANTE: antes de publicar hay que confirmar cuatro cosas con el encargado de
+# sistemas del colegio:
+# - que mod_rewrite esté activo; sin él, Apache se salta todo este bloque;
+# - que el servidor lea los .htaccess, con AllowOverride All;
+# - que FollowSymLinks siga encendido, como viene, porque mod_rewrite lo exige;
+# - que /api/ pueda montarse sobre esta carpeta, por ejemplo con Alias.
+#
+# Usa solo las directivas mínimas: si el servidor no permite alguna en un
+# .htaccess, Apache responde 500 a todos los pedidos. Por eso no lleva Options ni
+# DirectoryIndex, que además no hacen falta: la regla de abajo manda cualquier
+# carpeta a index.php y nunca se llega a listar archivos.
+<IfModule mod_rewrite.c>
+  # backend/.htaccess cierra toda la carpeta backend/; aquí se vuelve a abrir
+  # solo esta, que es la única que debe verse desde la web.
+  <IfModule mod_authz_core.c>
+    # Apache 2.4 o más.
+    Require all granted
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    # Apache 2.2, que no conoce Require all.
+    Order allow,deny
+    Allow from all
+  </IfModule>
+
+  # Viene apagado: sin esta línea, las reglas de abajo no se aplican.
+  RewriteEngine On
+
+  # Apache completa index.php con este prefijo cuando la carpeta se publica con
+  # Alias o fuera de la raíz del servidor. Todas las rutas de la API empiezan con
+  # /api/ (docs/api/convenciones.md), así que el valor es el mismo en cualquier
+  # montaje.
+  RewriteBase /api/
+
+  # Un archivo que existe se entrega tal cual. También evita un ciclo: después
+  # de pasar a index.php, Apache vuelve a revisar estas reglas.
+  RewriteCond %{REQUEST_FILENAME} !-f
+
+  # Es un paso interno, sin redirigir (sin R): la dirección no cambia y PHP
+  # recibe en REQUEST_URI la ruta original, que es la que lee Request. Los
+  # filtros (?page=2) se conservan solos. L termina aquí la revisión.
+  RewriteRule ^ index.php [L]
+</IfModule>
