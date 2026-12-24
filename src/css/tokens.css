@@ -1,0 +1,72 @@
+/*
+ * Variables del diseño «Oliva y maíz»: colores, letra y medidas.
+ * Los demás estilos usan estas variables, así un cambio se hace solo aquí.
+ */
+:root {
+  /* Menú lateral: fondo oscuro, texto claro e ítem de la página actual. */
+  --color-sidebar: #2c3520;
+  --color-sidebar-text: #bfc8ae;
+  --color-sidebar-active: #434f31;
+
+  /* Maíz: detalles. No sirve para texto sobre claro. */
+  --color-corn: #ebc64e;
+
+  /* Acento: botones principales. */
+  --color-accent: #4f6b16;
+  --color-accent-hover: #3e5510;
+
+  --color-link: #46600f;
+
+  /*
+   * Contorno de foco. Son dos porque debe contrastar al menos 3:1 con su
+   * fondo: el maíz no se distingue sobre claro, ni el acento sobre el menú.
+   */
+  --color-focus: var(--color-accent);
+  --color-focus-on-dark: var(--color-corn);
+
+  /* Fondos: página y zonas suaves, como la fila bajo el mouse. */
+  --color-background: #f7f7f2;
+  --color-tint: #ebf1da;
+
+  /* Líneas: la suave separa contenido; la de campos marca dónde escribir. */
+  --color-line: #e1e3d9;
+  --color-field-border: #8b917d;
+
+  /* Texto. */
+  --color-text: #1d2117;
+  --color-text-secondary: #5c6152;
+  --color-error: #a3262a;
+
+  /* Letra. Verdana cubre mientras carga la propia o si falla. */
+  --font-family: 'Schibsted Grotesk Variable', Verdana, sans-serif;
+  --font-size-base: 15.5px;
+  --font-size-h1: 30px;
+  --font-size-h2: 18px;
+  --line-height-base: 1.45;
+
+  /* Radios de las esquinas, de menor a mayor. */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+
+  --transition-duration: 0.15s;
+
+  /* Anchos de la estructura: menú abierto, menú plegado y contenido. */
+  --sidebar-width: 232px;
+  --sidebar-width-collapsed: 68px;
+  --content-max-width: 1400px;
+
+  /* Capas, de abajo hacia arriba. El aviso se ve sobre todo lo demás. */
+  --z-overlay: 5;
+  --z-topbar: 6;
+  --z-dialog: 20;
+  --z-sheet: 21;
+  --z-toast: 30;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --font-size-h1: 26px;
+  }
+}
