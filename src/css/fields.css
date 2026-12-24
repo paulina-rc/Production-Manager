@@ -1,0 +1,77 @@
+/*
+ * Campos de formulario.
+ * Uso: class="field" en el contenedor del label y su campo. Con error se
+ * suma field--error y, debajo del campo, el mensaje con field__error.
+ */
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.field input,
+.field select,
+.field textarea {
+  display: block;
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1.5px solid var(--color-field-border);
+  border-radius: var(--radius-md);
+  background-color: #fff;
+  color: var(--color-text);
+  font-size: var(--font-size-base);
+  transition: border-color var(--transition-duration);
+}
+
+.field textarea {
+  height: auto;
+  min-height: 120px;
+  padding: 10px 14px;
+  resize: vertical;
+}
+
+/* La flecha se dibuja con degradados: un SVG de fondo no puede tomar
+   currentColor, y Vite lo dejaría como data:, que la política de seguridad
+   de contenido no permitirá. */
+.field select {
+  padding-right: 40px;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 42%, currentColor 42% 58%, transparent 58%),
+    linear-gradient(135deg, transparent 42%, currentColor 42% 58%, transparent 58%);
+  background-position:
+    right 20px center,
+    right 14px center;
+  background-repeat: no-repeat;
+  background-size: 6px 6px;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--color-text-secondary);
+}
+
+/* El contorno de foco lo pone base.css. */
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: var(--color-accent);
+}
+
+.field--error input,
+.field--error select,
+.field--error textarea,
+.field--error input:focus,
+.field--error select:focus,
+.field--error textarea:focus {
+  border-color: var(--color-error);
+}
+
+.field__error {
+  margin-top: 4px;
+  color: var(--color-error);
+  font-size: 13px;
+}
