@@ -35,6 +35,23 @@ jobs:
 
   backend:
     runs-on: ubuntu-latest
+    # Base temporal para las pruebas de integración. Los datos de acceso deben
+    # coincidir con los de backend/config.ci.php.
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MYSQL_DATABASE: production_manager_test
+          MYSQL_USER: test_user
+          MYSQL_PASSWORD: test_password
+          MYSQL_ROOT_PASSWORD: root_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
     defaults:
       run:
         working-directory: backend
@@ -49,5 +66,7 @@ jobs:
       - run: composer install --no-interaction --no-progress
       - name: Formato (PHP-CS-Fixer)
         run: composer cs:check
+      - name: Configuración de pruebas
+        run: cp config.ci.php config.php
       - name: Pruebas (PHPUnit)
         run: composer test
