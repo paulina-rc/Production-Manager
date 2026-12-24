@@ -1,6 +1,7 @@
 /*
  * Estilos base de todas las páginas: reinicio, texto, enlaces y foco.
- * Cada página enlaza este archivo, que ya trae la letra y las variables.
+ * Trae la letra y las variables. Las páginas no lo enlazan directo: enlazan
+ * main.css, que lo importa.
  */
 @import './fonts.css';
 @import './tokens.css';
