@@ -1,0 +1,6 @@
+/*
+ * Entrada de estilos: es el único archivo que enlazan las páginas.
+ * La base va primero para que los componentes puedan cambiarla.
+ */
+@import './base.css';
+@import './buttons.css';

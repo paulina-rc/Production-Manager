@@ -1,0 +1,85 @@
+/*
+ * Botones. Sirven igual en <button> y en <a>.
+ * Uso: class="button", sola o con una variante: button--primary,
+ * button--danger, button--link o button--icon.
+ */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid var(--color-field-border);
+  border-radius: var(--radius-md);
+  background-color: #fff;
+  color: var(--color-text);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-duration),
+    border-color var(--transition-duration);
+}
+
+.button:hover {
+  border-color: var(--color-accent);
+  background-color: var(--color-tint);
+  /* Quita el subrayado que base.css les pone a los enlaces. */
+  text-decoration: none;
+}
+
+.button svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.button--primary {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent);
+  color: #fff;
+}
+
+.button--primary:hover {
+  border-color: var(--color-accent-hover);
+  background-color: var(--color-accent-hover);
+}
+
+/* Repite sus colores en hover: con el fondo claro del botón base, el texto
+   blanco no se leería. */
+.button--danger,
+.button--danger:hover {
+  border-color: var(--color-error);
+  background-color: var(--color-error);
+  color: #fff;
+}
+
+/* El borde es transparente, no nulo, para medir lo mismo que los demás. */
+.button--link,
+.button--link:hover {
+  border-color: transparent;
+  color: var(--color-link);
+}
+
+.button--link {
+  background-color: transparent;
+}
+
+.button--link:hover {
+  background-color: var(--color-tint);
+}
+
+/* Necesita aria-label: el ícono no tiene nombre para el lector de pantalla. */
+.button--icon {
+  width: 44px;
+  padding: 0;
+}
+
+/* aria-disabled es para <a>, que no acepta disabled. Solo frena el mouse:
+   para frenar también el teclado, el enlace va sin href. */
+.button:disabled,
+.button[aria-disabled='true'] {
+  opacity: 0.45;
+  pointer-events: none;
+}
