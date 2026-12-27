@@ -91,10 +91,14 @@ final class ApiError extends RuntimeException
         return new self(422, 'validation_failed', $message, $fields);
     }
 
+    /**
+     * Pide los segundos de espera porque un 429 debe decirlos en Retry-After.
+     */
     public static function tooManyRequests(
+        int $retryAfterSeconds,
         string $message = 'Hubo demasiados intentos. Espere un momento e intente de nuevo.',
     ): self {
-        return new self(429, 'too_many_requests', $message);
+        return new self(429, 'too_many_requests', $message, headers: ['Retry-After' => (string) $retryAfterSeconds]);
     }
 
     /**

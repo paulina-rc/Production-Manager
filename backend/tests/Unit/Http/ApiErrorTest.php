@@ -33,7 +33,7 @@ final class ApiErrorTest extends TestCase
             'methodNotAllowed' => [ApiError::methodNotAllowed(['GET']), 405, 'method_not_allowed'],
             'conflict' => [ApiError::conflict(), 409, 'conflict'],
             'validationFailed' => [ApiError::validationFailed(['name' => 'Falta.']), 422, 'validation_failed'],
-            'tooManyRequests' => [ApiError::tooManyRequests(), 429, 'too_many_requests'],
+            'tooManyRequests' => [ApiError::tooManyRequests(540), 429, 'too_many_requests'],
             'internal' => [ApiError::internal(), 500, 'internal_error'],
         ];
     }
@@ -41,6 +41,33 @@ final class ApiErrorTest extends TestCase
     public function testMethodNotAllowedListsMethodsInAllowHeader(): void
     {
         self::assertSame(['Allow' => 'GET, POST'], ApiError::methodNotAllowed(['GET', 'POST'])->headers());
+    }
+
+    public function testTooManyRequestsSendsWaitInRetryAfterHeader(): void
+    {
+        self::assertSame(['Retry-After' => '540'], ApiError::tooManyRequests(540)->headers());
+    }
+
+    public function testRetryAfterDoesNotChangeBody(): void
+    {
+        self::assertSame(
+            ['error' => [
+                'code' => 'too_many_requests',
+                'message' => 'Hubo demasiados intentos. Espere un momento e intente de nuevo.',
+            ]],
+            ApiError::tooManyRequests(540)->toBody(),
+        );
+    }
+
+    public function testOtherErrorsHaveNoExtraHeaders(): void
+    {
+        $withHeaders = ['methodNotAllowed' => true, 'tooManyRequests' => true];
+
+        foreach (array_diff_key(self::baseErrors(), $withHeaders) as $name => [$error]) {
+            self::assertSame([], $error->headers(), $name);
+        }
+
+        self::assertSame([], ApiError::custom(403, 'module_code', 'Mensaje.')->headers());
     }
 
     public function testBodyOmitsEmptyFields(): void
