@@ -158,6 +158,46 @@ final class SessionTest extends TestCase
         self::assertSame([], $this->storage->sessions);
     }
 
+    public function testCsrfTokenIsKeptBetweenRequests(): void
+    {
+        $session = $this->session();
+        $session->logIn(4, 1);
+        self::assertNull($session->csrfToken());
+
+        $session->setCsrfToken('token');
+
+        self::assertSame('token', $this->nextRequest()->csrfToken());
+    }
+
+    public function testLogInDropsPreviousCsrfToken(): void
+    {
+        $session = $this->session();
+        $session->logIn(4, 1);
+        $session->setCsrfToken('token');
+
+        $session->logIn(4, 2);
+
+        self::assertNull($session->csrfToken());
+    }
+
+    public function testLogOutDropsCsrfToken(): void
+    {
+        $session = $this->session();
+        $session->logIn(4, 1);
+        $session->setCsrfToken('token');
+
+        $session->logOut();
+
+        self::assertNull($session->csrfToken());
+    }
+
+    public function testCsrfTokenNeedsActiveSession(): void
+    {
+        $this->expectException(RuntimeException::class);
+
+        $this->session()->setCsrfToken('token');
+    }
+
     public function testDefaultsApplyWhenSettingsAreMissing(): void
     {
         $this->session()->logIn(4, 1);
