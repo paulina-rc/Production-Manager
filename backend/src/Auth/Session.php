@@ -152,6 +152,27 @@ final class Session
         return $this->isActive() ? $_SESSION['session_version'] : null;
     }
 
+    /**
+     * Después de logIn() no hay token hasta que Csrf emite uno: el anterior se
+     * borra con los demás datos.
+     */
+    public function csrfToken(): ?string
+    {
+        return $this->isActive() ? $_SESSION['csrf_token'] ?? null : null;
+    }
+
+    /**
+     * @throws RuntimeException Si no hay una sesión vigente donde guardarlo.
+     */
+    public function setCsrfToken(string $token): void
+    {
+        if (!$this->isActive()) {
+            throw new RuntimeException('No hay una sesión vigente para guardar el token CSRF.');
+        }
+
+        $_SESSION['csrf_token'] = $token;
+    }
+
     private function isExpired(): bool
     {
         return ($this->clock)() - $_SESSION['last_seen_at'] > $this->idleSeconds;
