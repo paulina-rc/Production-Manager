@@ -1,0 +1,276 @@
+/*
+ * Pantallas de acceso, sin menú: ingreso y contraseña nueva.
+ * Uso: access contiene las dos curvas (access__curve--wide y --narrow),
+ * access__brand con el nombre, y access__form. Cada campo es un field con el
+ * ícono y el input dentro de access__control. El de contraseña suma
+ * access__control--password, y src/components/password-toggle.js le agrega el
+ * botón access__toggle. Lo que se revisa mientras la persona escribe es un
+ * access__check, que suma access__check--done al cumplirse.
+ */
+.access {
+  position: relative;
+  display: grid;
+  grid-template-columns: 46fr 54fr;
+  min-height: 100vh;
+  overflow: hidden;
+  background-color: #fff;
+}
+
+/* El ancho del diseño es 60%. En ventanas de menos de unos 1230 px se angosta,
+   porque el formulario se corre a la izquierda y la curva lo taparía. */
+.access__curve {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(60%, 78.6% - 229px);
+  height: 100%;
+}
+
+.access__curve--narrow {
+  display: none;
+}
+
+.access__curve-shadow {
+  fill: var(--color-curve-shadow);
+}
+
+.access__curve-fill {
+  fill: var(--color-sidebar);
+}
+
+/* position lo pone sobre la curva. */
+.access__brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+  padding: 48px 24px 48px 96px;
+  color: #fff;
+}
+
+.access__identity {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.access__logo {
+  flex: none;
+  width: 92px;
+  height: 92px;
+}
+
+.access__name {
+  max-width: 8em;
+  font-size: 56px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+}
+
+.access__school {
+  color: var(--color-sidebar-text);
+  font-size: 18px;
+}
+
+.access__form {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+  justify-self: center;
+  gap: 18px;
+  width: min(390px, 100% - 48px);
+  margin-left: 8%;
+  padding: 40px 0;
+}
+
+.access__control {
+  position: relative;
+}
+
+.access__control input {
+  height: 54px;
+  padding-left: 46px;
+  font-size: 16px;
+}
+
+/* Deja libre el lugar del botón para ver la contraseña. */
+.access__control--password input {
+  padding-right: 52px;
+}
+
+/* Edge pone su propio botón para ver la contraseña; quedarían dos. */
+.access__control--password input::-ms-reveal {
+  display: none;
+}
+
+.access__toggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: color var(--transition-duration);
+}
+
+.access__toggle:hover {
+  color: var(--color-accent);
+}
+
+.access__toggle svg {
+  width: 20px;
+  height: 20px;
+}
+
+.access__icon {
+  position: absolute;
+  top: 17px;
+  left: 14px;
+  width: 20px;
+  height: 20px;
+  color: var(--color-text-secondary);
+  /* Un clic en el ícono llega al campo. */
+  pointer-events: none;
+  transition: color var(--transition-duration);
+}
+
+.access__control:focus-within .access__icon {
+  color: var(--color-accent);
+}
+
+.access__checks {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.access__check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.access__check--done {
+  color: var(--color-accent);
+}
+
+.access__check svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+[role='status'] > .access__check {
+  margin-top: 8px;
+}
+
+/* Solo para el lector de pantalla: lo que a la vista dice el ícono. */
+.access__check-state {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.access__submit {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 4px;
+  font-size: 17px;
+}
+
+.access__help {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+/* Con la curva más angosta, el nombre a 56 px se saldría del fondo oscuro. */
+@media (max-width: 1100px) {
+  .access__brand {
+    padding-left: 32px;
+  }
+
+  .access__name {
+    font-size: 40px;
+  }
+
+  .access__school {
+    max-width: 13em;
+  }
+}
+
+@media (max-width: 760px) {
+  .access {
+    display: block;
+  }
+
+  .access__curve--wide {
+    display: none;
+  }
+
+  /* La altura es fija y no proporcional al ancho: en una tableta, la curva
+     bajaría hasta tapar el formulario. */
+  .access__curve--narrow {
+    display: block;
+    width: 100%;
+    height: 330px;
+  }
+
+  .access__brand {
+    justify-content: flex-start;
+    gap: 14px;
+    min-height: 300px;
+    padding: 44px 24px 0;
+  }
+
+  .access__identity {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .access__name {
+    font-size: 28px;
+  }
+
+  .access__school {
+    max-width: none;
+    font-size: 16px;
+  }
+
+  /* Sin quitar el centrado, algunos navegadores lo encogen al contenido. */
+  .access__form {
+    justify-self: auto;
+    width: auto;
+    margin: 0 24px;
+    padding: 22px 0 36px;
+  }
+
+  .access__title {
+    font-size: 27px;
+  }
+}
+
+/* En las pantallas más angostas, el nombre no cabe junto al logo completo. */
+@media (max-width: 359px) {
+  .access__logo {
+    width: 64px;
+    height: 64px;
+  }
+}

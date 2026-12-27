@@ -1,0 +1,58 @@
+/*
+ * Página de perfil: tarjetas con los datos y el cambio de contraseña.
+ * Uso: profile contiene las tarjetas, cada una un profile__card. Los campos y
+ * los requisitos de la contraseña son los de access.css.
+ */
+.profile {
+  display: grid;
+  gap: 24px;
+  max-width: 640px;
+  margin-top: 24px;
+}
+
+/* min-width deja partir un correo largo en vez de ensanchar la tarjeta. */
+.profile__card {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background-color: #fff;
+}
+
+.profile__data {
+  display: grid;
+  gap: 16px;
+  margin: 16px 0 0;
+}
+
+.profile__data dt {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.profile__data dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.profile__success {
+  margin-top: 16px;
+}
+
+.profile__form {
+  display: grid;
+  gap: 18px;
+  max-width: 390px;
+  margin-top: 16px;
+}
+
+@media (max-width: 759px) {
+  .profile__card {
+    padding: 20px 16px;
+  }
+
+  .profile__form {
+    max-width: none;
+  }
+}

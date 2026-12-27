@@ -3,6 +3,7 @@
  * La base va primero para que los componentes puedan cambiarla.
  */
 @import './base.css';
+@import './guard.css';
 @import './buttons.css';
 @import './fields.css';
 @import './table.css';
@@ -10,3 +11,4 @@
 @import './message.css';
 @import './sidebar.css';
 @import './mobile-nav.css';
+@import './access.css';

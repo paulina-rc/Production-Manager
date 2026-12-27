@@ -1,0 +1,23 @@
+/*
+ * Páginas internas mientras se revisa la sesión: ocultas hasta que
+ * src/core/guard.js pone data-auth="ready" en <html>.
+ * guard-error es el aviso si la revisión falla; lo crea ese mismo archivo.
+ */
+
+/* visibility y no display: así el aviso, que va dentro de body, puede volver a
+   mostrarse. Lo oculto tampoco recibe foco ni lo lee el lector de pantalla. */
+html[data-auth]:not([data-auth='ready']) body {
+  visibility: hidden;
+}
+
+.guard-error {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  visibility: visible;
+}

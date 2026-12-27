@@ -6,6 +6,9 @@ declare(strict_types=1);
 
 namespace App\Http;
 
+use App\Auth\Access;
+use App\Auth\User;
+use Closure;
 use InvalidArgumentException;
 use LogicException;
 
@@ -15,38 +18,55 @@ use LogicException;
  * Solo hay GET, POST y PATCH porque en este sistema nada se borra ni se
  * reemplaza entero: ver docs/api/convenciones.md.
  *
+ * Cada ruta declara el acceso que exige; si no lo declara, exige sesión. El
+ * handler recibe, después del pedido y los parámetros, a la persona que lo hace.
+ *
  * No atrapa errores: los ApiError y las demás excepciones suben hasta el punto
  * de entrada, el único lugar que las convierte en respuestas.
  */
 final class Router
 {
     /**
-     * @var list<array{method: string, pattern: string, regex: string, names: list<string>, handler: callable}>
+     * @var list<array{method: string, pattern: string, regex: string, names: list<string>, handler: callable, access: Access}>
      */
     private array $routes = [];
 
     /**
-     * @param callable(Request, array<string, string>): Response $handler
+     * Pide la revisión de acceso para que no se pueda armar un enrutador que
+     * olvide hacerla. La API pasa Guard::authorize().
+     *
+     * @param Closure(Request, Access): (User|null) $authorize Lanza un ApiError
+     *     si el pedido no puede continuar.
      */
-    public function get(string $pattern, callable $handler): void
+    public function __construct(private readonly Closure $authorize)
     {
-        $this->add('GET', $pattern, $handler);
     }
 
     /**
-     * @param callable(Request, array<string, string>): Response $handler
+     * @param callable(Request, array<string, string>, User|null): Response $handler
+     * @param Access|null $access Con null, exige sesión.
      */
-    public function post(string $pattern, callable $handler): void
+    public function get(string $pattern, callable $handler, ?Access $access = null): void
     {
-        $this->add('POST', $pattern, $handler);
+        $this->add('GET', $pattern, $handler, $access);
     }
 
     /**
-     * @param callable(Request, array<string, string>): Response $handler
+     * @param callable(Request, array<string, string>, User|null): Response $handler
+     * @param Access|null $access Con null, exige sesión.
      */
-    public function patch(string $pattern, callable $handler): void
+    public function post(string $pattern, callable $handler, ?Access $access = null): void
     {
-        $this->add('PATCH', $pattern, $handler);
+        $this->add('POST', $pattern, $handler, $access);
+    }
+
+    /**
+     * @param callable(Request, array<string, string>, User|null): Response $handler
+     * @param Access|null $access Con null, exige sesión.
+     */
+    public function patch(string $pattern, callable $handler, ?Access $access = null): void
+    {
+        $this->add('PATCH', $pattern, $handler, $access);
     }
 
     /**
@@ -73,7 +93,7 @@ final class Router
             // El primer elemento es la ruta completa; los demás, los parámetros.
             $params = array_combine($route['names'], array_slice($matches, 1));
 
-            return self::run($route, $request, $params);
+            return $this->run($route, $request, $params);
         }
 
         if ($allowedMethods === []) {
@@ -86,7 +106,7 @@ final class Router
         throw ApiError::methodNotAllowed($allowedMethods);
     }
 
-    private function add(string $method, string $pattern, callable $handler): void
+    private function add(string $method, string $pattern, callable $handler, ?Access $access): void
     {
         if (!str_starts_with($pattern, '/')) {
             throw new InvalidArgumentException("La ruta \"{$pattern}\" debe empezar con \"/\".");
@@ -114,18 +134,19 @@ final class Router
             'regex' => $regex,
             'names' => $names,
             'handler' => $handler,
+            'access' => $access ?? Access::authenticated(),
         ];
     }
 
     /**
-     * @param array{method: string, pattern: string, handler: callable, ...} $route
+     * @param array{method: string, pattern: string, handler: callable, access: Access, ...} $route
      * @param array<string, string> $params
      */
-    private static function run(array $route, Request $request, array $params): Response
+    private function run(array $route, Request $request, array $params): Response
     {
-        // Aquí irán las revisiones de sesión y permisos: ya se sabe qué ruta es
-        // y todavía no se ejecutó nada.
-        $response = ($route['handler'])($request, $params);
+        // Aquí ya se sabe qué ruta es y todavía no se ejecutó nada.
+        $user = ($this->authorize)($request, $route['access']);
+        $response = ($route['handler'])($request, $params, $user);
 
         // Es un error del programa y no del cliente, así que no es un ApiError.
         if (!$response instanceof Response) {
@@ -189,7 +210,11 @@ final class Router
         return $name === 'id' || str_ends_with($name, '_id');
     }
 
-    private static function withoutTrailingSlash(string $path): string
+    /**
+     * Es pública para que quien compare rutas, como Csrf, use la misma regla:
+     * se ignora una sola barra final.
+     */
+    public static function withoutTrailingSlash(string $path): string
     {
         return $path !== '/' && str_ends_with($path, '/') ? substr($path, 0, -1) : $path;
     }

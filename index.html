@@ -4,11 +4,84 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Ingresar | Control de Producciones</title>
+    <title>Ingresar · Control de Producciones</title>
+    <link rel="stylesheet" href="/src/css/main.css" />
+    <script type="module" src="/src/pages/login.js"></script>
   </head>
   <body>
-    <main>
-      <h1>Control de Producciones</h1>
+    <main class="access">
+      <svg
+        class="access__curve access__curve--wide"
+        viewBox="0 0 864 900"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          class="access__curve-shadow"
+          d="M0 0H700C850 200 860 420 760 600C700 710 690 810 720 900H0z"
+        />
+        <path
+          class="access__curve-fill"
+          d="M0 0H640C800 210 800 430 700 610C640 720 640 810 670 900H0z"
+        />
+      </svg>
+      <svg
+        class="access__curve access__curve--narrow"
+        viewBox="0 0 390 330"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path class="access__curve-shadow" d="M0 0H390V262C300 330 180 200 0 292z" />
+        <path class="access__curve-fill" d="M0 0H390V238C290 312 170 182 0 268z" />
+      </svg>
+
+      <div class="access__brand">
+        <div class="access__identity">
+          <!-- Espacio del logo: cuando llegue, la imagen va dentro de este div. -->
+          <div class="access__logo"></div>
+          <p class="access__name">Control de Producciones</p>
+        </div>
+        <p class="access__school">Agroindustria, Colegio de Aguas Zarcas</p>
+      </div>
+
+      <form class="access__form" id="login-form" novalidate>
+        <h1 class="access__title">Ingresar</h1>
+
+        <div class="field">
+          <label for="email">Correo</label>
+          <div class="access__control">
+            <span class="access__icon" data-icon="email"></span>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="username"
+              placeholder="nombre@correo.com"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Contraseña</label>
+          <div class="access__control access__control--password">
+            <span class="access__icon" data-icon="password"></span>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+        </div>
+
+        <p class="message message--error" id="login-error" role="alert" hidden></p>
+        <button type="submit" class="button button--primary access__submit">Ingresar</button>
+        <p class="access__help">
+          ¿Olvidó su contraseña? Pídale una temporal a la persona administradora.
+        </p>
+      </form>
     </main>
   </body>
 </html>

@@ -24,7 +24,7 @@ El hash es un texto calculado a partir de la contraseña; la contraseña nunca s
 
 ## Por qué esos plazos
 
-- **Ingresos fallidos:** los que tienen más de 24 horas se borran solos, porque solo importan los recientes. El correo se guarda tal como se escribió, aunque no tenga cuenta.
+- **Ingresos fallidos:** los que tienen más de 24 horas se borran solos, porque solo importan los recientes. El correo se guarda sin espacios alrededor, en minúsculas y cortado a 150 caracteres, exista o no la cuenta.
 - **Cuentas y autoría:** se conservan mientras el sistema esté en uso, porque los registros dependen de ellas.
 - **Quien deja el colegio:** su cuenta se desactiva, no se borra. Pierde el acceso en su siguiente pedido, y su nombre sigue en los registros que hizo.
 

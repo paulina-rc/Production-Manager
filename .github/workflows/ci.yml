@@ -62,11 +62,44 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
+          # Las que necesita la API (docs/api/setup-local.md).
+          extensions: mbstring, pdo_mysql
           coverage: none
       - run: composer install --no-interaction --no-progress
       - name: Formato (PHP-CS-Fixer)
         run: composer cs:check
       - name: Configuración de pruebas
         run: cp config.ci.php config.php
+      # Prueba el comando real, con config.php. Usa la misma base que PHPUnit: va
+      # antes, y las pruebas borran las tablas que deja y crean las suyas.
+      - name: Migraciones
+        # Con bash indicado, un fallo del comando no se pierde al pasar por tee.
+        shell: bash
+        run: |
+          php migrate.php
+          php migrate.php | tee "$RUNNER_TEMP/migrate.log"
+          if ! grep -q 'No hay migraciones pendientes' "$RUNNER_TEMP/migrate.log"; then
+            echo '::error::La segunda corrida de migrate.php no debía aplicar nada.'
+            exit 1
+          fi
+      # Las pruebas de integración leen estas variables, no config.php: ver
+      # tests/Support/TestDatabase.php. Los datos son los del servicio mariadb.
+      #
+      # Sin una base se saltan, y aquí eso debe fallar. --fail-on-skipped no
+      # basta: PHPUnit 11 no cuenta las clases que se saltan completas en
+      # setUpBeforeClass(). Por eso también se revisa el resumen.
       - name: Pruebas (PHPUnit)
-        run: composer test
+        # Con bash indicado, un fallo de composer no se pierde al pasar por tee.
+        shell: bash
+        run: |
+          composer test -- --fail-on-skipped | tee "$RUNNER_TEMP/phpunit.log"
+          if grep -q 'Skipped: ' "$RUNNER_TEMP/phpunit.log"; then
+            echo '::error::Hay pruebas saltadas. Revise las variables TEST_DB_* y el servicio mariadb.'
+            exit 1
+          fi
+        env:
+          TEST_DB_HOST: 127.0.0.1
+          TEST_DB_PORT: 3306
+          TEST_DB_NAME: production_manager_test
+          TEST_DB_USER: test_user
+          TEST_DB_PASSWORD: test_password

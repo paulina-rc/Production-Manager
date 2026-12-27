@@ -4,14 +4,20 @@
 // usan: el paquete trae más de mil.
 import {
   ChartColumn,
+  Circle,
+  CircleCheck,
   CirclePlus,
   CircleUser,
   ClipboardList,
   createElement,
   Ellipsis,
+  Eye,
+  EyeOff,
   GraduationCap,
   House,
+  Lock,
   LogOut,
+  Mail,
   Menu,
   Package,
   Search,
@@ -35,6 +41,12 @@ const ICONS = {
   close: X,
   logout: LogOut,
   more: Ellipsis,
+  email: Mail,
+  password: Lock,
+  'show-password': Eye,
+  'hide-password': EyeOff,
+  pending: Circle,
+  done: CircleCheck,
 };
 
 /**

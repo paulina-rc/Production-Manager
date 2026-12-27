@@ -3,7 +3,17 @@
  * Uso: mobile-nav va fijo abajo, con mobile-nav__link en <a> o en <button>;
  * el de la página actual suma mobile-nav__link--active. «Más» abre
  * mobile-sheet, con mobile-sheet__link, al ponerle mobile-sheet--open.
+ * mobile-topbar es la barra de arriba, con el nombre del sistema.
  */
+.mobile-topbar {
+  display: none;
+  padding: 16px 32px;
+  background-color: var(--color-sidebar);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+}
+
 .mobile-nav {
   position: fixed;
   z-index: var(--z-topbar);
@@ -71,17 +81,23 @@
   box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
 }
 
+/* El ancho, el borde y el fondo son para «Cerrar sesión», que es un
+   <button>. */
 .mobile-sheet__link {
   display: flex;
   align-items: center;
   gap: 12px;
+  width: 100%;
   min-height: 44px;
   padding: 10px 12px;
+  border: 0;
   border-radius: var(--radius-md);
+  background-color: transparent;
   color: var(--color-text);
   font-size: 14.5px;
   font-weight: 400;
   text-decoration: none;
+  cursor: pointer;
   transition: background-color var(--transition-duration);
 }
 
@@ -111,6 +127,10 @@
 /* El panel abierto va aquí para que no quede a la vista si la pantalla se
    ensancha. */
 @media (max-width: 759px) {
+  .mobile-topbar {
+    display: block;
+  }
+
   .mobile-nav {
     display: flex;
     align-items: center;
