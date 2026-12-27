@@ -16,13 +16,17 @@ use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Aquí la revisión de acceso siempre deja pasar: solo se prueba la elección de la
+ * ruta.
+ */
 final class RouterTest extends TestCase
 {
     public function testHandlerReceivesRequestAndParams(): void
     {
         $request = Request::create('GET', '/api/health');
         $received = null;
-        $router = new Router();
+        $router = self::router();
         $router->get('/api/health', function (Request $request, array $params) use (&$received): Response {
             $received = [$request, $params];
 
@@ -40,7 +44,7 @@ final class RouterTest extends TestCase
     public function testParamsReachHandlerAsText(string $pattern, string $path, array $expected): void
     {
         $received = null;
-        $router = new Router();
+        $router = self::router();
         $router->get($pattern, function (Request $request, array $params) use (&$received): Response {
             $received = $params;
 
@@ -72,7 +76,7 @@ final class RouterTest extends TestCase
     #[DataProvider('pathsThatDoNotMatch')]
     public function testPathThatDoesNotMatchIsNotFound(string $pattern, string $path): void
     {
-        $router = new Router();
+        $router = self::router();
         $router->get($pattern, static fn (): Response => self::fail('El pedido no debía llegar al handler.'));
 
         $error = self::dispatchError($router, 'GET', $path);
@@ -105,7 +109,7 @@ final class RouterTest extends TestCase
 
     public function testFirstRegisteredRouteWins(): void
     {
-        $router = new Router();
+        $router = self::router();
         $router->get('/api/reports/summary', self::respond('fija'));
         $router->get('/api/reports/{period}', self::respond('parámetro'));
 
@@ -116,7 +120,7 @@ final class RouterTest extends TestCase
     #[DataProvider('trailingSlashes')]
     public function testTrailingSlashIsIgnored(string $pattern, string $path): void
     {
-        $router = new Router();
+        $router = self::router();
         $router->get($pattern, self::respond('ok'));
 
         self::assertSame('{"data":"ok"}', self::body($router, 'GET', $path));
@@ -136,7 +140,7 @@ final class RouterTest extends TestCase
 
     public function testEachMethodReachesItsHandler(): void
     {
-        $router = new Router();
+        $router = self::router();
         $router->get('/api/productions', self::respond('lista'));
         $router->post('/api/productions', self::respond('crear'));
 
@@ -147,7 +151,7 @@ final class RouterTest extends TestCase
 
     public function testAllowHeaderIsSortedAndHasNoDuplicates(): void
     {
-        $router = new Router();
+        $router = self::router();
         $router->post('/api/items/{id}', self::respond('crear'));
         $router->get('/api/items/{id}', self::respond('por id'));
         $router->get('/api/items/{name}', self::respond('por nombre'));
@@ -158,7 +162,7 @@ final class RouterTest extends TestCase
     #[DataProvider('unsupportedMethods')]
     public function testUnsupportedMethodIsNotAllowed(string $method): void
     {
-        $router = new Router();
+        $router = self::router();
         $router->get('/api/productions', self::respond('lista'));
 
         self::assertMethodNotAllowed('GET', $router, $method, '/api/productions');
@@ -174,7 +178,7 @@ final class RouterTest extends TestCase
 
     public function testHandlerMustReturnResponse(): void
     {
-        $router = new Router();
+        $router = self::router();
         $router->get('/api/health', static fn (): string => 'texto');
 
         $this->expectException(LogicException::class);
@@ -186,7 +190,7 @@ final class RouterTest extends TestCase
     public function testApiErrorFromHandlerIsNotChanged(): void
     {
         $error = ApiError::conflict();
-        $router = new Router();
+        $router = self::router();
         $router->get('/api/health', static fn (): Response => throw $error);
 
         self::assertSame($error, self::dispatchError($router, 'GET', '/api/health'));
@@ -194,7 +198,7 @@ final class RouterTest extends TestCase
 
     public function testSameMethodAndPatternCannotRepeat(): void
     {
-        $router = new Router();
+        $router = self::router();
         $router->get('/api/health', self::respond('primera'));
 
         $this->expectException(LogicException::class);
@@ -210,7 +214,7 @@ final class RouterTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new Router())->get($pattern, self::respond('ok'));
+        self::router()->get($pattern, self::respond('ok'));
     }
 
     /**
@@ -228,6 +232,11 @@ final class RouterTest extends TestCase
             'empty name' => ['/api/items/{}'],
             'repeated name' => ['/api/items/{id}/parts/{id}'],
         ];
+    }
+
+    private static function router(): Router
+    {
+        return new Router(static fn () => null);
     }
 
     private static function respond(string $data): Closure

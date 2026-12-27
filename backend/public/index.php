@@ -4,6 +4,9 @@
 
 declare(strict_types=1);
 
+use App\Auth\DatabaseAccountFinder;
+use App\Auth\Guard;
+use App\Auth\Session;
 use App\Config;
 use App\Database\Connection;
 use App\Http\ErrorHandler;
@@ -45,10 +48,12 @@ require dirname(__DIR__) . '/bootstrap.php';
         $backend = dirname(__DIR__);
         $request = Request::fromGlobals();
         $config = Config::load($backend . '/config.php');
-        $router = new Router();
+        $database = Connection::fromConfig($config);
+        $guard = new Guard(new Session($config->session()), new DatabaseAccountFinder($database));
+        $router = new Router($guard->authorize(...));
 
         $registerRoutes = require $backend . '/routes.php';
-        $registerRoutes($router, Connection::fromConfig($config), $config);
+        $registerRoutes($router, $database, $config);
 
         $router->dispatch($request)->send();
     } catch (Throwable $error) {

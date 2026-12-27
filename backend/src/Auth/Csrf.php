@@ -8,6 +8,7 @@ namespace App\Auth;
 
 use App\Http\ApiError;
 use App\Http\Request;
+use App\Http\Router;
 
 /**
  * Demuestra que un pedido sale de las páginas del sistema y no de otro sitio.
@@ -70,19 +71,9 @@ final class Csrf
 
     private static function applies(Request $request): bool
     {
-        $route = $request->method() . ' ' . self::withoutTrailingSlash($request->path());
+        $route = $request->method() . ' ' . Router::withoutTrailingSlash($request->path());
 
         return in_array($request->method(), self::METHODS, true)
             && !in_array($route, self::EXEMPT_ROUTES, true);
-    }
-
-    /**
-     * La misma regla de Router::withoutTrailingSlash(), que es privada: quita
-     * una sola barra final. Si cambia allá, debe cambiar aquí; si no, una ruta
-     * podría estar exenta con una forma de escribirla y no con la otra.
-     */
-    private static function withoutTrailingSlash(string $path): string
-    {
-        return $path !== '/' && str_ends_with($path, '/') ? substr($path, 0, -1) : $path;
     }
 }
