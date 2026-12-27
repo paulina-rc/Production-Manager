@@ -20,7 +20,7 @@ Describe solo lo que ya existe. Los textos de los ejemplos son de muestra.
 
 ### `src/css/`
 
-Las páginas enlazan solo `main.css`:
+Todas las páginas enlazan `main.css`:
 
 ```html
 <link rel="stylesheet" href="/src/css/main.css" />
@@ -38,11 +38,12 @@ Las páginas enlazan solo `main.css`:
 | `dialog.css`     | Diálogo modal                                                                  |
 | `message.css`    | Mensajes dentro de la página y toast                                           |
 | `sidebar.css`    | Estructura de las páginas internas y menú lateral                              |
-| `mobile-nav.css` | Menú de celular y panel de «Más»                                               |
+| `mobile-nav.css` | Barra de arriba, menú de celular y panel de «Más»                              |
 | `guard.css`      | Oculta las páginas internas mientras se revisa la sesión                       |
-| `access.css`     | Pantallas de acceso y botón para ver la contraseña                             |
+| `access.css`     | Pantallas de acceso, y campos y requisitos de contraseña                       |
+| `profile.css`    | Tarjetas de la página de perfil                                                |
 
-Un archivo nuevo se importa en `main.css`, después de `base.css`.
+Un archivo nuevo se importa en `main.css`, después de `base.css`. La excepción es `profile.css`, que solo sirve para una página: `app/profile.html` lo enlaza después de `main.css`.
 
 ### `src/core/`
 
@@ -65,15 +66,18 @@ Solo los archivos de `src/api/` llaman a la API, y siempre por `http.js`.
 
 ### `src/components/`
 
-| Archivo              | Exporta             | Qué hace                                          |
-| -------------------- | ------------------- | ------------------------------------------------- |
-| `password-toggle.js` | `addPasswordToggle` | Agrega el botón para ver u ocultar una contraseña |
+| Archivo              | Exporta             | Qué hace                                               |
+| -------------------- | ------------------- | ------------------------------------------------------ |
+| `password-toggle.js` | `addPasswordToggle` | Agrega el botón para ver u ocultar una contraseña      |
+| `password-form.js`   | `initPasswordForm`  | Activa el formulario para cambiar la contraseña propia |
 
 ### `src/pages/`
 
-| Archivo    | Página       | Qué hace                               |
-| ---------- | ------------ | -------------------------------------- |
-| `login.js` | `index.html` | Inicia la sesión y muestra los errores |
+| Archivo           | Página                  | Qué hace                                               |
+| ----------------- | ----------------------- | ------------------------------------------------------ |
+| `login.js`        | `index.html`            | Inicia la sesión y muestra los errores                 |
+| `new-password.js` | `app/new-password.html` | Cambia la contraseña temporal                          |
+| `profile.js`      | `app/profile.html`      | Muestra los datos de la persona y cambia su contraseña |
 
 ## 2. Variables de diseño
 
@@ -117,7 +121,7 @@ Están en `src/css/tokens.css`. Se usan con `var(--nombre)`. Si un color o una m
 | --------------------------- | -------- | ------------------------------------------------------- |
 | `--radius-sm`               | `6px`    | Esquinas de los ítems del menú de celular               |
 | `--radius-md`               | `8px`    | Esquinas de botones, campos, mensajes y enlaces de menú |
-| `--radius-lg`               | `12px`   | Esquinas del toast                                      |
+| `--radius-lg`               | `12px`   | Esquinas del toast y de las tarjetas del perfil         |
 | `--radius-xl`               | `14px`   | Esquinas del diálogo y del panel de «Más»               |
 | `--transition-duration`     | `0.15s`  | Duración de los cambios de color y de ancho             |
 | `--sidebar-width`           | `232px`  | Ancho del menú lateral abierto                          |
@@ -152,10 +156,12 @@ La letra es **Schibsted Grotesk** variable, sin cursiva. Va instalada en el proy
 | Enlaces y botones                   | El del texto que los rodea | 600                          |
 | Etiqueta de un campo                | 14 px                      | 500                          |
 | Error de un campo                   | 13 px                      | 400                          |
+| Requisito de la contraseña          | 14 px                      | 400                          |
 | Encabezado de tabla, en mayúsculas  | 13 px                      | 600                          |
 | Etiqueta de estado                  | 12.5 px                    | 600                          |
 | Toast                               | 14 px                      | 500                          |
 | Nombre en el menú lateral           | 20 px                      | 700                          |
+| Nombre en la barra de celular       | 18 px                      | 700                          |
 | Enlaces del menú lateral y de «Más» | 14.5 px                    | 400; 600 en la página actual |
 | Menú de celular                     | 11 px                      | 500; 600 en la página actual |
 
@@ -324,18 +330,19 @@ La única clase es `toast`: un aviso breve que flota abajo, centrado.
 
 ### Menú lateral
 
-| Clase                   | Uso                                                 |
-| ----------------------- | --------------------------------------------------- |
-| `layout`                | Contenedor de la página interna                     |
-| `layout__content`       | Contenido, justo después de `sidebar`               |
-| `sidebar`               | Menú fijo a la izquierda                            |
-| `sidebar--collapsed`    | Menú plegado; la pone `sidebar.js`                  |
-| `sidebar__brand`        | Zona del nombre y del botón de plegar               |
-| `sidebar__toggle`       | Botón de plegar                                     |
-| `sidebar__nav`          | Zona de enlaces, que se desplaza en pantallas bajas |
-| `sidebar__link`         | Enlace con ícono y texto                            |
-| `sidebar__link--active` | Enlace de la página actual                          |
-| `sidebar__footer`       | Pie, siempre a la vista                             |
+| Clase                   | Uso                                                               |
+| ----------------------- | ----------------------------------------------------------------- |
+| `layout`                | Contenedor de la página interna                                   |
+| `layout__content`       | Contenido, justo después de `sidebar`                             |
+| `sidebar`               | Menú fijo a la izquierda                                          |
+| `sidebar--collapsed`    | Menú plegado; la pone `sidebar.js`                                |
+| `sidebar__brand`        | Zona del nombre y del botón de plegar                             |
+| `sidebar__name`         | Nombre de más de una línea; va en el `<span>` de `sidebar__brand` |
+| `sidebar__toggle`       | Botón de plegar                                                   |
+| `sidebar__nav`          | Zona de enlaces, que se desplaza en pantallas bajas               |
+| `sidebar__link`         | Enlace con ícono y texto                                          |
+| `sidebar__link--active` | Enlace de la página actual                                        |
+| `sidebar__footer`       | Pie, siempre a la vista                                           |
 
 ```html
 <div class="layout">
@@ -389,6 +396,7 @@ Reemplaza al menú lateral cuando la pantalla mide menos de 760 px.
 
 | Clase                        | Uso                                           |
 | ---------------------------- | --------------------------------------------- |
+| `mobile-topbar`              | Barra de arriba, con el nombre del sistema    |
 | `mobile-nav`                 | Barra fija abajo, de 64 px                    |
 | `mobile-nav__link`           | Ítem con ícono y texto, en `<a>` o `<button>` |
 | `mobile-nav__link--active`   | Ítem de la página actual                      |
@@ -418,13 +426,15 @@ La barra lleva cinco ítems: Inicio, Producciones, Registrar, Reportes y Más. E
 </div>
 ```
 
+- `mobile-topbar` va antes de `layout`. No es fija: se desplaza con la página.
+- Por ahora, `app/profile.html` lleva en la barra de abajo solo Perfil y el botón de cerrar sesión.
 - El panel solo tiene estilos. Falta el código que ponga y quite `mobile-sheet--open`, actualice `aria-expanded`, cierre con `Escape` y maneje el foco.
 - `layout__content` deja 80 px abajo en celular, para que el menú no tape el final de la página.
 - Contraste sobre blanco: 6.09 en la página actual y 6.39 en los demás ítems.
 
 ### Pantallas de acceso
 
-Son las que no llevan menú. Sus estilos están en `access.css`; `index.html` es el ejemplo completo.
+Son las que no llevan menú: `index.html` y `app/new-password.html`. Sus estilos están en `access.css`. Las clases de los campos y de los requisitos sirven también en las páginas internas, como el perfil.
 
 | Clase                       | Uso                                                                    |
 | --------------------------- | ---------------------------------------------------------------------- |
@@ -445,6 +455,10 @@ Son las que no llevan menú. Sus estilos están en `access.css`; `index.html` es
 | `access__control--password` | Se suma a `access__control` y deja lugar al botón de ver la contraseña |
 | `access__icon`              | Ícono del campo                                                        |
 | `access__toggle`            | Botón de ver la contraseña; lo crea `password-toggle.js`               |
+| `access__checks`            | Lista de requisitos de la contraseña                                   |
+| `access__check`             | Requisito o estado con ícono; pendiente por defecto                    |
+| `access__check--done`       | Se suma a `access__check` cuando se cumple                             |
+| `access__check-state`       | Dice «(cumplido)» o «(pendiente)» solo para el lector de pantalla      |
 | `access__submit`            | Botón de enviar, a todo el ancho                                       |
 | `access__help`              | Texto de ayuda                                                         |
 
@@ -468,6 +482,50 @@ addPasswordToggle(form.elements.password);
 - El campo debe estar dentro de un `<form>` y de un contenedor con las dos clases del ejemplo.
 - El botón mide 44 px y mantiene al día `aria-label` y su ícono.
 - La contraseña vuelve a ocultarse al enviar el formulario y al volver a la página con el botón de atrás.
+
+### Formulario de contraseña
+
+`initPasswordForm` activa el formulario para cambiar la contraseña propia: revisa los campos mientras la persona escribe, los envía y muestra los errores. También agrega el botón de ver la contraseña a los tres campos.
+
+```js
+import { initPasswordForm } from '../components/password-form.js';
+
+initPasswordForm(form, showSuccess);
+```
+
+`showSuccess` es una función de la página. Se llama con la contraseña ya cambiada y el formulario vacío.
+
+El HTML lo pone la página; `app/profile.html` es el ejemplo completo. El formulario necesita:
+
+| Elemento                                                       | Para qué                                                  |
+| -------------------------------------------------------------- | --------------------------------------------------------- |
+| Campos `current_password`, `new_password` y `confirm_password` | Las contraseñas; cada uno con `id` y dentro de un `field` |
+| `data-rule="length"`, `"letter"` y `"number"`                  | Un elemento `access__check` por requisito, con su texto   |
+| `data-match-status`                                            | Donde se dice si las dos coinciden; lleva `role="status"` |
+| `data-form-error`                                              | Mensaje de una falla general; empieza con `hidden`        |
+| Botón con `type="submit"`                                      | Enviar; mientras guarda dice «Guardando…»                 |
+
+Los requisitos se marcan mientras la persona escribe, con ícono y color:
+
+| `data-rule` | Se cumple con                            |
+| ----------- | ---------------------------------------- |
+| `length`    | 10 caracteres o más                      |
+| `letter`    | Al menos una letra de cualquier alfabeto |
+| `number`    | Al menos un número                       |
+
+Cuando la contraseña nueva y su repetición tienen texto, dice «Las dos coinciden.» o «Todavía no coinciden.».
+
+| Caso                                                    | Qué ve la persona                              |
+| ------------------------------------------------------- | ---------------------------------------------- |
+| Falta un dato, no se cumple un requisito o no coinciden | El error debajo del campo, sin llamar a la API |
+| Error de validación de la API (422)                     | El mensaje de la API debajo de cada campo      |
+| La sesión terminó (401)                                 | El ingreso, a donde la lleva la guardia        |
+| Otra falla                                              | «Ocurrió un error. Intente de nuevo.»          |
+
+- Las reglas repiten las de la [API](api/sesion.md#reglas-de-la-contraseña-nueva), que es la que decide. El largo máximo y que sea distinta de la actual los revisa solo ella.
+- Una contraseña actual incorrecta es un 422, no un 401: la sesión sigue abierta.
+- Las contraseñas no se recortan: los espacios cuentan.
+- Por ahora solo lo usa el perfil. `new-password.js` tiene su propia copia del mismo comportamiento.
 
 ## 5. Íconos
 
@@ -508,6 +566,8 @@ renderIcons();
 | `password`      | `Lock`          |
 | `show-password` | `Eye`           |
 | `hide-password` | `EyeOff`        |
+| `pending`       | `Circle`        |
+| `done`          | `CircleCheck`   |
 
 Para agregar uno, en `src/core/icons.js`:
 
@@ -541,7 +601,7 @@ link.href = paths.production(5); // '/app/production.html?id=5'
 
 - `paths.production` recibe el `id` del registro, no su código `PM-`.
 - `afterLogin` es la ruta a la que se va después de ingresar. Por ahora es la del perfil; cambiará a la de inicio cuando exista esa página.
-- Las páginas de `app/` todavía no existen. Al crearlas se usan estos nombres.
+- De `app/` ya están `profile.html` y `new-password.html`. Al crear las demás se usan estos nombres.
 - Las rutas empiezan en `/`: el sistema se publica en la raíz de un dominio o subdominio, no en una subcarpeta.
 - Los ejemplos de HTML de esta guía escriben la ruta para que se lean solos. Si el enlace se crea con JavaScript, se usa `paths`.
 
@@ -665,7 +725,7 @@ const user = await guardPage();
 
 ### Cerrar sesión: `logout.js`
 
-`initLogout` activa cada `<button data-logout>` de la página. Las clases `sidebar__link` y `mobile-sheet__link` sirven también en un `<button>`:
+`initLogout` activa cada `<button data-logout>` de la página. Las clases `sidebar__link`, `mobile-nav__link` y `mobile-sheet__link` sirven también en un `<button>`:
 
 ```html
 <button type="button" class="sidebar__link" data-logout>
@@ -709,6 +769,41 @@ Con un 429, el mensaje empieza con «Demasiados intentos.» y sigue así:
 
 - Si se sabe cuánto falta, el botón queda desactivado ese tiempo. Al terminar se activa y el aviso se quita. Con `null` no se desactiva.
 - La espera vive solo en la página. Al recargarla el botón vuelve a estar activo, pero la API mantiene el límite.
+
+### Contraseña temporal: `new-password.js`
+
+`src/pages/new-password.js` es el código de `app/new-password.html`. Ahí llega quien ingresa con una contraseña temporal, y no puede usar las demás páginas internas hasta cambiarla. Por eso llama a `guardPage({ allowPendingPassword: true })`.
+
+| Campo                 | `name`             | `autocomplete`     |
+| --------------------- | ------------------ | ------------------ |
+| Contraseña temporal   | `current_password` | `current-password` |
+| Contraseña nueva      | `new_password`     | `new-password`     |
+| Repetir la contraseña | `confirm_password` | `new-password`     |
+
+Los requisitos, la coincidencia y los errores funcionan como en el [formulario de contraseña](#formulario-de-contraseña), con dos diferencias:
+
+- Si la contraseña temporal no es la correcta, dice «La contraseña temporal no es correcta.» y no el mensaje de la API, que habla de la «actual».
+- Al guardar va a `afterLogin` y reemplaza la página en el historial, así que el botón de atrás no vuelve a ella.
+
+### Perfil: `profile.js`
+
+`src/pages/profile.js` es el código de `app/profile.html`, una página interna con menú lateral y menú de celular. Llama a `guardPage()` sin opciones: con una contraseña temporal pendiente no se puede ver.
+
+Tiene dos tarjetas:
+
+- **Sus datos:** el nombre y el correo del usuario que devuelve `guardPage`. Son solo de lectura.
+- **Cambiar la contraseña:** el [formulario de contraseña](#formulario-de-contraseña).
+
+| Clase              | Uso                                                         |
+| ------------------ | ----------------------------------------------------------- |
+| `profile`          | Contenedor de las tarjetas, de hasta 640 px                 |
+| `profile__card`    | Tarjeta blanca                                              |
+| `profile__data`    | Lista `<dl>` con los datos                                  |
+| `profile__success` | Aviso de éxito; se suma a `message` y `message--success`    |
+| `profile__form`    | Formulario, de hasta 390 px; en celular ocupa todo el ancho |
+
+- Al cambiar la contraseña, la persona sigue en el perfil y ve arriba del formulario «La contraseña quedó cambiada. Se cerraron sus otras sesiones.».
+- El aviso recibe el foco, para que quede a la vista y lo lea el lector de pantalla. Se quita al enviar de nuevo.
 
 ## 9. Decisiones de diseño
 
