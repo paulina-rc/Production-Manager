@@ -366,13 +366,14 @@ Cambia la contraseña de quien tiene la sesión. Sirve para el cambio voluntario
 
 Se revisan en este orden, y `new_password` lleva el mensaje de la primera que no se cumple:
 
-| Regla                | Mensaje                                                                                   |
-| -------------------- | ----------------------------------------------------------------------------------------- |
-| Sin caracteres nulos | «La contraseña contiene caracteres no permitidos.»                                        |
-| Mínimo 10 caracteres | «La contraseña debe tener al menos 10 caracteres.»                                        |
-| Máximo 72 bytes      | «La contraseña es muy larga. Use hasta 72 caracteres; las tildes y la ñ cuentan por dos.» |
-| Al menos una letra   | «La contraseña debe tener al menos una letra.»                                            |
-| Al menos un número   | «La contraseña debe tener al menos un número.»                                            |
+| Regla                 | Mensaje                                                                                   |
+| --------------------- | ----------------------------------------------------------------------------------------- |
+| Sin caracteres nulos  | «La contraseña contiene caracteres no permitidos.»                                        |
+| Mínimo 10 caracteres  | «La contraseña debe tener al menos 10 caracteres.»                                        |
+| Máximo 72 bytes       | «La contraseña es muy larga. Use hasta 72 caracteres; las tildes y la ñ cuentan por dos.» |
+| Al menos una letra    | «La contraseña debe tener al menos una letra.»                                            |
+| Al menos un número    | «La contraseña debe tener al menos un número.»                                            |
+| Distinta de la actual | «La contraseña nueva debe ser distinta de la actual.»                                     |
 
 - El máximo se mide en bytes porque bcrypt, el algoritmo del hash, ignora lo que pasa de 72. Una letra con tilde o una ñ ocupa dos.
 - bcrypt también corta la contraseña en un carácter nulo; por eso no se acepta.
@@ -391,14 +392,16 @@ Al cambiarla:
 
 ### Errores
 
-| HTTP | `code`                       | Cuándo                                                                                                |
-| ---- | ---------------------------- | ----------------------------------------------------------------------------------------------------- |
-| 401  | `unauthenticated`            | No hay una sesión válida                                                                              |
-| 401  | `temporary_password_expired` | La contraseña temporal venció con la sesión abierta                                                   |
-| 403  | `csrf_invalid`               | El token CSRF falta o no coincide                                                                     |
-| 422  | `validation_failed`          | La contraseña actual no es correcta o la nueva no cumple las [reglas](#reglas-de-la-contraseña-nueva) |
+| HTTP | `code`                       | Cuándo                                                                                                                      |
+| ---- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 401  | `unauthenticated`            | No hay una sesión válida                                                                                                    |
+| 401  | `temporary_password_expired` | La contraseña temporal venció con la sesión abierta                                                                         |
+| 403  | `csrf_invalid`               | El token CSRF falta o no coincide                                                                                           |
+| 422  | `validation_failed`          | La contraseña actual no es correcta, la nueva no cumple las [reglas](#reglas-de-la-contraseña-nueva) o es igual a la actual |
 
 Una contraseña actual incorrecta es un 422 en el campo `current_password`, no un 401: la sesión sigue siendo válida y la página no debe enviar a la persona al ingreso.
+
+Una contraseña nueva igual a la actual es un 422 en el campo `new_password`, con el mensaje «La contraseña nueva debe ser distinta de la actual.».
 
 ### Ejemplo
 
