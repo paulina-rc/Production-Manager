@@ -3,6 +3,7 @@
  * Uso: layout contiene un sidebar y un layout__content. El sidebar lleva
  * sidebar__brand, sidebar__nav y sidebar__footer; sus enlaces son
  * sidebar__link, y el de la página actual suma sidebar__link--active.
+ * Cerrar sesión es un <button> con la misma clase: ver src/core/logout.js.
  * El nombre y el texto de cada enlace van en un <span>, para poder ocultarlos.
  * El botón sidebar__toggle va al final de sidebar__brand; src/core/sidebar.js
  * lo activa y pone sidebar--collapsed en el sidebar.
@@ -91,18 +92,23 @@
 }
 
 /* El peso normal quita el 600 que base.css les pone a los enlaces: sin eso,
-   el de la página actual no resaltaría. */
+   el de la página actual no resaltaría. El ancho, el borde y el fondo son para
+   «Cerrar sesión», que es un <button>. */
 .sidebar__link {
   display: flex;
   align-items: center;
   gap: 12px;
+  width: 100%;
   min-height: 44px;
   padding: 10px 12px;
+  border: 0;
   border-radius: var(--radius-md);
+  background-color: transparent;
   color: var(--color-sidebar-text);
   font-size: 14.5px;
   font-weight: 400;
   text-decoration: none;
+  cursor: pointer;
   transition: background-color var(--transition-duration);
 }
 

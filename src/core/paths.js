@@ -17,5 +17,10 @@ export const paths = {
   sections: () => '/app/sections.html',
   users: () => '/app/users.html',
   profile: () => '/app/profile.html',
+  newPassword: () => '/app/new-password.html',
   reports: () => '/app/reports.html',
 };
+
+// A dónde se va después de ingresar. Es temporal: apunta al perfil hasta que
+// exista la página de inicio; la rama feat/home lo cambia a paths.home().
+export const afterLogin = paths.profile();
