@@ -8,6 +8,9 @@ declare(strict_types=1);
 $finder = (new PhpCsFixer\Finder())
     ->in(__DIR__)
     ->exclude('vendor')
+    // Es el archivo local de cada quien y Git lo ignora. Con ^ y $ se excluye
+    // solo ese, no config.example.php.
+    ->notPath('/^config\.php$/')
     ->ignoreDotFiles(false);
 
 return (new PhpCsFixer\Config())
