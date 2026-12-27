@@ -102,7 +102,47 @@ Si algo falla, muestra el error y termina con un código de salida distinto de 0
 
 Los errores no muestran la contraseña ni los demás datos de `config.php`. El comando solo funciona en la línea de comandos, no desde la web. El motivo de usar uno está en la [decisión 0006](../decisiones/0006-migraciones.md).
 
-## 5. Servidor de desarrollo
+## 5. Primer administrador y recuperación del acceso
+
+Una instalación nueva no tiene cuentas. La primera se crea en la terminal, con las migraciones ya aplicadas:
+
+```bash
+php backend/create-admin.php --email=persona@example.com --name="Persona de Ejemplo"
+```
+
+Muestra una contraseña temporal generada por el sistema:
+
+```text
+Cuenta de administrador creada: persona@example.com
+Contraseña temporal: (16 letras y números)
+Vence: 2026-12-30 14:05, hora de Costa Rica
+
+Anótela ahora: no se vuelve a mostrar. Hay que cambiarla al entrar.
+```
+
+- La contraseña no se puede elegir ni pasar como opción: quedaría escrita en el historial de la terminal.
+- Vence en 72 horas. Mientras no se cambie, la cuenta no puede usar el resto del sistema ([decisión 0004](../decisiones/0004-contrasena-temporal.md)).
+- Se debe entregar por un medio seguro y no dejarla en capturas ni en archivos.
+- Si ya hay una cuenta con ese correo, el comando no la cambia y termina con error.
+
+### Recuperar el acceso de un administrador
+
+Si ningún administrador puede entrar, por ejemplo porque se olvidó la contraseña o venció la temporal, quien tiene acceso al servidor corre:
+
+```bash
+php backend/create-admin.php --email=persona@example.com --recover
+```
+
+Muestra lo mismo, con «Acceso recuperado» en la primera línea. Además de poner una contraseña temporal nueva:
+
+- reactiva la cuenta si estaba inactiva;
+- cierra todas las sesiones que tenía abiertas.
+
+Solo sirve para cuentas con rol Admin que ya existen, y no cambia el nombre: por eso no acepta `--name`. Si la persona acaba de fallar varios ingresos, puede tener que esperar hasta 15 minutos por el [límite de intentos](sesion.md#límite-de-intentos).
+
+Como el de migraciones, este comando solo funciona en la línea de comandos y termina con un código distinto de 0 si algo falla. Si dice «error 1146», faltan las tablas: hay que aplicar las [migraciones](#4-migraciones).
+
+## 6. Servidor de desarrollo
 
 Desde la raíz del proyecto, no desde `backend/`:
 
@@ -122,7 +162,7 @@ Esta ruta confirma que la API recibe pedidos y que `config.php` es válido. No s
 
 Si responde 500, lo más común es que falte `backend/config.php` o que tenga un dato vacío. El motivo queda en el registro de errores de PHP; si no hay uno configurado, aparece en la terminal donde corre `php -S`.
 
-## 6. Frontend y API juntos
+## 7. Frontend y API juntos
 
 Se necesitan dos terminales, las dos en la raíz del proyecto.
 
@@ -140,7 +180,7 @@ npm run dev
 
 Vite muestra la dirección que hay que abrir, normalmente `http://localhost:5173`. Los pedidos a `/api/*` los reenvía al servidor de PHP, así que las páginas y la API comparten origen y no hace falta CORS. El reenvío está en [`vite.config.js`](../../vite.config.js); si la API usa otro puerto, hay que cambiarlo ahí.
 
-## 7. Producción con Apache
+## 8. Producción con Apache
 
 `php -S` es solo para desarrollo. En Apache, la carpeta `backend/public/` se monta en `/api/` con `Alias`, y es la única de `backend/` que debe verse desde la web.
 
@@ -153,7 +193,7 @@ Antes de publicar hay que confirmar con el encargado de sistemas del colegio:
 
 El detalle de cada punto está en [`backend/public/.htaccess`](../../backend/public/.htaccess).
 
-## 8. Verificación de código
+## 9. Verificación de código
 
 Desde `backend/`:
 
