@@ -23,13 +23,25 @@ Salvo que se diga otra cosa, los comandos se corren desde la raíz del proyecto.
 
 2. Completar en `backend/config.php` los datos de la base: `name`, `user` y `password`. Si la base no usa `127.0.0.1` o el puerto `3306`, cambiar también `host` y `port`.
 
-3. En la sección `session`, poner `cookie_secure` en `false`. En local se usa HTTP, sin HTTPS, y algunos navegadores no guardarían la cookie de la sesión. **En producción siempre va en `true`.**
+3. En la sección `session`, poner `cookie_secure` en `false`:
+
+   ```php
+   'session' => [
+       'cookie_name' => 'pm_session',
+       'cookie_secure' => false,
+       'idle_minutes' => 30,
+   ],
+   ```
+
+   En local se usa HTTP, sin HTTPS, y algunos navegadores no guardarían la cookie de la sesión. **En producción siempre va en `true`.**
 
 4. Crear la base con el mismo nombre que se puso en `name`. Por ejemplo, si es `production_manager`:
 
    ```sql
    CREATE DATABASE production_manager CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    ```
+
+   Queda vacía: las tablas las crea el comando del [paso 4](#4-migraciones).
 
 Las claves de `session` son opcionales:
 
@@ -57,11 +69,38 @@ npm ci
 
 ## 4. Migraciones
 
-Las migraciones son archivos SQL numerados que crean o cambian las tablas. Van en `backend/migrations/`. **Por ahora no hay ninguna**, así que no hay que hacer nada en este paso.
+Las migraciones son archivos SQL numerados que crean o cambian las tablas. Están en `backend/migrations/`.
 
-Las aplica la clase `Migrator` (`backend/src/Database/Migrator.php`): corre en orden las pendientes y anota las aplicadas en la tabla `schema_migrations`, para no repetirlas.
+Con la base creada y `backend/config.php` completo, se aplican con este comando:
 
-Levantar el servidor **no** corre las migraciones. Se aplican solo cuando se llama a `Migrator`, y todavía no existe el comando que lo hace: [POR DECIDIR: en qué commit se agrega `backend/migrate.php`]. El motivo de usar un comando está en la [decisión 0006](../decisiones/0006-migraciones.md).
+```bash
+php backend/migrate.php
+```
+
+Desde `backend/` también sirve `composer migrate`.
+
+La primera vez muestra los archivos que aplicó, uno por línea. Por ejemplo:
+
+```text
+Migraciones aplicadas:
+  0001_create_users.sql
+  0002_create_login_attempts.sql
+```
+
+La segunda vez no cambia nada:
+
+```text
+No hay migraciones pendientes.
+```
+
+El comando anota las aplicadas en la tabla `schema_migrations`, para no repetirlas. Hay que correrlo de nuevo cuando se agrega una migración, por ejemplo después de bajar cambios: levantar el servidor **no** las aplica.
+
+Si algo falla, muestra el error y termina con un código de salida distinto de 0:
+
+- **«No se pudo conectar con la base de datos»:** revisar que la base esté encendida y que exista, y los datos de `db` en `backend/config.php`.
+- **«Se detuvo en …»:** falló esa migración. Las anteriores quedan aplicadas; esa y las siguientes, pendientes. El número de error se busca en la documentación de MySQL o MariaDB. Antes de repetir el comando hay que revisar si el cambio quedó a medias.
+
+Los errores no muestran la contraseña ni los demás datos de `config.php`. El comando solo funciona en la línea de comandos, no desde la web. El motivo de usar uno está en la [decisión 0006](../decisiones/0006-migraciones.md).
 
 ## 5. Servidor de desarrollo
 
