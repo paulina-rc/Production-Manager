@@ -11,7 +11,9 @@ import {
   Ellipsis,
   GraduationCap,
   House,
+  Lock,
   LogOut,
+  Mail,
   Menu,
   Package,
   Search,
@@ -35,6 +37,8 @@ const ICONS = {
   close: X,
   logout: LogOut,
   more: Ellipsis,
+  email: Mail,
+  password: Lock,
 };
 
 /**

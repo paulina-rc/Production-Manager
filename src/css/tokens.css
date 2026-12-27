@@ -28,6 +28,9 @@
   --color-background: #f7f7f2;
   --color-tint: #ebf1da;
 
+  /* Borde claro de la curva en las pantallas de acceso. */
+  --color-curve-shadow: #d3ddb9;
+
   /* Líneas: la suave separa contenido; la de campos marca dónde escribir. */
   --color-line: #e1e3d9;
   --color-field-border: #8b917d;
