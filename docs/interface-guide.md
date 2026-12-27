@@ -526,9 +526,39 @@ try {
 
 ### Token CSRF
 
-`setCsrfToken(token)` guarda el token, y `POST` y `PATCH` lo envían desde ese momento. Con `null` deja de enviarse.
+Los `POST` y `PATCH` llevan el token en el encabezado `X-CSRF-Token`, si ya hay uno. Las reglas están en [Sesión](api/sesion.md#token-csrf).
 
-[POR DECIDIR: nombre del encabezado y cómo se obtiene el token. `X-CSRF-Token` es provisional.]
+Las páginas no tienen que manejarlo: `auth.js` lo guarda con `setCsrfToken(token)` y lo borra con `clearCsrfToken()`.
+
+El token vive solo en memoria y se pierde al recargar o cambiar de página. Por eso cada página con sesión llama a `current()` al cargar, antes de su primer `POST` o `PATCH`.
+
+### Sesión: `auth.js`
+
+`src/api/auth.js` tiene una función por cada ruta de [Sesión](api/sesion.md):
+
+| Función                                              | Qué hace                    | Devuelve               |
+| ---------------------------------------------------- | --------------------------- | ---------------------- |
+| `login({ email, password })`                         | Inicia sesión               | `{ user, csrf_token }` |
+| `current()`                                          | Da el usuario actual        | `{ user, csrf_token }` |
+| `changePassword({ current_password, new_password })` | Cambia la contraseña propia | `{ user, csrf_token }` |
+| `logout()`                                           | Cierra la sesión            | `null`                 |
+
+```js
+import { current, login } from '../api/auth.js';
+
+// En la página de ingreso:
+const { user } = await login({ email, password });
+if (user.must_change_password) showPasswordForm();
+
+// En las demás, al cargar:
+const { user } = await current();
+```
+
+`showPasswordForm` es una función de ejemplo; no existe en el proyecto.
+
+- Las fallas llegan como `ApiError`, igual que en cualquier pedido.
+- Un ingreso con datos incorrectos es un 401, así que también dispara `api:unauthorized`.
+- Si otra pestaña inició sesión de nuevo o cambió la contraseña, el token de esta ya no sirve y la API responde 403 `csrf_invalid`. Se resuelve al recargar la página.
 
 ## 8. Decisiones de diseño
 

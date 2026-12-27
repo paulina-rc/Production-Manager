@@ -3,14 +3,15 @@
 
 const DEFAULT_BASE = '/api';
 
-// [POR DECIDIR: nombre del encabezado y cómo se obtiene el token. Se define en
-// la rama feat/auth; este nombre es provisional.]
+// El que revisa la API: ver docs/api/sesion.md.
 const CSRF_HEADER = 'X-CSRF-Token';
 const CSRF_METHODS = ['POST', 'PATCH'];
 
 const CONNECTION_MESSAGE = 'No se pudo conectar con el servidor. Revise su conexión.';
 const UNEXPECTED_MESSAGE = 'El servidor dio una respuesta inesperada. Intente de nuevo.';
 
+// Vive solo en memoria: guardado en el navegador, seguiría ahí después de cerrar
+// la sesión. Al cargar otra página se pide de nuevo con current(), en auth.js.
 let csrfToken = null;
 
 /**
@@ -43,10 +44,17 @@ export class ApiError extends Error {
 /**
  * Guarda el token CSRF que llevarán los pedidos que cambian datos.
  *
- * @param {string|null} token Con null, deja de enviarse.
+ * @param {string} token
  */
 export function setCsrfToken(token) {
   csrfToken = token;
+}
+
+/**
+ * Borra el token: los pedidos dejan de llevarlo.
+ */
+export function clearCsrfToken() {
+  csrfToken = null;
 }
 
 /**
@@ -127,6 +135,8 @@ export async function api(endpoint, { method = 'GET', body } = {}) {
     method,
     headers: buildHeaders(method, hasBody),
     body: hasBody ? JSON.stringify(body) : undefined,
+    // Envía la cookie de la sesión, y solo a este mismo sitio.
+    credentials: 'same-origin',
   });
 
   if (response.status === 204) return null;
