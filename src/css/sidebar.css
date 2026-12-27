@@ -1,0 +1,180 @@
+/*
+ * Estructura de las páginas internas: menú lateral fijo y contenido.
+ * Uso: layout contiene un sidebar y un layout__content. El sidebar lleva
+ * sidebar__brand, sidebar__nav y sidebar__footer; sus enlaces son
+ * sidebar__link, y el de la página actual suma sidebar__link--active.
+ * El nombre y el texto de cada enlace van en un <span>, para poder ocultarlos.
+ * El botón sidebar__toggle va al final de sidebar__brand; src/core/sidebar.js
+ * lo activa y pone sidebar--collapsed en el sidebar.
+ */
+.layout {
+  display: flex;
+}
+
+.sidebar {
+  /* El contorno de foco normal no se distingue sobre el fondo oscuro. */
+  --focus-color: var(--color-focus-on-dark);
+
+  position: fixed;
+  z-index: var(--z-topbar);
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: var(--sidebar-width);
+  height: 100vh;
+  background-color: var(--color-sidebar);
+  color: var(--color-sidebar-text);
+  transition: width var(--transition-duration);
+}
+
+.sidebar__brand {
+  display: flex;
+  align-items: center;
+  padding: 20px 16px 20px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* El margen automático lo pega al borde derecho, y así acompaña al menú
+   mientras cambia de ancho. */
+.sidebar__toggle {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--color-sidebar-text);
+  cursor: pointer;
+  transition: background-color var(--transition-duration);
+}
+
+/* Se ve de 36 px, pero responde al toque en 44 px. */
+.sidebar__toggle::after {
+  position: absolute;
+  inset: -4px;
+  content: '';
+}
+
+.sidebar__toggle:hover {
+  background-color: var(--color-sidebar-active);
+}
+
+.sidebar__toggle svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Sin cortar ni pasar a otra línea, el texto no mueve nada mientras el menú
+   cambia de ancho. */
+.sidebar__brand span,
+.sidebar__link span {
+  overflow: hidden;
+  white-space: nowrap;
+  transition: opacity var(--transition-duration);
+}
+
+/* Se desplaza sola en pantallas bajas; así el pie siempre queda a la vista. */
+.sidebar__nav {
+  flex: 1;
+  padding: 8px 12px;
+  overflow-y: auto;
+}
+
+/* El peso normal quita el 600 que base.css les pone a los enlaces: sin eso,
+   el de la página actual no resaltaría. */
+.sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  color: var(--color-sidebar-text);
+  font-size: 14.5px;
+  font-weight: 400;
+  text-decoration: none;
+  transition: background-color var(--transition-duration);
+}
+
+.sidebar__link:hover {
+  background-color: var(--color-sidebar-active);
+  text-decoration: none;
+}
+
+.sidebar__link--active {
+  background-color: var(--color-sidebar-active);
+  font-weight: 600;
+}
+
+.sidebar__link svg {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.sidebar__footer {
+  padding: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* min-width deja que una tabla ancha se desplace dentro de su caja en vez de
+   ensanchar la página. */
+.layout__content {
+  width: 100%;
+  min-width: 0;
+  max-width: var(--content-max-width);
+  margin-left: var(--sidebar-width);
+  padding: 32px;
+  transition: margin-left var(--transition-duration);
+}
+
+@media (max-width: 759px) {
+  .sidebar {
+    display: none;
+  }
+
+  .layout__content {
+    margin-left: 0;
+  }
+}
+
+/*
+ * Menú plegado. Solo desde 760 px: en celular el menú no se ve, y sin este
+ * límite el contenido conservaría el margen.
+ */
+@media (min-width: 760px) {
+  .sidebar--collapsed {
+    width: var(--sidebar-width-collapsed);
+  }
+
+  .sidebar--collapsed + .layout__content {
+    margin-left: var(--sidebar-width-collapsed);
+  }
+
+  /* Se ocultan a la vista, pero el lector de pantalla los sigue leyendo. */
+  .sidebar--collapsed .sidebar__brand span,
+  .sidebar--collapsed .sidebar__link span {
+    width: 0;
+    opacity: 0;
+  }
+
+  /* Con estos rellenos, el botón y los íconos quedan centrados en 68 px. No
+     se usa justify-content: center porque los haría saltar al animar. */
+  .sidebar--collapsed .sidebar__brand {
+    padding-left: 16px;
+  }
+
+  .sidebar--collapsed .sidebar__link {
+    gap: 0;
+  }
+}
