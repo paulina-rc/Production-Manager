@@ -17,6 +17,15 @@ return [
         // utf8mb4 guarda cualquier carácter; el utf8 de MySQL no.
         'charset' => 'utf8mb4',
     ],
+    // Esta sección es opcional: lo que falte toma el valor que se ve aquí.
+    'session' => [
+        'cookie_name' => 'pm_session',
+        // Con true, la cookie solo viaja por HTTPS. Se pone en false únicamente
+        // en desarrollo local, donde no hay HTTPS; en el servidor, siempre true.
+        'cookie_secure' => true,
+        // Minutos sin pedidos después de los cuales vence la sesión.
+        'idle_minutes' => 30,
+    ],
     // En el servidor siempre va en false.
     'debug' => false,
 ];

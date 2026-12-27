@@ -17,6 +17,7 @@ use Throwable;
  * entender.
  *
  * @phpstan-type DatabaseConfig array{host: string, port: int, name: string, user: string, password: string, charset: string}
+ * @phpstan-type SessionConfig array{cookie_name?: string, cookie_secure?: bool, idle_minutes?: int}
  */
 final class Config
 {
@@ -29,15 +30,23 @@ final class Config
         'charset' => 'string',
     ];
 
+    private const SESSION_TYPES = [
+        'cookie_name' => 'string',
+        'cookie_secure' => 'bool',
+        'idle_minutes' => 'int',
+    ];
+
     /**
      * Es privado para que la única forma de tener una configuración sea
      * load(), que la valida. Las propiedades son readonly para que nada la
      * cambie a mitad de un pedido.
      *
      * @param DatabaseConfig $database
+     * @param SessionConfig $session
      */
     private function __construct(
         private readonly array $database,
+        private readonly array $session,
         private readonly bool $debug,
     ) {
     }
@@ -62,6 +71,7 @@ final class Config
         // Solo pasan las claves conocidas: una de más no llega a la conexión.
         return new self(
             array_intersect_key($values['db'], self::DATABASE_TYPES),
+            array_intersect_key($values['session'] ?? [], self::SESSION_TYPES),
             $values['debug'],
         );
     }
@@ -72,6 +82,17 @@ final class Config
     public function database(): array
     {
         return $this->database;
+    }
+
+    /**
+     * Trae solo las claves que el archivo indica. Los valores por defecto los
+     * pone App\Auth\Session, para que estén en un solo lugar.
+     *
+     * @return SessionConfig
+     */
+    public function session(): array
+    {
+        return $this->session;
     }
 
     public function isDebug(): bool
@@ -141,6 +162,31 @@ final class Config
         }
 
         $problems[] = self::describeProblem($values, 'debug', 'bool', 'debug');
+
+        return [...array_values(array_filter($problems)), ...self::findSessionProblems($values)];
+    }
+
+    /**
+     * La sección y sus claves son opcionales: solo se revisa lo que está.
+     *
+     * @param array<mixed> $values
+     * @return list<string>
+     */
+    private static function findSessionProblems(array $values): array
+    {
+        if (!array_key_exists('session', $values)) {
+            return [];
+        }
+
+        if (!is_array($values['session'])) {
+            return ['"session" debe ser un array'];
+        }
+
+        $problems = [];
+
+        foreach (array_intersect_key(self::SESSION_TYPES, $values['session']) as $key => $type) {
+            $problems[] = self::describeProblem($values['session'], $key, $type, "session.{$key}");
+        }
 
         return array_values(array_filter($problems));
     }
