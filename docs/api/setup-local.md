@@ -23,11 +23,21 @@ Salvo que se diga otra cosa, los comandos se corren desde la raíz del proyecto.
 
 2. Completar en `backend/config.php` los datos de la base: `name`, `user` y `password`. Si la base no usa `127.0.0.1` o el puerto `3306`, cambiar también `host` y `port`.
 
-3. Crear la base con el mismo nombre que se puso en `name`. Por ejemplo, si es `production_manager`:
+3. En la sección `session`, poner `cookie_secure` en `false`. En local se usa HTTP, sin HTTPS, y algunos navegadores no guardarían la cookie de la sesión. **En producción siempre va en `true`.**
+
+4. Crear la base con el mismo nombre que se puso en `name`. Por ejemplo, si es `production_manager`:
 
    ```sql
    CREATE DATABASE production_manager CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    ```
+
+Las claves de `session` son opcionales:
+
+| Clave           | Qué hace                                               | Si falta     |
+| --------------- | ------------------------------------------------------ | ------------ |
+| `cookie_name`   | Nombre de la cookie de la sesión                       | `pm_session` |
+| `cookie_secure` | Con `true`, la cookie solo viaja por HTTPS             | `true`       |
+| `idle_minutes`  | Minutos sin pedidos después de los que vence la sesión | `30`         |
 
 `backend/config.php` contiene una contraseña. Git lo ignora y nunca debe subirse.
 
