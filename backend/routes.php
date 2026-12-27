@@ -5,6 +5,7 @@
 declare(strict_types=1);
 
 use App\Auth\Access;
+use App\Auth\Csrf;
 use App\Auth\DatabaseAccountRepository;
 use App\Auth\Login;
 use App\Auth\RateLimiter;
@@ -38,13 +39,20 @@ return static function (Router $router, Connection $database, Config $config, Se
             'role' => $user->role->value,
             'must_change_password' => $user->mustChangePassword,
         ],
-        'csrf_token' => $session->csrfToken(),
+        // La sesión siempre debería tener uno. Si faltara, sin este la página no
+        // podría guardar nada hasta que la persona ingrese de nuevo.
+        'csrf_token' => $session->csrfToken() ?? Csrf::issue($session),
     ]);
 
     $router->post(
         '/api/session',
         static fn (Request $request): Response => $sessionResponse($login->attempt($request->json(), $request->ip())),
         Access::public(),
+    );
+    $router->get(
+        '/api/session',
+        static fn (Request $request, array $params, User $user): Response => $sessionResponse($user),
+        Access::authenticated()->withPendingPassword(),
     );
     $router->post('/api/session/logout', static function () use ($session): Response {
         $session->logOut();
