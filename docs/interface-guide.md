@@ -13,7 +13,8 @@ Describe solo lo que ya existe. Los textos de los ejemplos son de muestra.
 5. [Íconos](#5-íconos)
 6. [Rutas](#6-rutas)
 7. [Cliente HTTP](#7-cliente-http)
-8. [Decisiones de diseño](#8-decisiones-de-diseño)
+8. [Sesión en las páginas](#8-sesión-en-las-páginas)
+9. [Decisiones de diseño](#9-decisiones-de-diseño)
 
 ## 1. Estructura de archivos
 
@@ -38,16 +39,20 @@ Las páginas enlazan solo `main.css`:
 | `message.css`    | Mensajes dentro de la página y toast                                           |
 | `sidebar.css`    | Estructura de las páginas internas y menú lateral                              |
 | `mobile-nav.css` | Menú de celular y panel de «Más»                                               |
+| `guard.css`      | Oculta las páginas internas mientras se revisa la sesión                       |
+| `access.css`     | Pantallas de acceso y botón para ver la contraseña                             |
 
 Un archivo nuevo se importa en `main.css`, después de `base.css`.
 
 ### `src/core/`
 
-| Archivo      | Exporta       | Qué hace                                                 |
-| ------------ | ------------- | -------------------------------------------------------- |
-| `icons.js`   | `renderIcons` | Cambia cada elemento con `data-icon` por su SVG          |
-| `paths.js`   | `paths`       | Da la ruta de cada página                                |
-| `sidebar.js` | `initSidebar` | Pliega y despliega el menú lateral, y guarda la elección |
+| Archivo      | Exporta               | Qué hace                                                 |
+| ------------ | --------------------- | -------------------------------------------------------- |
+| `icons.js`   | `renderIcons`         | Cambia cada elemento con `data-icon` por su SVG          |
+| `paths.js`   | `paths`, `afterLogin` | Da la ruta de cada página y la de después de ingresar    |
+| `guard.js`   | `guardPage`           | Muestra una página interna solo si hay sesión            |
+| `logout.js`  | `initLogout`          | Activa los botones de cerrar sesión                      |
+| `sidebar.js` | `initSidebar`         | Pliega y despliega el menú lateral, y guarda la elección |
 
 ### `src/api/`
 
@@ -57,6 +62,18 @@ Un archivo nuevo se importa en `main.css`, después de `base.css`.
 | `auth.js` | `login`, `current`, `changePassword`, `logout`      | Inicia y cierra la sesión, da el usuario actual y cambia la contraseña |
 
 Solo los archivos de `src/api/` llaman a la API, y siempre por `http.js`.
+
+### `src/components/`
+
+| Archivo              | Exporta             | Qué hace                                          |
+| -------------------- | ------------------- | ------------------------------------------------- |
+| `password-toggle.js` | `addPasswordToggle` | Agrega el botón para ver u ocultar una contraseña |
+
+### `src/pages/`
+
+| Archivo    | Página       | Qué hace                               |
+| ---------- | ------------ | -------------------------------------- |
+| `login.js` | `index.html` | Inicia la sesión y muestra los errores |
 
 ## 2. Variables de diseño
 
@@ -77,6 +94,7 @@ Están en `src/css/tokens.css`. Se usan con `var(--nombre)`. Si un color o una m
 | `--color-focus-on-dark`  | `var(--color-corn)`   | Contorno de foco sobre fondo oscuro                       |
 | `--color-background`     | `#f7f7f2`             | Fondo de la página                                        |
 | `--color-tint`           | `#ebf1da`             | Zonas suaves, como la fila bajo el mouse                  |
+| `--color-curve-shadow`   | `#d3ddb9`             | Borde claro de la curva en las pantallas de acceso        |
 | `--color-line`           | `#e1e3d9`             | Líneas que separan contenido                              |
 | `--color-field-border`   | `#8b917d`             | Borde de campos y botones                                 |
 | `--color-text`           | `#1d2117`             | Texto principal                                           |
@@ -120,7 +138,7 @@ De abajo hacia arriba:
 
 ### Pantallas angostas
 
-Los componentes cambian a su versión de celular con `@media (max-width: 759px)`. CSS no acepta variables ahí, así que el número se repite en cada archivo. La excepción es el tamaño de `h1` en `tokens.css`, que cambia en `760px`.
+Los componentes cambian a su versión de celular con `@media (max-width: 759px)`. CSS no acepta variables ahí, así que el número se repite en cada archivo. Las excepciones son el tamaño de `h1` en `tokens.css` y las pantallas de acceso, que cambian en `760px`.
 
 ## 3. Tipografía
 
@@ -404,6 +422,53 @@ La barra lleva cinco ítems: Inicio, Producciones, Registrar, Reportes y Más. E
 - `layout__content` deja 80 px abajo en celular, para que el menú no tape el final de la página.
 - Contraste sobre blanco: 6.09 en la página actual y 6.39 en los demás ítems.
 
+### Pantallas de acceso
+
+Son las que no llevan menú. Sus estilos están en `access.css`; `index.html` es el ejemplo completo.
+
+| Clase                       | Uso                                                                    |
+| --------------------------- | ---------------------------------------------------------------------- |
+| `access`                    | Contenedor de la pantalla                                              |
+| `access__curve`             | Curva del fondo, en SVG; lleva también una de las dos siguientes       |
+| `access__curve--wide`       | Curva de pantallas anchas                                              |
+| `access__curve--narrow`     | Curva de celular, hasta 760 px                                         |
+| `access__curve-shadow`      | Borde claro de la curva                                                |
+| `access__curve-fill`        | Relleno oscuro de la curva                                             |
+| `access__brand`             | Zona del nombre, sobre la curva                                        |
+| `access__identity`          | Agrupa el logo y el nombre                                             |
+| `access__logo`              | Espacio del logo                                                       |
+| `access__name`              | Nombre del sistema                                                     |
+| `access__school`            | Nombre del colegio                                                     |
+| `access__form`              | Formulario                                                             |
+| `access__title`             | Título del formulario                                                  |
+| `access__control`           | Contenedor del ícono y el campo, dentro de `field`                     |
+| `access__control--password` | Se suma a `access__control` y deja lugar al botón de ver la contraseña |
+| `access__icon`              | Ícono del campo                                                        |
+| `access__toggle`            | Botón de ver la contraseña; lo crea `password-toggle.js`               |
+| `access__submit`            | Botón de enviar, a todo el ancho                                       |
+| `access__help`              | Texto de ayuda                                                         |
+
+### Ver la contraseña
+
+`addPasswordToggle` agrega a un campo de contraseña el botón para verla u ocultarla:
+
+```html
+<div class="access__control access__control--password">
+  <span class="access__icon" data-icon="password"></span>
+  <input id="password" name="password" type="password" autocomplete="current-password" />
+</div>
+```
+
+```js
+import { addPasswordToggle } from '../components/password-toggle.js';
+
+addPasswordToggle(form.elements.password);
+```
+
+- El campo debe estar dentro de un `<form>` y de un contenedor con las dos clases del ejemplo.
+- El botón mide 44 px y mantiene al día `aria-label` y su ícono.
+- La contraseña vuelve a ocultarse al enviar el formulario y al volver a la página con el botón de atrás.
+
 ## 5. Íconos
 
 Los íconos son de Lucide, instalado en el proyecto. En el HTML se escribe un elemento vacío con `data-icon`, y `renderIcons` lo cambia por su SVG:
@@ -424,21 +489,25 @@ renderIcons();
 - Un nombre desconocido deja un aviso en la consola y el elemento queda igual.
 - Dentro de `sidebar__brand` y `sidebar__link` se usa `<i>`, porque ahí `<span>` es para el texto.
 
-| Nombre        | Ícono de Lucide |
-| ------------- | --------------- |
-| `home`        | `House`         |
-| `productions` | `ClipboardList` |
-| `register`    | `CirclePlus`    |
-| `reports`     | `ChartColumn`   |
-| `products`    | `Package`       |
-| `sections`    | `GraduationCap` |
-| `users`       | `Users`         |
-| `profile`     | `CircleUser`    |
-| `search`      | `Search`        |
-| `menu`        | `Menu`          |
-| `close`       | `X`             |
-| `logout`      | `LogOut`        |
-| `more`        | `Ellipsis`      |
+| Nombre          | Ícono de Lucide |
+| --------------- | --------------- |
+| `home`          | `House`         |
+| `productions`   | `ClipboardList` |
+| `register`      | `CirclePlus`    |
+| `reports`       | `ChartColumn`   |
+| `products`      | `Package`       |
+| `sections`      | `GraduationCap` |
+| `users`         | `Users`         |
+| `profile`       | `CircleUser`    |
+| `search`        | `Search`        |
+| `menu`          | `Menu`          |
+| `close`         | `X`             |
+| `logout`        | `LogOut`        |
+| `more`          | `Ellipsis`      |
+| `email`         | `Mail`          |
+| `password`      | `Lock`          |
+| `show-password` | `Eye`           |
+| `hide-password` | `EyeOff`        |
 
 Para agregar uno, en `src/core/icons.js`:
 
@@ -467,9 +536,11 @@ link.href = paths.production(5); // '/app/production.html?id=5'
 | `paths.sections()`     | `/app/sections.html`           | Secciones                 |
 | `paths.users()`        | `/app/users.html`              | Usuarios                  |
 | `paths.profile()`      | `/app/profile.html`            | Perfil                    |
+| `paths.newPassword()`  | `/app/new-password.html`       | Contraseña nueva          |
 | `paths.reports()`      | `/app/reports.html`            | Reportes                  |
 
 - `paths.production` recibe el `id` del registro, no su código `PM-`.
+- `afterLogin` es la ruta a la que se va después de ingresar. Por ahora es la del perfil; cambiará a la de inicio cuando exista esa página.
 - Las páginas de `app/` todavía no existen. Al crearlas se usan estos nombres.
 - Las rutas empiezan en `/`: el sistema se publica en la raíz de un dominio o subdominio, no en una subcarpeta.
 - Los ejemplos de HTML de esta guía escriben la ruta para que se lean solos. Si el enlace se crea con JavaScript, se usa `paths`.
@@ -501,13 +572,14 @@ await api.patch('/products/3', { name: 'Queso' });
 
 Toda falla llega como `ApiError`:
 
-| Propiedad | Qué trae                                                                  |
-| --------- | ------------------------------------------------------------------------- |
-| `message` | Texto en español, listo para mostrar                                      |
-| `status`  | Código HTTP; `0` si no hubo conexión                                      |
-| `code`    | Clave estable para decidir qué hacer                                      |
-| `fields`  | Un mensaje por cada campo con error; `{}` si no es un error de validación |
-| `data`    | Cuerpo completo de la respuesta, o `null` si no era JSON                  |
+| Propiedad    | Qué trae                                                                                                         |
+| ------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `message`    | Texto en español, listo para mostrar                                                                             |
+| `status`     | Código HTTP; `0` si no hubo conexión                                                                             |
+| `code`       | Clave estable para decidir qué hacer                                                                             |
+| `fields`     | Un mensaje por cada campo con error; `{}` si no es un error de validación                                        |
+| `data`       | Cuerpo completo de la respuesta, o `null` si no era JSON                                                         |
+| `retryAfter` | En un 429, los segundos de espera del encabezado `Retry-After`; `null` si falta, no es un número o es otro error |
 
 ```js
 try {
@@ -561,7 +633,84 @@ const { user } = await current();
 - Un ingreso con datos incorrectos es un 401, así que también dispara `api:unauthorized`.
 - Si otra pestaña inició sesión de nuevo o cambió la contraseña, el token de esta ya no sirve y la API responde 403 `csrf_invalid`. Se resuelve al recargar la página.
 
-## 8. Decisiones de diseño
+## 8. Sesión en las páginas
+
+### Guardia: `guard.js`
+
+Toda página interna empieza oculta, con `data-auth="pending"`, y llama a `guardPage` antes de pedir otros datos:
+
+```html
+<html lang="es" data-auth="pending"></html>
+```
+
+```js
+import { guardPage } from '../core/guard.js';
+
+const user = await guardPage();
+```
+
+`guardPage` devuelve el usuario y pone `data-auth="ready"`, que muestra la página. En los demás casos no termina:
+
+| Caso                                          | Qué hace                                            |
+| --------------------------------------------- | --------------------------------------------------- |
+| No hay sesión                                 | Va al ingreso                                       |
+| Falta cambiar la contraseña temporal          | Va a `paths.newPassword()`                          |
+| No hay conexión o falla el servidor           | Muestra el error con un botón para reintentar       |
+| La sesión termina después, en otro pedido     | Va al ingreso, al recibir `api:unauthorized`        |
+| Se vuelve con el botón de atrás del navegador | Recarga la página si el navegador la había guardado |
+
+- `guardPage({ allowPendingPassword: true })` también muestra la página si falta cambiar la contraseña temporal.
+- La página de ingreso no la usa.
+- Es una ayuda para la persona, no la protección: la API revisa la sesión en cada pedido.
+
+### Cerrar sesión: `logout.js`
+
+`initLogout` activa cada `<button data-logout>` de la página. Las clases `sidebar__link` y `mobile-sheet__link` sirven también en un `<button>`:
+
+```html
+<button type="button" class="sidebar__link" data-logout>
+  <i data-icon="logout"></i>
+  <span>Cerrar sesión</span>
+</button>
+```
+
+```js
+import { initLogout } from '../core/logout.js';
+
+initLogout();
+```
+
+- Al cerrar la sesión va al ingreso. Un 401 cuenta como cerrada.
+- Con otra falla muestra un toast con `role="alert"`, que queda hasta el siguiente intento: en una computadora compartida, la persona debe notar que su sesión sigue abierta.
+
+### Ingreso: `login.js`
+
+`src/pages/login.js` es el código de `index.html`. Si la persona ya tiene sesión, la lleva adentro sin pedir los datos.
+
+Después de ingresar va a `afterLogin` o, si la contraseña es temporal, a `paths.newPassword()`. Reemplaza la página en el historial, así que el botón de atrás no vuelve al ingreso.
+
+| Caso                          | Qué ve la persona                                                     |
+| ----------------------------- | --------------------------------------------------------------------- |
+| Falta un dato                 | El error debajo del campo, sin llamar a la API                        |
+| Error de validación de la API | El error debajo de cada campo                                         |
+| Datos incorrectos (401)       | El mensaje de la API; se borra la contraseña y el foco va a ese campo |
+| Demasiados intentos (429)     | Cuánto falta, según `retryAfter`                                      |
+| Sin conexión                  | Un aviso para revisar la conexión                                     |
+| Otra falla                    | El mensaje de la API, o uno general si el error no viene de ella      |
+
+Con un 429, el mensaje empieza con «Demasiados intentos.» y sigue así:
+
+| `retryAfter` | Mensaje                                                   |
+| ------------ | --------------------------------------------------------- |
+| 120 o más    | «Intente de nuevo en N minutos.», redondeado hacia arriba |
+| De 60 a 119  | «Intente de nuevo en 1 minuto.»                           |
+| Menos de 60  | «Intente de nuevo en menos de un minuto.»                 |
+| `null`       | «Espere unos minutos.»                                    |
+
+- Si se sabe cuánto falta, el botón queda desactivado ese tiempo. Al terminar se activa y el aviso se quita. Con `null` no se desactiva.
+- La espera vive solo en la página. Al recargarla el botón vuelve a estar activo, pero la API mantiene el límite.
+
+## 9. Decisiones de diseño
 
 - **Foco verde sobre claro y maíz en el menú lateral.** El contorno debe contrastar al menos 3 con su fondo. El verde tiene 5.67 sobre la página, pero 2.11 sobre el menú; el maíz tiene 7.77 sobre el menú, pero 1.54 sobre la página.
 - **El mismo contorno de foco en todo, también en los campos.** Se usa `outline` y no `box-shadow`: el foco se reconoce igual en cualquier control y se conserva en el modo de alto contraste, que quita las sombras.
