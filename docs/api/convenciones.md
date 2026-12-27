@@ -84,7 +84,7 @@ Una lista sin resultados responde 200 con `data` vacío (`[]`), no 404.
 | 429  | `too_many_requests`  | Hubo demasiados intentos fallidos de ingreso                                                                                   |
 | 500  | `internal_error`     | Falló algo en el servidor                                                                                                      |
 
-Estos nueve códigos base no cambian. Un módulo puede sumar códigos propios con el mismo estado HTTP, como `month_closed` con 403, y los documenta en su archivo de `docs/api/`.
+Estos nueve códigos base no cambian. Un módulo puede sumar códigos propios con el mismo estado HTTP, como `month_closed` o `csrf_invalid`, los dos con 403, y los documenta en su archivo de `docs/api/`.
 
 ### Casos que se prestan a confusión
 
@@ -127,6 +127,10 @@ No hay `PUT` ni `DELETE`. [Nada se borra](../modelo-de-datos.md#nada-se-borra): 
 
 ## Protección CSRF
 
-Todo pedido que cambia datos (`POST` o `PATCH`) exige un encabezado con el token CSRF. Los `GET` no lo llevan.
+Todo `POST` y `PATCH` con sesión exige el token CSRF en el encabezado `X-CSRF-Token`. Los `GET` no lo llevan.
 
-[POR DECIDIR: nombre del encabezado, cómo se obtiene el token y qué error se devuelve si falta o no es válido. Se define en la rama de autenticación, `feat/auth`.]
+- **Cómo se obtiene:** viene en `csrf_token`, en la respuesta de iniciar sesión y en la de `GET /api/session`. Cambia al iniciar sesión y al cambiar la contraseña, que también devuelve el nuevo.
+- **Si falta o no coincide:** 403 con `csrf_invalid`, y no se cambia nada.
+- **Excepción:** iniciar sesión (`POST /api/session`) no lo exige, porque todavía no hay token. A cambio, su cuerpo solo se acepta con `Content-Type: application/json`; con otro tipo responde 400 `bad_request`.
+
+El detalle está en [Sesión](sesion.md#token-csrf).
