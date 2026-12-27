@@ -48,3 +48,10 @@
     transform: translateX(-50%) translateY(16px);
   }
 }
+
+/* Más arriba, para no tapar el menú de celular, que mide 64 px. */
+@media (max-width: 759px) {
+  .toast {
+    bottom: 80px;
+  }
+}
