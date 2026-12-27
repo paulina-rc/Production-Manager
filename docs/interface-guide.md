@@ -1,0 +1,541 @@
+# Guía de la interfaz
+
+Esta guía explica con qué piezas se construyen las páginas de Control de Producciones: estilos, íconos, rutas y pedidos a la API. Es una referencia para quien programa una página.
+
+Describe solo lo que ya existe. Los textos de los ejemplos son de muestra.
+
+## Contenido
+
+1. [Estructura de archivos](#1-estructura-de-archivos)
+2. [Variables de diseño](#2-variables-de-diseño)
+3. [Tipografía](#3-tipografía)
+4. [Componentes](#4-componentes)
+5. [Íconos](#5-íconos)
+6. [Rutas](#6-rutas)
+7. [Cliente HTTP](#7-cliente-http)
+8. [Decisiones de diseño](#8-decisiones-de-diseño)
+
+## 1. Estructura de archivos
+
+### `src/css/`
+
+Las páginas enlazan solo `main.css`:
+
+```html
+<link rel="stylesheet" href="/src/css/main.css" />
+```
+
+| Archivo          | Qué hace                                                                       |
+| ---------------- | ------------------------------------------------------------------------------ |
+| `main.css`       | Entrada de estilos: importa los demás en orden                                 |
+| `base.css`       | Reinicio, texto, enlaces, foco y movimiento reducido; trae la letra y `tokens` |
+| `fonts.css`      | Carga la letra, instalada en el proyecto                                       |
+| `tokens.css`     | Variables de diseño: colores, letra, medidas y capas                           |
+| `buttons.css`    | Botones                                                                        |
+| `fields.css`     | Campos de formulario                                                           |
+| `table.css`      | Tablas y etiquetas de estado                                                   |
+| `dialog.css`     | Diálogo modal                                                                  |
+| `message.css`    | Mensajes dentro de la página y toast                                           |
+| `sidebar.css`    | Estructura de las páginas internas y menú lateral                              |
+| `mobile-nav.css` | Menú de celular y panel de «Más»                                               |
+
+Un archivo nuevo se importa en `main.css`, después de `base.css`.
+
+### `src/core/`
+
+| Archivo      | Exporta       | Qué hace                                                 |
+| ------------ | ------------- | -------------------------------------------------------- |
+| `icons.js`   | `renderIcons` | Cambia cada elemento con `data-icon` por su SVG          |
+| `paths.js`   | `paths`       | Da la ruta de cada página                                |
+| `sidebar.js` | `initSidebar` | Pliega y despliega el menú lateral, y guarda la elección |
+
+### `src/api/`
+
+| Archivo   | Exporta                           | Qué hace                                                       |
+| --------- | --------------------------------- | -------------------------------------------------------------- |
+| `http.js` | `api`, `ApiError`, `setCsrfToken` | Hace los pedidos a la API y convierte las fallas en `ApiError` |
+
+Solo los archivos de `src/api/` llaman a la API, y siempre por `http.js`.
+
+## 2. Variables de diseño
+
+Están en `src/css/tokens.css`. Se usan con `var(--nombre)`. Si un color o una medida tiene variable, se usa la variable y no el valor.
+
+### Colores
+
+| Variable                 | Valor                 | Uso                                                       |
+| ------------------------ | --------------------- | --------------------------------------------------------- |
+| `--color-sidebar`        | `#2c3520`             | Fondo del menú lateral y del toast                        |
+| `--color-sidebar-text`   | `#bfc8ae`             | Texto e íconos del menú lateral                           |
+| `--color-sidebar-active` | `#434f31`             | Página actual y elemento bajo el mouse en el menú lateral |
+| `--color-corn`           | `#ebc64e`             | Detalles; no sirve para texto sobre fondo claro           |
+| `--color-accent`         | `#4f6b16`             | Botón principal y página actual en el menú de celular     |
+| `--color-accent-hover`   | `#3e5510`             | Botón principal bajo el mouse                             |
+| `--color-link`           | `#46600f`             | Enlaces                                                   |
+| `--color-focus`          | `var(--color-accent)` | Contorno de foco sobre fondo claro                        |
+| `--color-focus-on-dark`  | `var(--color-corn)`   | Contorno de foco sobre fondo oscuro                       |
+| `--color-background`     | `#f7f7f2`             | Fondo de la página                                        |
+| `--color-tint`           | `#ebf1da`             | Zonas suaves, como la fila bajo el mouse                  |
+| `--color-line`           | `#e1e3d9`             | Líneas que separan contenido                              |
+| `--color-field-border`   | `#8b917d`             | Borde de campos y botones                                 |
+| `--color-text`           | `#1d2117`             | Texto principal                                           |
+| `--color-text-secondary` | `#5c6152`             | Texto secundario                                          |
+| `--color-error`          | `#a3262a`             | Errores y botón de peligro                                |
+
+### Letra
+
+| Variable             | Valor                                               | Uso                                      |
+| -------------------- | --------------------------------------------------- | ---------------------------------------- |
+| `--font-family`      | `'Schibsted Grotesk Variable', Verdana, sans-serif` | Letra de todo el sistema                 |
+| `--font-size-base`   | `15.5px`                                            | Texto normal                             |
+| `--font-size-h1`     | `30px`                                              | Título de la página; `26px` hasta 760 px |
+| `--font-size-h2`     | `18px`                                              | Título de sección y de diálogo           |
+| `--line-height-base` | `1.45`                                              | Alto de línea del texto normal           |
+
+### Medidas y movimiento
+
+| Variable                    | Valor    | Uso                                                     |
+| --------------------------- | -------- | ------------------------------------------------------- |
+| `--radius-sm`               | `6px`    | Esquinas de los ítems del menú de celular               |
+| `--radius-md`               | `8px`    | Esquinas de botones, campos, mensajes y enlaces de menú |
+| `--radius-lg`               | `12px`   | Esquinas del toast                                      |
+| `--radius-xl`               | `14px`   | Esquinas del diálogo y del panel de «Más»               |
+| `--transition-duration`     | `0.15s`  | Duración de los cambios de color y de ancho             |
+| `--sidebar-width`           | `232px`  | Ancho del menú lateral abierto                          |
+| `--sidebar-width-collapsed` | `68px`   | Ancho del menú lateral plegado                          |
+| `--content-max-width`       | `1400px` | Ancho máximo del contenido, con su relleno              |
+
+### Capas
+
+De abajo hacia arriba:
+
+| Variable      | Valor | Uso                                         |
+| ------------- | ----- | ------------------------------------------- |
+| `--z-overlay` | `5`   | Reservada; ningún componente la usa todavía |
+| `--z-topbar`  | `6`   | Menú lateral y menú de celular              |
+| `--z-dialog`  | `20`  | Diálogo y el fondo que cubre la página      |
+| `--z-sheet`   | `21`  | Panel de «Más»                              |
+| `--z-toast`   | `30`  | Toast, que se ve sobre todo lo demás        |
+
+### Pantallas angostas
+
+Los componentes cambian a su versión de celular con `@media (max-width: 759px)`. CSS no acepta variables ahí, así que el número se repite en cada archivo. La excepción es el tamaño de `h1` en `tokens.css`, que cambia en `760px`.
+
+## 3. Tipografía
+
+La letra es **Schibsted Grotesk** variable, sin cursiva. Va instalada en el proyecto con `@fontsource-variable/schibsted-grotesk`, sin CDN. Verdana la reemplaza mientras carga o si falla.
+
+| Elemento                            | Tamaño                     | Peso                         |
+| ----------------------------------- | -------------------------- | ---------------------------- |
+| `h1`                                | 30 px; 26 px hasta 760 px  | 600                          |
+| `h2` y título del diálogo           | 18 px                      | 600                          |
+| Texto normal                        | 15.5 px                    | 400                          |
+| Enlaces y botones                   | El del texto que los rodea | 600                          |
+| Etiqueta de un campo                | 14 px                      | 500                          |
+| Error de un campo                   | 13 px                      | 400                          |
+| Encabezado de tabla, en mayúsculas  | 13 px                      | 600                          |
+| Etiqueta de estado                  | 12.5 px                    | 600                          |
+| Toast                               | 14 px                      | 500                          |
+| Nombre en el menú lateral           | 20 px                      | 700                          |
+| Enlaces del menú lateral y de «Más» | 14.5 px                    | 400; 600 en la página actual |
+| Menú de celular                     | 11 px                      | 500; 600 en la página actual |
+
+## 4. Componentes
+
+### Reglas comunes
+
+- **Foco:** `base.css` dibuja un contorno de 3 px en todo lo que recibe foco con el teclado. No se quita ni se reemplaza. Una zona oscura nueva define `--focus-color: var(--color-focus-on-dark)` en su contenedor.
+- **Movimiento:** `base.css` apaga animaciones y transiciones si la persona pidió menos movimiento en su equipo.
+- **Área de toque:** los controles nuevos miden al menos 44 px de alto y de ancho.
+- **Contraste:** el mínimo es 4.5 para texto, y 3 para el foco y los bordes de los controles. Los valores de esta guía están calculados con los colores de los estilos.
+- **Texto de la base o de la persona:** se escribe con `textContent`, nunca con `innerHTML`.
+
+### Botones
+
+| Clase             | Uso                                            |
+| ----------------- | ---------------------------------------------- |
+| `button`          | Base obligatoria; sola, es el botón secundario |
+| `button--primary` | Acción principal                               |
+| `button--danger`  | Acción delicada, como anular                   |
+| `button--link`    | Acción de poco peso, con aspecto de enlace     |
+| `button--icon`    | Botón cuadrado de 44 px, solo con ícono        |
+
+```html
+<button type="button" class="button button--primary">Guardar</button>
+<a class="button" href="/app/productions.html">Volver</a>
+<button type="button" class="button button--icon" aria-label="Buscar">
+  <span data-icon="search"></span>
+</button>
+```
+
+- `<button>` es para acciones y `<a>`, para ir a otra página.
+- `button--icon` necesita `aria-label`: el ícono no tiene nombre para el lector de pantalla.
+- Para desactivar un `<button>` se usa `disabled`. Un `<a>` lleva `aria-disabled="true"` y va sin `href`; si lo conserva, sigue funcionando con el teclado.
+- Contraste del texto blanco: 6.09 en `button--primary` y 7.32 en `button--danger`.
+
+### Campos
+
+| Clase          | Uso                                         |
+| -------------- | ------------------------------------------- |
+| `field`        | Contenedor de una etiqueta y su campo       |
+| `field--error` | Se suma a `field` y pinta el borde de error |
+| `field__error` | Mensaje de error, debajo del campo          |
+
+Sirve para `<input>` de texto, `<select>` y `<textarea>`. No hay estilos para casillas ni botones de opción.
+
+```html
+<div class="field field--error">
+  <label for="quantity">Cantidad</label>
+  <input
+    id="quantity"
+    name="quantity"
+    type="text"
+    inputmode="decimal"
+    aria-invalid="true"
+    aria-describedby="quantity-error"
+  />
+  <p class="field__error" id="quantity-error">Esta unidad no acepta decimales.</p>
+</div>
+```
+
+- Cada campo lleva un `<label>` con `for`. El `placeholder` no lo reemplaza.
+- Con error, el campo lleva `aria-invalid="true"` y `aria-describedby` con el `id` del mensaje. Al corregirlo se quitan los dos, junto con `field--error`.
+- Contraste sobre blanco: 7.32 en el texto de error y 3.26 en el borde del campo.
+
+### Tabla
+
+La única clase es `table`, en el elemento `<table>`.
+
+```html
+<table class="table">
+  <caption>
+    Producciones registradas
+  </caption>
+  <thead>
+    <tr>
+      <th scope="col">Código</th>
+      <th scope="col">Estado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>PM-1171</td>
+      <td><span class="status status--registered">Registrado</span></td>
+    </tr>
+  </tbody>
+</table>
+```
+
+- Los encabezados llevan `scope="col"`, y la tabla, un `<caption>` o un `aria-label` que diga qué contiene. `<caption>` no tiene estilos propios todavía.
+- La fila cambia de color bajo el mouse, pero eso no la hace un control. Para abrir un registro, la fila necesita un enlace o un botón.
+- No hay una versión de celular: una tabla ancha necesita un contenedor que se desplace.
+
+### Etiquetas de estado
+
+| Clase                | Estado     | Contraste |
+| -------------------- | ---------- | --------- |
+| `status--registered` | Registrado | 6.56      |
+| `status--edited`     | Editado    | 7.00      |
+| `status--voided`     | Anulado    | 6.11      |
+
+Siempre van junto a `status`:
+
+```html
+<span class="status status--voided">Anulado</span>
+```
+
+El texto siempre dice el estado; el color solo ayuda. Las reglas de cada estado están en el [modelo de datos](modelo-de-datos.md).
+
+### Diálogo
+
+| Clase             | Uso                                           |
+| ----------------- | --------------------------------------------- |
+| `dialog-overlay`  | Fondo que cubre la página y centra el diálogo |
+| `dialog`          | Caja de hasta 480 px de ancho                 |
+| `dialog__title`   | Título                                        |
+| `dialog__body`    | Texto o campos                                |
+| `dialog__actions` | Botones, alineados a la derecha               |
+
+```html
+<div class="dialog-overlay">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+    <h2 class="dialog__title" id="dialog-title">Anular producción</h2>
+    <div class="dialog__body">
+      <p>El registro se conserva como anulado.</p>
+    </div>
+    <div class="dialog__actions">
+      <button type="button" class="button">Cancelar</button>
+      <button type="button" class="button button--danger">Anular</button>
+    </div>
+  </div>
+</div>
+```
+
+- Por ahora solo hay estilos. El diálogo se ve mientras está en la página; para ocultarlo se quita del documento.
+- La página que lo use debe llevar el foco adentro al abrirlo, mantenerlo ahí, cerrar con `Escape` y devolver el foco al botón que lo abrió.
+- Un texto largo se desplaza dentro del diálogo.
+
+### Mensajes
+
+| Clase              | Uso                                            |
+| ------------------ | ---------------------------------------------- |
+| `message`          | Base obligatoria; se queda dentro de la página |
+| `message--success` | La acción se hizo                              |
+| `message--error`   | Algo falló                                     |
+
+```html
+<p class="message message--error" role="alert">Revise los campos marcados.</p>
+```
+
+- `role="alert"` es para errores y `role="status"`, para mensajes de éxito.
+- El texto debe entenderse sin el color. Contraste: 6.56 en éxito y 6.24 en error.
+
+### Toast
+
+La única clase es `toast`: un aviso breve que flota abajo, centrado.
+
+```html
+<div class="toast" role="status">Producción guardada.</div>
+```
+
+- Por ahora solo hay estilos: quien lo muestre también debe quitarlo.
+- Para que el lector de pantalla lo anuncie, el elemento con `role="status"` debe estar en la página antes de recibir el texto.
+- No sirve para errores que la persona debe corregir, porque desaparece. Para eso está `message--error`.
+- En celular sube a 80 px del borde y deja libre el menú. Contraste: 12.83.
+
+### Menú lateral
+
+| Clase                   | Uso                                                 |
+| ----------------------- | --------------------------------------------------- |
+| `layout`                | Contenedor de la página interna                     |
+| `layout__content`       | Contenido, justo después de `sidebar`               |
+| `sidebar`               | Menú fijo a la izquierda                            |
+| `sidebar--collapsed`    | Menú plegado; la pone `sidebar.js`                  |
+| `sidebar__brand`        | Zona del nombre y del botón de plegar               |
+| `sidebar__toggle`       | Botón de plegar                                     |
+| `sidebar__nav`          | Zona de enlaces, que se desplaza en pantallas bajas |
+| `sidebar__link`         | Enlace con ícono y texto                            |
+| `sidebar__link--active` | Enlace de la página actual                          |
+| `sidebar__footer`       | Pie, siempre a la vista                             |
+
+```html
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar__brand">
+      <span>PM</span>
+      <button type="button" class="sidebar__toggle" aria-expanded="true" aria-label="Plegar menú">
+        <i data-icon="menu"></i>
+      </button>
+    </div>
+    <nav class="sidebar__nav" aria-label="Principal">
+      <ul>
+        <li>
+          <a class="sidebar__link sidebar__link--active" href="/app/home.html" aria-current="page">
+            <i data-icon="home"></i>
+            <span>Inicio</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <div class="sidebar__footer">
+      <a class="sidebar__link" href="/app/profile.html">
+        <i data-icon="profile"></i>
+        <span>Perfil</span>
+      </a>
+    </div>
+  </aside>
+  <main class="layout__content">
+    <h1>Inicio</h1>
+  </main>
+</div>
+```
+
+```js
+import { renderIcons } from '../core/icons.js';
+import { initSidebar } from '../core/sidebar.js';
+
+renderIcons();
+initSidebar();
+```
+
+- El nombre y el texto de cada enlace van en un `<span>`: así se ocultan al plegar y el lector de pantalla los sigue leyendo.
+- `layout__content` debe ser el hermano siguiente de `sidebar`. Si no, su margen no cambia al plegar.
+- La página actual lleva `aria-current="page"`. Hace falta porque su fondo casi no contrasta con el del menú (1.47).
+- `initSidebar` mantiene al día `aria-expanded` y `aria-label`, y no hace nada si la página no tiene menú.
+- Contraste del texto: 7.38 sobre el menú y 5.03 sobre la página actual. El foco tiene 7.77 y 5.30.
+
+### Menú de celular
+
+Reemplaza al menú lateral cuando la pantalla mide menos de 760 px.
+
+| Clase                        | Uso                                           |
+| ---------------------------- | --------------------------------------------- |
+| `mobile-nav`                 | Barra fija abajo, de 64 px                    |
+| `mobile-nav__link`           | Ítem con ícono y texto, en `<a>` o `<button>` |
+| `mobile-nav__link--active`   | Ítem de la página actual                      |
+| `mobile-sheet`               | Panel de «Más», oculto por defecto            |
+| `mobile-sheet--open`         | Muestra el panel, solo en celular             |
+| `mobile-sheet__link`         | Enlace del panel                              |
+| `mobile-sheet__link--active` | Enlace de la página actual                    |
+
+La barra lleva cinco ítems: Inicio, Producciones, Registrar, Reportes y Más. El ejemplo muestra el primero y el último:
+
+```html
+<nav class="mobile-nav" aria-label="Principal">
+  <a class="mobile-nav__link mobile-nav__link--active" href="/app/home.html" aria-current="page">
+    <i data-icon="home"></i>
+    <span>Inicio</span>
+  </a>
+  <button type="button" class="mobile-nav__link" aria-expanded="false" aria-controls="mobile-sheet">
+    <i data-icon="more"></i>
+    <span>Más</span>
+  </button>
+</nav>
+<div class="mobile-sheet" id="mobile-sheet">
+  <a class="mobile-sheet__link" href="/app/products.html">
+    <i data-icon="products"></i>
+    <span>Productos</span>
+  </a>
+</div>
+```
+
+- El panel solo tiene estilos. Falta el código que ponga y quite `mobile-sheet--open`, actualice `aria-expanded`, cierre con `Escape` y maneje el foco.
+- `layout__content` deja 80 px abajo en celular, para que el menú no tape el final de la página.
+- Contraste sobre blanco: 6.09 en la página actual y 6.39 en los demás ítems.
+
+## 5. Íconos
+
+Los íconos son de Lucide, instalado en el proyecto. En el HTML se escribe un elemento vacío con `data-icon`, y `renderIcons` lo cambia por su SVG:
+
+```html
+<span data-icon="search"></span>
+```
+
+```js
+import { renderIcons } from '../core/icons.js';
+
+renderIcons();
+```
+
+- Se llama una vez al cargar la página. Si después se agrega contenido con íconos, se pasa solo esa parte: `renderIcons(container)`. Busca dentro del elemento que recibe, no en el elemento mismo.
+- El SVG conserva las clases del elemento original y toma el color del texto. El tamaño lo pone el CSS del componente; fuera de uno hay que definirlo.
+- Los SVG llevan `aria-hidden="true"`. El nombre accesible lo da el texto o el `aria-label` del control.
+- Un nombre desconocido deja un aviso en la consola y el elemento queda igual.
+- Dentro de `sidebar__brand` y `sidebar__link` se usa `<i>`, porque ahí `<span>` es para el texto.
+
+| Nombre        | Ícono de Lucide |
+| ------------- | --------------- |
+| `home`        | `House`         |
+| `productions` | `ClipboardList` |
+| `register`    | `CirclePlus`    |
+| `reports`     | `ChartColumn`   |
+| `products`    | `Package`       |
+| `sections`    | `GraduationCap` |
+| `users`       | `Users`         |
+| `profile`     | `CircleUser`    |
+| `search`      | `Search`        |
+| `menu`        | `Menu`          |
+| `close`       | `X`             |
+| `logout`      | `LogOut`        |
+| `more`        | `Ellipsis`      |
+
+Para agregar uno, en `src/core/icons.js`:
+
+1. Importarlo por su nombre desde `lucide`. No se importa el paquete completo, para que el sitio lleve solo los que usa.
+2. Agregarlo a `ICONS` con un nombre que diga para qué se usa, no qué dibuja.
+3. Sumarlo a la tabla de esta guía.
+
+## 6. Rutas
+
+Las rutas internas salen de `src/core/paths.js`. Así, mover una página es cambiar una sola línea.
+
+```js
+import { paths } from '../core/paths.js';
+
+link.href = paths.production(5); // '/app/production.html?id=5'
+```
+
+| Función                | Ruta                           | Página                    |
+| ---------------------- | ------------------------------ | ------------------------- |
+| `paths.login()`        | `/`                            | Ingreso                   |
+| `paths.home()`         | `/app/home.html`               | Inicio                    |
+| `paths.productions()`  | `/app/productions.html`        | Lista de producciones     |
+| `paths.production(id)` | `/app/production.html?id={id}` | Detalle de una producción |
+| `paths.register()`     | `/app/register.html`           | Registrar producción      |
+| `paths.products()`     | `/app/products.html`           | Productos                 |
+| `paths.sections()`     | `/app/sections.html`           | Secciones                 |
+| `paths.users()`        | `/app/users.html`              | Usuarios                  |
+| `paths.profile()`      | `/app/profile.html`            | Perfil                    |
+| `paths.reports()`      | `/app/reports.html`            | Reportes                  |
+
+- `paths.production` recibe el `id` del registro, no su código `PM-`.
+- Las páginas de `app/` todavía no existen. Al crearlas se usan estos nombres.
+- Las rutas empiezan en `/`: el sistema se publica en la raíz de un dominio o subdominio, no en una subcarpeta.
+- Los ejemplos de HTML de esta guía escriben la ruta para que se lean solos. Si el enlace se crea con JavaScript, se usa `paths`.
+
+## 7. Cliente HTTP
+
+`src/api/http.js` hace los pedidos según las [convenciones de la API](api/convenciones.md). Las rutas de los ejemplos son ilustrativas; las reales se documentan en `docs/api/`.
+
+| Método                      | Uso                                           |
+| --------------------------- | --------------------------------------------- |
+| `api.get(endpoint)`         | Leer datos                                    |
+| `api.post(endpoint, body)`  | Crear un registro o ejecutar una acción       |
+| `api.patch(endpoint, body)` | Editar; se mandan solo los campos que cambian |
+| `api(endpoint, options)`    | Forma general, con `method` y `body`          |
+
+```js
+import { api, ApiError } from './http.js';
+
+const { data, meta } = await api.get('/products');
+await api.patch('/products/3', { name: 'Queso' });
+```
+
+- La ruta empieza con `/` y no lleva `/api`.
+- Se devuelve el cuerpo completo: el resultado está en `data`, y las listas agregan `meta`. Una respuesta 204 devuelve `null`.
+- La base es `/api`. Para usar otra, se define `window.__API_BASE__` antes del primer pedido.
+- Todos los pedidos llevan `Accept` y `X-Requested-With`. `Content-Type` se agrega solo si hay cuerpo.
+
+### Errores
+
+Toda falla llega como `ApiError`:
+
+| Propiedad | Qué trae                                                                  |
+| --------- | ------------------------------------------------------------------------- |
+| `message` | Texto en español, listo para mostrar                                      |
+| `status`  | Código HTTP; `0` si no hubo conexión                                      |
+| `code`    | Clave estable para decidir qué hacer                                      |
+| `fields`  | Un mensaje por cada campo con error; `{}` si no es un error de validación |
+| `data`    | Cuerpo completo de la respuesta, o `null` si no era JSON                  |
+
+```js
+try {
+  await api.post('/products', { name });
+} catch (error) {
+  if (!(error instanceof ApiError)) throw error;
+  if (error.code === 'validation_failed') showFieldErrors(error.fields);
+  else showMessage(error.message);
+}
+```
+
+`showFieldErrors` y `showMessage` son funciones de ejemplo; no existen en el proyecto.
+
+- Se decide con `code`, nunca con `message`, porque el texto puede cambiar.
+- Además de los códigos de la API, el cliente tiene dos propios: `connection_failed`, si no hubo conexión, y `unexpected_response`, si la respuesta no tiene la forma esperada.
+- Un 401 también dispara el evento `api:unauthorized` en `document`. Quien lo escuche debe revisar que no esté ya en el ingreso antes de redirigir.
+
+### Token CSRF
+
+`setCsrfToken(token)` guarda el token, y `POST` y `PATCH` lo envían desde ese momento. Con `null` deja de enviarse.
+
+[POR DECIDIR: nombre del encabezado y cómo se obtiene el token. `X-CSRF-Token` es provisional.]
+
+## 8. Decisiones de diseño
+
+- **Foco verde sobre claro y maíz en el menú lateral.** El contorno debe contrastar al menos 3 con su fondo. El verde tiene 5.67 sobre la página, pero 2.11 sobre el menú; el maíz tiene 7.77 sobre el menú, pero 1.54 sobre la página.
+- **El mismo contorno de foco en todo, también en los campos.** Se usa `outline` y no `box-shadow`: el foco se reconoce igual en cualquier control y se conserva en el modo de alto contraste, que quita las sombras.
+- **Clases en inglés.** Siguen el idioma del código. El texto que ve la persona va en español.
+- **`status--voided` para lo anulado.** Usa la misma palabra que `voided_at` en el [modelo de datos](modelo-de-datos.md).
+- **Solo `GET`, `POST` y `PATCH`.** La API no tiene `PUT` ni `DELETE`, porque nada se borra: se anula o se desactiva.
+- **El toast sube en celular.** Queda a 80 px del borde para no tapar el menú, que mide 64 px.
+- **El menú lateral recuerda si está plegado.** Lo guarda en `localStorage`, con la clave `sidebar-collapsed`. Vale para ese navegador, no para la cuenta. Si el almacenamiento está bloqueado, el menú funciona igual, pero no lo recuerda.

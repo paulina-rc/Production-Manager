@@ -16,6 +16,7 @@ En el orden en que conviene leerlos:
 | [Levantar la API en local](api/setup-local.md) | ¿Cómo se corre la API en una computadora de desarrollo?                       |
 | [Privacidad y datos personales](privacidad.md) | ¿Qué datos personales se guardan, para qué, quién los ve y por cuánto tiempo? |
 | [Ruta y riesgos](ruta-y-riesgos.md)            | ¿En qué orden se construye y qué se hace si algo sale mal?                    |
+| [Guía de la interfaz](interface-guide.md)      | ¿Con qué estilos, íconos, rutas y pedidos se construye una página?            |
 
 ## Decisiones
 
