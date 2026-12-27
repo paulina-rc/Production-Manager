@@ -70,6 +70,18 @@ jobs:
         run: composer cs:check
       - name: Configuración de pruebas
         run: cp config.ci.php config.php
+      # Prueba el comando real, con config.php. Usa la misma base que PHPUnit: va
+      # antes, y las pruebas borran las tablas que deja y crean las suyas.
+      - name: Migraciones
+        # Con bash indicado, un fallo del comando no se pierde al pasar por tee.
+        shell: bash
+        run: |
+          php migrate.php
+          php migrate.php | tee "$RUNNER_TEMP/migrate.log"
+          if ! grep -q 'No hay migraciones pendientes' "$RUNNER_TEMP/migrate.log"; then
+            echo '::error::La segunda corrida de migrate.php no debía aplicar nada.'
+            exit 1
+          fi
       # Las pruebas de integración leen estas variables, no config.php: ver
       # tests/Support/TestDatabase.php. Los datos son los del servicio mariadb.
       #
