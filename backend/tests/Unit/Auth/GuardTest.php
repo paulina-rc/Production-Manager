@@ -404,6 +404,24 @@ final class GuardTest extends TestCase
             {
                 return false;
             }
+
+            public function createWithTemporaryPassword(
+                string $fullName,
+                string $email,
+                Role $role,
+                string $passwordHash,
+                DateTimeImmutable $expiresAt,
+                int $now,
+            ): void {
+            }
+
+            public function recoverAccess(
+                int $id,
+                string $passwordHash,
+                DateTimeImmutable $expiresAt,
+                int $now,
+            ): void {
+            }
         };
     }
 }

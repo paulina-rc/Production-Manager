@@ -54,6 +54,42 @@ final class DatabaseAccountRepository implements AccountRepository
         return $changed === 1;
     }
 
+    public function createWithTemporaryPassword(
+        string $fullName,
+        string $email,
+        Role $role,
+        string $passwordHash,
+        DateTimeImmutable $expiresAt,
+        int $now,
+    ): void {
+        $this->connection->execute(
+            'INSERT INTO users (full_name, email, password_hash, role, is_active, must_change_password,
+                temporary_password_expires_at, session_version, last_login_at, created_at, updated_at)
+            VALUES (?, ?, ?, ?, 1, 1, ?, 1, NULL, ?, ?)',
+            [
+                $fullName, $email, $passwordHash, $role->value,
+                gmdate('Y-m-d H:i:s', $expiresAt->getTimestamp()),
+                gmdate('Y-m-d H:i:s', $now), gmdate('Y-m-d H:i:s', $now),
+            ],
+        );
+    }
+
+    public function recoverAccess(int $id, string $passwordHash, DateTimeImmutable $expiresAt, int $now): void
+    {
+        $this->connection->execute(
+            'UPDATE users
+            SET password_hash = ?, is_active = 1, must_change_password = 1, temporary_password_expires_at = ?,
+                session_version = session_version + 1, updated_at = ?
+            WHERE id = ?',
+            [
+                $passwordHash,
+                gmdate('Y-m-d H:i:s', $expiresAt->getTimestamp()),
+                gmdate('Y-m-d H:i:s', $now),
+                $id,
+            ],
+        );
+    }
+
     /**
      * @param array<string, mixed>|null $row
      */
