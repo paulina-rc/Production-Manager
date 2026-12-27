@@ -94,9 +94,48 @@ function setBusy(isBusy) {
 }
 
 /**
+ * @param {number|null} retryAfter Segundos de espera, o null si no se saben.
+ * @returns {string}
+ */
+function tooManyAttemptsMessage(retryAfter) {
+  if (retryAfter === null) return 'Demasiados intentos. Espere unos minutos.';
+  if (retryAfter < 60) return 'Demasiados intentos. Intente de nuevo en menos de un minuto.';
+  if (retryAfter < 120) return 'Demasiados intentos. Intente de nuevo en 1 minuto.';
+  return `Demasiados intentos. Intente de nuevo en ${Math.ceil(retryAfter / 60)} minutos.`;
+}
+
+/**
+ * Avisa del límite de intentos. Si se sabe cuánto falta, el botón queda
+ * desactivado ese tiempo.
+ *
+ * @param {number|null} retryAfter
+ */
+function handleTooManyAttempts(retryAfter) {
+  showFormError(tooManyAttemptsMessage(retryAfter));
+  if (retryAfter === null) {
+    submitButton.focus();
+    return;
+  }
+
+  submitButton.disabled = true;
+  // El botón desactivado no puede recibir el foco.
+  inputs.password.focus();
+  setTimeout(() => {
+    submitButton.disabled = false;
+    // El aviso ya no es cierto: se puede intentar de nuevo.
+    clearErrors();
+  }, retryAfter * 1000);
+}
+
+/**
  * @param {unknown} error
  */
 function handleError(error) {
+  if (error instanceof ApiError && error.code === 'too_many_requests') {
+    handleTooManyAttempts(error.retryAfter);
+    return;
+  }
+
   if (!(error instanceof ApiError)) console.error(error);
   if (error instanceof ApiError && showFieldErrors(error.fields)) return;
 

@@ -29,15 +29,18 @@ export class ApiError extends Error {
    * @param {Record<string, string>} [details.fields] Mensaje por cada campo
    *     con error; vacío si no es un error de validación.
    * @param {*} [details.data] Cuerpo de la respuesta, o null si no era JSON.
+   * @param {number|null} [details.retryAfter] Segundos que faltan para poder
+   *     intentar de nuevo; null si no es un 429 o la respuesta no lo dice.
    * @param {unknown} [details.cause] Error original, para depurar.
    */
-  constructor(message, { status, code, fields = {}, data = null, cause }) {
+  constructor(message, { status, code, fields = {}, data = null, retryAfter = null, cause }) {
     super(message, { cause });
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
     this.fields = fields;
     this.data = data;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -101,17 +104,30 @@ function parseJson(text) {
 }
 
 /**
- * @param {number} status
+ * @param {Response} response
+ * @returns {number|null} Segundos de Retry-After, o null si no es un 429 o el
+ *     encabezado falta o no es un número.
+ */
+function readRetryAfter(response) {
+  if (response.status !== 429) return null;
+  const value = response.headers.get('Retry-After') ?? '';
+  // El estándar también permite una fecha; la API siempre manda segundos.
+  return /^\d+$/.test(value) ? Number(value) : null;
+}
+
+/**
+ * @param {Response} response
  * @param {*} data Cuerpo ya leído.
  * @returns {ApiError}
  */
-function createResponseError(status, data) {
+function createResponseError(response, data) {
   const error = data?.error;
   return new ApiError(error?.message ?? UNEXPECTED_MESSAGE, {
-    status,
+    status: response.status,
     code: error?.code ?? 'unexpected_response',
     fields: error?.fields,
     data,
+    retryAfter: readRetryAfter(response),
   });
 }
 
@@ -145,7 +161,7 @@ export async function api(endpoint, { method = 'GET', body } = {}) {
   if (response.status === 401) document.dispatchEvent(new CustomEvent('api:unauthorized'));
   // Un 200 que no es JSON también es una falla: sin esto, la página lo
   // tomaría como una respuesta vacía.
-  if (!response.ok || data === null) throw createResponseError(response.status, data);
+  if (!response.ok || data === null) throw createResponseError(response, data);
   return data;
 }
 
