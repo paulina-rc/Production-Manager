@@ -51,9 +51,10 @@ Un archivo nuevo se importa en `main.css`, después de `base.css`.
 
 ### `src/api/`
 
-| Archivo   | Exporta                           | Qué hace                                                       |
-| --------- | --------------------------------- | -------------------------------------------------------------- |
-| `http.js` | `api`, `ApiError`, `setCsrfToken` | Hace los pedidos a la API y convierte las fallas en `ApiError` |
+| Archivo   | Exporta                                             | Qué hace                                                               |
+| --------- | --------------------------------------------------- | ---------------------------------------------------------------------- |
+| `http.js` | `api`, `ApiError`, `setCsrfToken`, `clearCsrfToken` | Hace los pedidos a la API y convierte las fallas en `ApiError`         |
+| `auth.js` | `login`, `current`, `changePassword`, `logout`      | Inicia y cierra la sesión, da el usuario actual y cambia la contraseña |
 
 Solo los archivos de `src/api/` llaman a la API, y siempre por `http.js`.
 
