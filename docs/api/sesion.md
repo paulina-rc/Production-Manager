@@ -354,10 +354,26 @@ Cambia la contraseña de quien tiene la sesión. Sirve para el cambio voluntario
 
 ### Cuerpo
 
-| Campo              | Tipo  | Obligatorio | Reglas                                                              |
-| ------------------ | ----- | ----------- | ------------------------------------------------------------------- |
-| `current_password` | Texto | Sí          | Debe ser la contraseña actual; si es temporal, la temporal          |
-| `new_password`     | Texto | Sí          | Mínimo 10 caracteres, con letras y números, y distinta de la actual |
+| Campo              | Tipo  | Obligatorio | Reglas                                                                                                     |
+| ------------------ | ----- | ----------- | ---------------------------------------------------------------------------------------------------------- |
+| `current_password` | Texto | Sí          | Debe ser la contraseña actual; si es temporal, la temporal                                                 |
+| `new_password`     | Texto | Sí          | Mínimo 10 caracteres y máximo 72 bytes, con letras y números, sin caracteres nulos y distinta de la actual |
+
+### Reglas de la contraseña nueva
+
+Se revisan en este orden, y `new_password` lleva el mensaje de la primera que no se cumple:
+
+| Regla                | Mensaje                                                                                   |
+| -------------------- | ----------------------------------------------------------------------------------------- |
+| Sin caracteres nulos | «La contraseña contiene caracteres no permitidos.»                                        |
+| Mínimo 10 caracteres | «La contraseña debe tener al menos 10 caracteres.»                                        |
+| Máximo 72 bytes      | «La contraseña es muy larga. Use hasta 72 caracteres; las tildes y la ñ cuentan por dos.» |
+| Al menos una letra   | «La contraseña debe tener al menos una letra.»                                            |
+| Al menos un número   | «La contraseña debe tener al menos un número.»                                            |
+
+- El máximo se mide en bytes porque bcrypt, el algoritmo del hash, ignora lo que pasa de 72. Una letra con tilde o una ñ ocupa dos.
+- bcrypt también corta la contraseña en un carácter nulo; por eso no se acepta.
+- Los espacios cuentan y no se recortan, tampoco al inicio ni al final.
 
 ### Respuesta
 
@@ -372,12 +388,12 @@ Al cambiarla:
 
 ### Errores
 
-| HTTP | `code`                       | Cuándo                                                              |
-| ---- | ---------------------------- | ------------------------------------------------------------------- |
-| 401  | `unauthenticated`            | No hay una sesión válida                                            |
-| 401  | `temporary_password_expired` | La contraseña temporal venció con la sesión abierta                 |
-| 403  | `csrf_invalid`               | El token CSRF falta o no coincide                                   |
-| 422  | `validation_failed`          | La contraseña actual no es correcta o la nueva no cumple las reglas |
+| HTTP | `code`                       | Cuándo                                                                                                |
+| ---- | ---------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 401  | `unauthenticated`            | No hay una sesión válida                                                                              |
+| 401  | `temporary_password_expired` | La contraseña temporal venció con la sesión abierta                                                   |
+| 403  | `csrf_invalid`               | El token CSRF falta o no coincide                                                                     |
+| 422  | `validation_failed`          | La contraseña actual no es correcta o la nueva no cumple las [reglas](#reglas-de-la-contraseña-nueva) |
 
 Una contraseña actual incorrecta es un 422 en el campo `current_password`, no un 401: la sesión sigue siendo válida y la página no debe enviar a la persona al ingreso.
 
