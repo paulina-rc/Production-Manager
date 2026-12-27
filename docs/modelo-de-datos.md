@@ -112,12 +112,12 @@ Personas con cuenta en el sistema.
 
 Intentos fallidos de ingreso, para frenar a quien prueba contraseñas. No apunta a `users` porque también cuenta correos sin cuenta.
 
-| Columna      | Tipo         | Obligatoria | Para qué sirve                                             |
-| ------------ | ------------ | ----------- | ---------------------------------------------------------- |
-| `id`         | INT UNSIGNED | Sí          | Llave primaria                                             |
-| `email`      | VARCHAR(150) | Sí          | Correo que se escribió, exista o no                        |
-| `ip`         | VARCHAR(45)  | Sí          | Dirección desde donde se intentó; alcanza para IPv4 e IPv6 |
-| `created_at` | DATETIME     | Sí          | Cuándo ocurrió; permite contar solo los recientes          |
+| Columna      | Tipo         | Obligatoria | Para qué sirve                                                                                              |
+| ------------ | ------------ | ----------- | ----------------------------------------------------------------------------------------------------------- |
+| `id`         | INT UNSIGNED | Sí          | Llave primaria                                                                                              |
+| `email`      | VARCHAR(150) | Sí          | Correo del intento, exista o no la cuenta; sin espacios alrededor, en minúsculas y cortado a 150 caracteres |
+| `ip`         | VARCHAR(45)  | Sí          | Dirección desde donde se intentó; alcanza para IPv4 e IPv6                                                  |
+| `created_at` | DATETIME     | Sí          | Cuándo ocurrió; permite contar solo los recientes                                                           |
 
 ### `units`
 

@@ -8,7 +8,8 @@
 
 CREATE TABLE login_attempts (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    -- Lo que escribió la persona, exista o no una cuenta con ese correo.
+    -- El correo del intento, exista o no la cuenta: sin espacios alrededor, en
+    -- minúsculas y cortado a 150 caracteres.
     email VARCHAR(150) NOT NULL,
     -- Dirección desde donde se intentó; 45 caracteres alcanzan para IPv6.
     ip VARCHAR(45) NOT NULL,

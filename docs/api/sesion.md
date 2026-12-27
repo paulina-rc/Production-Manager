@@ -74,9 +74,12 @@ Hay dos límites. Los dos cuentan solo los ingresos fallidos de los últimos 15 
 Al llegar a cualquiera de los dos, el siguiente intento se rechaza con 429 `too_many_requests`, aunque la contraseña sea correcta.
 
 - Los dos usan la tabla [`login_attempts`](../modelo-de-datos.md#login_attempts). Cada fallo es una sola fila y cuenta para ambos, exista o no una cuenta con ese correo.
+- El correo se compara y se guarda sin espacios alrededor, en minúsculas y cortado a 150 caracteres.
 - Cuentan los que responden `invalid_credentials`. Un 400, un 422 o un 429 no suma.
 - El encabezado `Retry-After` dice cuántos segundos faltan para poder intentar de nuevo. Si se alcanzaron los dos límites, lleva la espera más larga.
 - Un ingreso correcto no borra los fallos anteriores: dejan de contar a los 15 minutos y se borran después de 24 horas.
+- Con muchos intentos simultáneos el límite es aproximado: varios pueden revisarse antes de que se guarde el primer fallo.
+- Los máximos y los 15 minutos salen de la configuración de la API. La ventana puede ser de 1440 minutos como máximo, porque los fallos se borran a las 24 horas.
 
 ### Contraseña temporal
 
