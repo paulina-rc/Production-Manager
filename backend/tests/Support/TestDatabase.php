@@ -22,6 +22,24 @@ final class TestDatabase
      */
     public static function connect(): Connection
     {
+        return Connection::fromConfig(self::config());
+    }
+
+    /**
+     * La configuración que leería la API, con la base de pruebas.
+     */
+    public static function config(): Config
+    {
+        return self::load(self::settings());
+    }
+
+    /**
+     * Lo que devolvería config.php. Salta la prueba si falta la base.
+     *
+     * @return array<string, mixed>
+     */
+    public static function settings(): array
+    {
         $name = (string) getenv('TEST_DB_NAME');
 
         if ($name === '') {
@@ -34,15 +52,7 @@ final class TestDatabase
             Assert::fail('El nombre de la base de pruebas debe terminar en "_test".');
         }
 
-        return self::open($name);
-    }
-
-    /**
-     * Config solo se carga desde un archivo, así que se escribe uno temporal.
-     */
-    private static function open(string $name): Connection
-    {
-        $values = [
+        return [
             'db' => [
                 'host' => getenv('TEST_DB_HOST') ?: '127.0.0.1',
                 'port' => (int) (getenv('TEST_DB_PORT') ?: 3306),
@@ -53,12 +63,40 @@ final class TestDatabase
             ],
             'debug' => false,
         ];
+    }
+
+    /**
+     * Para probar lo que debe pasar antes de usar la base: cualquier consulta
+     * falla, porque en el puerto 1 no hay un servidor. No necesita una base.
+     */
+    public static function unavailable(): Connection
+    {
+        return Connection::fromConfig(self::load([
+            'db' => [
+                'host' => '127.0.0.1',
+                'port' => 1,
+                'name' => 'unavailable_test',
+                'user' => 'nobody',
+                'password' => '',
+                'charset' => 'utf8mb4',
+            ],
+            'debug' => false,
+        ]));
+    }
+
+    /**
+     * Config solo se carga desde un archivo, así que se escribe uno temporal.
+     *
+     * @param array<string, mixed> $settings
+     */
+    private static function load(array $settings): Config
+    {
         $path = tempnam(sys_get_temp_dir(), 'config-test-');
 
         try {
-            file_put_contents($path, '<?php return ' . var_export($values, true) . ';');
+            file_put_contents($path, '<?php return ' . var_export($settings, true) . ';');
 
-            return Connection::fromConfig(Config::load($path));
+            return Config::load($path);
         } finally {
             unlink($path);
         }
