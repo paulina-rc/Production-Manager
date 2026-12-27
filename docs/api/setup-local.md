@@ -6,7 +6,9 @@ Salvo que se diga otra cosa, los comandos se corren desde la raíz del proyecto.
 
 ## 1. Requisitos
 
-- **PHP 8.2 o más**, con la extensión `pdo_mysql`.
+- **PHP 8.2 o más**, con dos extensiones:
+  - `pdo_mysql`, para conectarse con la base;
+  - `mbstring`, para contar los caracteres de contraseñas y otros textos en UTF-8, donde una ñ ocupa más de un byte.
 - **MySQL o MariaDB.**
 - **Composer**, solo para desarrollo: instala las herramientas de pruebas y formato. La API funciona sin él ([decisión 0003](../decisiones/0003-composer-solo-desarrollo.md)).
 - **Node.js**, para el frontend con Vite. La versión está en [`.nvmrc`](../../.nvmrc).
