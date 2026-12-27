@@ -49,11 +49,12 @@ require dirname(__DIR__) . '/bootstrap.php';
         $request = Request::fromGlobals();
         $config = Config::load($backend . '/config.php');
         $database = Connection::fromConfig($config);
-        $guard = new Guard(new Session($config->session()), new DatabaseAccountFinder($database));
+        $session = new Session($config->session());
+        $guard = new Guard($session, new DatabaseAccountFinder($database));
         $router = new Router($guard->authorize(...));
 
         $registerRoutes = require $backend . '/routes.php';
-        $registerRoutes($router, $database, $config);
+        $registerRoutes($router, $database, $config, $session);
 
         $router->dispatch($request)->send();
     } catch (Throwable $error) {

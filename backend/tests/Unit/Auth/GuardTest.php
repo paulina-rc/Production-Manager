@@ -395,6 +395,10 @@ final class GuardTest extends TestCase
             {
                 return null;
             }
+
+            public function recordLogin(int $id, int $now, ?string $newHash): void
+            {
+            }
         };
     }
 }

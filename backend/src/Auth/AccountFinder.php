@@ -1,6 +1,6 @@
 <?php
 
-// Búsqueda de cuentas, de solo lectura.
+// Acceso a las cuentas que necesitan la guardia y el ingreso.
 
 declare(strict_types=1);
 
@@ -17,4 +17,14 @@ interface AccountFinder
     public function findById(int $id): ?Account;
 
     public function findByEmail(string $email): ?Account;
+
+    /**
+     * Anota el ingreso en last_login_at. No toca updated_at, porque la cuenta no
+     * se modificó.
+     *
+     * @param int $now Hora actual en segundos.
+     * @param string|null $newHash El hash con el costo actual, si el guardado era
+     *     de otro; null para dejarlo igual.
+     */
+    public function recordLogin(int $id, int $now, ?string $newHash): void;
 }

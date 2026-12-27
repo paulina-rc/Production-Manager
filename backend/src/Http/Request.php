@@ -17,6 +17,13 @@ use stdClass;
 final class Request
 {
     /**
+     * Para un pedido sin IP. No pasa en un servidor web, solo si se corre desde
+     * la terminal. Es un valor fijo, y no vacío ni al azar, para que esos
+     * intentos de ingreso se cuenten juntos y no se salten el límite.
+     */
+    private const UNKNOWN_IP = '0.0.0.0';
+
+    /**
      * @param array<mixed> $query
      * @param array<string, string> $headers Con los nombres en minúsculas.
      */
@@ -26,6 +33,7 @@ final class Request
         private readonly array $query,
         private readonly string $body,
         private readonly array $headers,
+        private readonly string $ip,
     ) {
     }
 
@@ -39,6 +47,7 @@ final class Request
         array $query = [],
         string $body = '',
         array $headers = [],
+        string $ip = self::UNKNOWN_IP,
     ): self {
         return new self(
             strtoupper($method),
@@ -49,6 +58,7 @@ final class Request
             $body,
             // HTTP no distingue mayúsculas en los nombres de los encabezados.
             array_change_key_case($headers, CASE_LOWER),
+            $ip,
         );
     }
 
@@ -60,6 +70,7 @@ final class Request
             $_GET,
             (string) file_get_contents('php://input'),
             self::headersFromServer($_SERVER),
+            $_SERVER['REMOTE_ADDR'] ?? self::UNKNOWN_IP,
         );
     }
 
@@ -82,6 +93,15 @@ final class Request
         $value = $this->query[$key] ?? null;
 
         return is_string($value) ? $value : null;
+    }
+
+    /**
+     * La dirección que se conectó, de REMOTE_ADDR. No se lee X-Forwarded-For
+     * porque lo escribe el cliente.
+     */
+    public function ip(): string
+    {
+        return $this->ip;
     }
 
     public function header(string $name): ?string

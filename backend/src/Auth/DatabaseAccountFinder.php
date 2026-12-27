@@ -1,6 +1,6 @@
 <?php
 
-// Busca cuentas en la tabla users.
+// Lee las cuentas de la tabla users y anota sus ingresos.
 
 declare(strict_types=1);
 
@@ -31,6 +31,14 @@ final class DatabaseAccountFinder implements AccountFinder
     public function findByEmail(string $email): ?Account
     {
         return self::toAccount($this->connection->fetchOne(self::SELECT . ' WHERE email = ?', [$email]));
+    }
+
+    public function recordLogin(int $id, int $now, ?string $newHash): void
+    {
+        $this->connection->execute(
+            'UPDATE users SET last_login_at = ?, password_hash = COALESCE(?, password_hash) WHERE id = ?',
+            [gmdate('Y-m-d H:i:s', $now), $newHash, $id],
+        );
     }
 
     /**
