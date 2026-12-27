@@ -112,6 +112,12 @@ final class Config
             );
         }
 
+        // Se captura lo que el archivo imprima: si le falta <?php al inicio, PHP
+        // no lo ejecuta, sino que lo escribe tal cual, y la contraseña saldría
+        // en la respuesta de la API.
+        $level = ob_get_level();
+        ob_start();
+
         try {
             // require y no require_once: la segunda vez, require_once
             // devuelve true en lugar del array.
@@ -123,6 +129,15 @@ final class Config
             throw new RuntimeException(
                 "El archivo de configuración tiene un error de PHP en la línea {$error->getLine()}.",
             );
+        } finally {
+            $hasOutput = self::discardOutput($level);
+        }
+
+        if ($hasOutput) {
+            throw new RuntimeException(
+                'El archivo de configuración no debe imprimir nada. Revise que empiece con "<?php", '
+                . 'sin espacios ni líneas antes.',
+            );
         }
 
         if (!is_array($values)) {
@@ -130,6 +145,23 @@ final class Config
         }
 
         return $values;
+    }
+
+    /**
+     * Cierra los buffers abiertos por encima de $level, incluidos los que haya
+     * abierto el propio archivo, y descarta su contenido.
+     *
+     * @return bool Si había algo escrito.
+     */
+    private static function discardOutput(int $level): bool
+    {
+        $hasOutput = false;
+
+        while (ob_get_level() > $level) {
+            $hasOutput = ob_get_clean() !== '' || $hasOutput;
+        }
+
+        return $hasOutput;
     }
 
     /**

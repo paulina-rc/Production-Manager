@@ -135,6 +135,48 @@ final class ConfigErrorsTest extends TestCase
         ];
     }
 
+    #[DataProvider('filesWithOutput')]
+    public function testFileOutputIsDiscarded(string $code, string $message): void
+    {
+        $level = ob_get_level();
+        ob_start();
+
+        try {
+            $error = self::loadError($code);
+            $levelAfter = ob_get_level();
+        } finally {
+            $output = ob_get_clean();
+        }
+
+        self::assertSame('', $output);
+        self::assertSame($level + 1, $levelAfter);
+        self::assertSame($message, $error->getMessage());
+        self::assertShowsNoValues($error);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function filesWithOutput(): array
+    {
+        $outputError = 'El archivo de configuración no debe imprimir nada. Revise que empiece con "<?php", '
+            . 'sin espacios ni líneas antes.';
+        $phpError = 'El archivo de configuración tiene un error de PHP en la línea 2.';
+
+        // Ningún código empieza con el valor secreto: la traza muestra los
+        // primeros 15 caracteres de lo que esta prueba le pasa a loadError().
+        return [
+            // Sin la etiqueta, PHP escribe el archivo en vez de ejecutarlo.
+            'missing php tag' => ["return ['db' => ['password' => 'secret-password']];\n", $outputError],
+            'blank line before php tag' => ["\n<?php\nreturn ['db' => 'secret-password'];", $outputError],
+            'opens its own buffer' => ["<?php\nob_start(); echo 'secret-password'; return [];", $outputError],
+            'output before failing' => [
+                "<?php\necho 'secret-password'; throw new Exception('secret-password');",
+                $phpError,
+            ],
+        ];
+    }
+
     private static function assertShowsNoValues(RuntimeException $error): void
     {
         // Convertido a texto incluye la traza y los errores encadenados, que es
