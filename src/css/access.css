@@ -4,7 +4,8 @@
  * access__brand con el nombre, y access__form. Cada campo es un field con el
  * ícono y el input dentro de access__control. El de contraseña suma
  * access__control--password, y src/components/password-toggle.js le agrega el
- * botón access__toggle.
+ * botón access__toggle. Lo que se revisa mientras la persona escribe es un
+ * access__check, que suma access__check--done al cumplirse.
  */
 .access {
   position: relative;
@@ -147,6 +148,44 @@
 
 .access__control:focus-within .access__icon {
   color: var(--color-accent);
+}
+
+.access__checks {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.access__check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.access__check--done {
+  color: var(--color-accent);
+}
+
+.access__check svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+[role='status'] > .access__check {
+  margin-top: 8px;
+}
+
+/* Solo para el lector de pantalla: lo que a la vista dice el ícono. */
+.access__check-state {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .access__submit {

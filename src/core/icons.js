@@ -4,6 +4,8 @@
 // usan: el paquete trae más de mil.
 import {
   ChartColumn,
+  Circle,
+  CircleCheck,
   CirclePlus,
   CircleUser,
   ClipboardList,
@@ -43,6 +45,8 @@ const ICONS = {
   password: Lock,
   'show-password': Eye,
   'hide-password': EyeOff,
+  pending: Circle,
+  done: CircleCheck,
 };
 
 /**
