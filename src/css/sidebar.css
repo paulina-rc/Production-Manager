@@ -5,6 +5,7 @@
  * sidebar__link, y el de la página actual suma sidebar__link--active.
  * Cerrar sesión es un <button> con la misma clase: ver src/core/logout.js.
  * El nombre y el texto de cada enlace van en un <span>, para poder ocultarlos.
+ * Un nombre de más de una línea lleva además sidebar__name.
  * El botón sidebar__toggle va al final de sidebar__brand; src/core/sidebar.js
  * lo activa y pone sidebar--collapsed en el sidebar.
  */
@@ -82,6 +83,13 @@
   overflow: hidden;
   white-space: nowrap;
   transition: opacity var(--transition-duration);
+}
+
+/* Plegado sigue en una línea: con ancho cero, cada palabra bajaría y el menú
+   crecería hacia abajo. */
+.sidebar:not(.sidebar--collapsed) .sidebar__name {
+  line-height: 1.2;
+  white-space: normal;
 }
 
 /* Se desplaza sola en pantallas bajas; así el pie siempre queda a la vista. */

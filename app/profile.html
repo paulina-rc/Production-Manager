@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es" data-auth="pending">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Perfil — Control de Producciones</title>
+    <link rel="stylesheet" href="/src/css/main.css" />
+    <link rel="stylesheet" href="/src/css/profile.css" />
+    <script type="module" src="/src/pages/profile.js"></script>
+  </head>
+  <body>
+    <header class="mobile-topbar">Control de Producciones</header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar__brand">
+          <!-- Cuando llegue el logo, la imagen va aquí, antes del nombre. -->
+          <span class="sidebar__name">Control de Producciones</span>
+        </div>
+        <nav class="sidebar__nav" aria-label="Principal">
+          <ul>
+            <li>
+              <a
+                class="sidebar__link sidebar__link--active"
+                href="/app/profile.html"
+                aria-current="page"
+              >
+                <i data-icon="profile"></i>
+                <span>Perfil</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <div class="sidebar__footer">
+          <button type="button" class="sidebar__link" data-logout>
+            <i data-icon="logout"></i>
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="layout__content">
+        <h1>Perfil</h1>
+        <div class="profile">
+          <section class="profile__card" aria-labelledby="data-title">
+            <h2 id="data-title">Sus datos</h2>
+            <dl class="profile__data">
+              <div>
+                <dt>Nombre</dt>
+                <dd id="profile-name"></dd>
+              </div>
+              <div>
+                <dt>Correo electrónico</dt>
+                <dd id="profile-email"></dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="profile__card" aria-labelledby="password-title">
+            <h2 id="password-title">Cambiar la contraseña</h2>
+            <p
+              class="message message--success profile__success"
+              id="password-success"
+              tabindex="-1"
+              hidden
+            ></p>
+            <form class="profile__form" id="password-form" novalidate>
+              <div class="field">
+                <label for="current-password">Contraseña actual</label>
+                <div class="access__control access__control--password">
+                  <span class="access__icon" data-icon="password"></span>
+                  <input
+                    id="current-password"
+                    name="current_password"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="new-password">Contraseña nueva</label>
+                <div class="access__control access__control--password">
+                  <span class="access__icon" data-icon="password"></span>
+                  <input
+                    id="new-password"
+                    name="new_password"
+                    type="password"
+                    autocomplete="new-password"
+                    aria-describedby="new-password-rules"
+                    required
+                  />
+                </div>
+                <ul class="access__checks" id="new-password-rules">
+                  <li class="access__check" data-rule="length">10 caracteres o más</li>
+                  <li class="access__check" data-rule="letter">Al menos una letra</li>
+                  <li class="access__check" data-rule="number">Al menos un número</li>
+                </ul>
+              </div>
+
+              <div class="field">
+                <label for="confirm-password">Repetir la contraseña nueva</label>
+                <div class="access__control access__control--password">
+                  <span class="access__icon" data-icon="password"></span>
+                  <input
+                    id="confirm-password"
+                    name="confirm_password"
+                    type="password"
+                    autocomplete="new-password"
+                    aria-describedby="confirm-password-status"
+                    required
+                  />
+                </div>
+                <div id="confirm-password-status" data-match-status role="status"></div>
+              </div>
+
+              <p class="message message--error" data-form-error role="alert" hidden></p>
+              <button type="submit" class="button button--primary">Cambiar la contraseña</button>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <nav class="mobile-nav" aria-label="Principal">
+      <a
+        class="mobile-nav__link mobile-nav__link--active"
+        href="/app/profile.html"
+        aria-current="page"
+      >
+        <i data-icon="profile"></i>
+        <span>Perfil</span>
+      </a>
+      <button type="button" class="mobile-nav__link" data-logout>
+        <i data-icon="logout"></i>
+        <span>Cerrar sesión</span>
+      </button>
+    </nav>
+  </body>
+</html>
