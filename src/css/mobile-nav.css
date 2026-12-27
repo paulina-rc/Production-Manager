@@ -1,0 +1,138 @@
+/*
+ * Menú de celular: reemplaza al menú lateral bajo 760 px.
+ * Uso: mobile-nav va fijo abajo, con mobile-nav__link en <a> o en <button>;
+ * el de la página actual suma mobile-nav__link--active. «Más» abre
+ * mobile-sheet, con mobile-sheet__link, al ponerle mobile-sheet--open.
+ */
+.mobile-nav {
+  position: fixed;
+  z-index: var(--z-topbar);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: none;
+  height: 64px;
+  padding: 0 8px;
+  border-top: 1px solid var(--color-line);
+  background-color: #fff;
+}
+
+/* El borde y el fondo en cero son para «Más», que es un <button>. */
+.mobile-nav__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--transition-duration);
+}
+
+.mobile-nav__link:hover {
+  text-decoration: none;
+}
+
+/* Hacia adentro: por fuera, el borde de la pantalla cortaría el contorno. */
+.mobile-nav__link:focus-visible {
+  outline-offset: -3px;
+}
+
+.mobile-nav__link--active {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.mobile-nav__link svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* La altura máxima deja desplazar la lista con el celular acostado. */
+.mobile-sheet {
+  position: fixed;
+  z-index: var(--z-sheet);
+  right: 0;
+  bottom: 64px;
+  left: 0;
+  display: none;
+  max-height: calc(100vh - 64px);
+  padding: 16px;
+  overflow-y: auto;
+  border-top: 1px solid var(--color-line);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background-color: #fff;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.mobile-sheet__link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: 14.5px;
+  font-weight: 400;
+  text-decoration: none;
+  transition: background-color var(--transition-duration);
+}
+
+.mobile-sheet__link:hover {
+  background-color: var(--color-tint);
+  text-decoration: none;
+}
+
+.mobile-sheet__link--active {
+  background-color: var(--color-tint);
+  font-weight: 600;
+}
+
+.mobile-sheet__link svg {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+@keyframes mobile-sheet-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* El panel abierto va aquí para que no quede a la vista si la pantalla se
+   ensancha. */
+@media (max-width: 759px) {
+  .mobile-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+  }
+
+  .mobile-sheet--open {
+    display: block;
+    animation: mobile-sheet-enter var(--transition-duration) ease-out;
+  }
+
+  /* Deja ver el final de la página por encima del menú fijo. */
+  .layout__content {
+    padding-bottom: 80px;
+  }
+}
+
+/* Con el relleno normal, los cinco ítems no caben y «Más» se sale. */
+@media (max-width: 359px) {
+  .mobile-nav__link {
+    min-width: 44px;
+    padding-right: 4px;
+    padding-left: 4px;
+  }
+}

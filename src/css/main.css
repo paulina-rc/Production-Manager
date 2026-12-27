@@ -1,0 +1,12 @@
+/*
+ * Entrada de estilos: es el único archivo que enlazan las páginas.
+ * La base va primero para que los componentes puedan cambiarla.
+ */
+@import './base.css';
+@import './buttons.css';
+@import './fields.css';
+@import './table.css';
+@import './dialog.css';
+@import './message.css';
+@import './sidebar.css';
+@import './mobile-nav.css';

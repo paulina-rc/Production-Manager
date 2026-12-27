@@ -1,0 +1,11 @@
+/*
+ * Letra del sistema: Schibsted Grotesk variable, sin cursiva.
+ *
+ * Va instalada en el proyecto y no desde un CDN: la política de seguridad de
+ * contenido solo permitirá archivos propios, y así el sistema no depende de
+ * un servicio externo.
+ *
+ * Un solo archivo variable cubre los pesos del diseño (400 a 700).
+ * Se usa como font-family: 'Schibsted Grotesk Variable'.
+ */
+@import '@fontsource-variable/schibsted-grotesk/wght.css';
