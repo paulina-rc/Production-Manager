@@ -5,7 +5,7 @@
 declare(strict_types=1);
 
 use App\Auth\Access;
-use App\Auth\DatabaseAccountFinder;
+use App\Auth\DatabaseAccountRepository;
 use App\Auth\Login;
 use App\Auth\RateLimiter;
 use App\Auth\Session;
@@ -26,7 +26,7 @@ return static function (Router $router, Connection $database, Config $config, Se
 
     // Sesión: docs/api/sesion.md.
     $login = new Login(
-        new DatabaseAccountFinder($database),
+        new DatabaseAccountRepository($database),
         new RateLimiter($database, $config->loginLimits()),
         $session,
     );

@@ -25,7 +25,7 @@ final class Guard
      */
     public function __construct(
         private readonly Session $session,
-        private readonly AccountFinder $accounts,
+        private readonly AccountRepository $accounts,
         ?Closure $clock = null,
     ) {
         $this->clock = $clock ?? time(...);

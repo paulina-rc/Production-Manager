@@ -8,11 +8,11 @@ namespace App\Auth;
 
 /**
  * Es una interfaz para poder probar la guardia sin una base de datos. La API usa
- * DatabaseAccountFinder.
+ * DatabaseAccountRepository.
  *
  * Devuelve también las cuentas inactivas: quien la usa decide qué hacer.
  */
-interface AccountFinder
+interface AccountRepository
 {
     public function findById(int $id): ?Account;
 

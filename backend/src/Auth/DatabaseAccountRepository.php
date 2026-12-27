@@ -10,7 +10,7 @@ use App\Database\Connection;
 use DateTimeImmutable;
 use DateTimeZone;
 
-final class DatabaseAccountFinder implements AccountFinder
+final class DatabaseAccountRepository implements AccountRepository
 {
     private const SELECT = 'SELECT id, full_name, email, password_hash, role, is_active,
             must_change_password, temporary_password_expires_at, session_version

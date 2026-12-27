@@ -24,7 +24,7 @@ final class Login
      *     cambiar para que las pruebas no tengan que esperar.
      */
     public function __construct(
-        private readonly AccountFinder $accounts,
+        private readonly AccountRepository $accounts,
         private readonly RateLimiter $limiter,
         private readonly Session $session,
         ?Closure $clock = null,

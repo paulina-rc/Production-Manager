@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-use App\Auth\DatabaseAccountFinder;
+use App\Auth\DatabaseAccountRepository;
 use App\Auth\Guard;
 use App\Auth\Session;
 use App\Config;
@@ -50,7 +50,7 @@ require dirname(__DIR__) . '/bootstrap.php';
         $config = Config::load($backend . '/config.php');
         $database = Connection::fromConfig($config);
         $session = new Session($config->session());
-        $guard = new Guard($session, new DatabaseAccountFinder($database));
+        $guard = new Guard($session, new DatabaseAccountRepository($database));
         $router = new Router($guard->authorize(...));
 
         $registerRoutes = require $backend . '/routes.php';

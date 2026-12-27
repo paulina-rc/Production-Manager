@@ -9,7 +9,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Auth;
 
 use App\Auth\Account;
-use App\Auth\DatabaseAccountFinder;
+use App\Auth\DatabaseAccountRepository;
 use App\Auth\Role;
 use App\Auth\User;
 use App\Database\Connection;
@@ -18,7 +18,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
 
-final class DatabaseAccountFinderTest extends TestCase
+final class DatabaseAccountRepositoryTest extends TestCase
 {
     private const MIGRATION = __DIR__ . '/../../../migrations/0001_create_users.sql';
 
@@ -54,15 +54,15 @@ final class DatabaseAccountFinderTest extends TestCase
         );
 
         // assertEquals compara el contenido: son objetos distintos.
-        self::assertEquals($expected, self::finder()->findById($id));
-        self::assertEquals($expected, self::finder()->findByEmail('ana@example.com'));
+        self::assertEquals($expected, self::repository()->findById($id));
+        self::assertEquals($expected, self::repository()->findByEmail('ana@example.com'));
     }
 
     public function testReadsInactiveAccountWithTemporaryPassword(): void
     {
         $id = self::insert('ana@example.com', 'professor', isActive: false, expiresAt: '2026-12-30 18:00:00');
 
-        $account = self::finder()->findById($id);
+        $account = self::repository()->findById($id);
 
         self::assertNotNull($account);
         self::assertFalse($account->isActive);
@@ -78,13 +78,13 @@ final class DatabaseAccountFinderTest extends TestCase
     {
         $id = self::insert('ana@example.com', 'administration', isActive: true, expiresAt: null);
 
-        self::assertSame($id, self::finder()->findByEmail('ANA@Example.com')?->user->id);
+        self::assertSame($id, self::repository()->findByEmail('ANA@Example.com')?->user->id);
     }
 
     public function testMissingAccountIsNull(): void
     {
-        self::assertNull(self::finder()->findById(1));
-        self::assertNull(self::finder()->findByEmail('ana@example.com'));
+        self::assertNull(self::repository()->findById(1));
+        self::assertNull(self::repository()->findByEmail('ana@example.com'));
     }
 
     /**
@@ -105,9 +105,9 @@ final class DatabaseAccountFinderTest extends TestCase
         return self::$connection->lastInsertId();
     }
 
-    private static function finder(): DatabaseAccountFinder
+    private static function repository(): DatabaseAccountRepository
     {
-        return new DatabaseAccountFinder(self::$connection);
+        return new DatabaseAccountRepository(self::$connection);
     }
 
     private static function dropTable(): void

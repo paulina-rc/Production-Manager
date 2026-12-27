@@ -8,7 +8,7 @@ namespace App\Tests\Unit\Auth;
 
 use App\Auth\Access;
 use App\Auth\Account;
-use App\Auth\AccountFinder;
+use App\Auth\AccountRepository;
 use App\Auth\Csrf;
 use App\Auth\Guard;
 use App\Auth\Role;
@@ -333,7 +333,7 @@ final class GuardTest extends TestCase
         ?Account $account = null,
         ?string $token = null,
     ): ?ApiError {
-        $guard = new Guard($this->session, self::finder($account), static fn (): int => self::NOW);
+        $guard = new Guard($this->session, self::repository($account), static fn (): int => self::NOW);
         $router = new Router($guard->authorize(...));
         $handler = function (Request $request, array $params, ?User $user): Response {
             $this->received = $user;
@@ -379,9 +379,9 @@ final class GuardTest extends TestCase
         return self::account(mustChangePassword: true, expiresAt: new DateTimeImmutable("@{$expiresAt}"));
     }
 
-    private static function finder(?Account $account): AccountFinder
+    private static function repository(?Account $account): AccountRepository
     {
-        return new class ($account) implements AccountFinder {
+        return new class ($account) implements AccountRepository {
             public function __construct(private readonly ?Account $account)
             {
             }
