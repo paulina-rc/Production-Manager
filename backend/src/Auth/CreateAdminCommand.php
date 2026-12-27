@@ -7,11 +7,11 @@ declare(strict_types=1);
 namespace App\Auth;
 
 use App\Config;
+use App\Console\CommandError;
 use App\Database\Connection;
 use Closure;
 use DateTimeImmutable;
 use DateTimeZone;
-use PDOException;
 use RuntimeException;
 use Throwable;
 
@@ -77,7 +77,7 @@ final class CreateAdminCommand
 
             $name === null ? $this->recover($accounts, $email) : $this->create($accounts, $email, $name);
         } catch (Throwable $error) {
-            return $this->fail(self::describe($error));
+            return $this->fail(CommandError::describe($error));
         }
 
         return self::SUCCESS;
@@ -221,25 +221,5 @@ final class CreateAdminCommand
         ($this->errorOutput)("Error: {$message}\n");
 
         return self::FAILURE;
-    }
-
-    /**
-     * Igual que en MigrateCommand: los errores de la base pueden traer su nombre
-     * o el usuario, así que de esos va solo el código.
-     */
-    private static function describe(Throwable $error): string
-    {
-        // PDOException también es una RuntimeException: por eso va primero.
-        if ($error instanceof PDOException) {
-            $number = $error->errorInfo[1] ?? 'desconocido';
-
-            return "La base respondió con el error {$number} (SQLSTATE {$error->getCode()}).";
-        }
-
-        if ($error instanceof RuntimeException) {
-            return $error->getMessage();
-        }
-
-        return sprintf('Fallo inesperado: %s en %s:%d.', $error::class, basename($error->getFile()), $error->getLine());
     }
 }

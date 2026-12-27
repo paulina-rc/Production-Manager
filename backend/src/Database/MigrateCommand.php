@@ -7,9 +7,8 @@ declare(strict_types=1);
 namespace App\Database;
 
 use App\Config;
+use App\Console\CommandError;
 use Closure;
-use PDOException;
-use RuntimeException;
 use Throwable;
 
 /**
@@ -49,7 +48,7 @@ final class MigrateCommand
             $migrator = new Migrator(Connection::fromConfig(Config::load($this->configPath)));
             $pending = $migrator->pending($this->directory);
         } catch (Throwable $error) {
-            return $this->fail(self::describe($error));
+            return $this->fail(CommandError::describe($error));
         }
 
         try {
@@ -80,7 +79,7 @@ final class MigrateCommand
         } catch (Throwable) {
             // Si se perdió la conexión no se sabe dónde quedó; el error original
             // es el que importa.
-            return $this->fail(self::describe($error));
+            return $this->fail(CommandError::describe($error));
         }
 
         $applied = array_values(array_diff($before, $after));
@@ -91,7 +90,7 @@ final class MigrateCommand
 
         $place = $after === [] ? '' : "Se detuvo en {$after[0]}. ";
 
-        return $this->fail($place . self::describe($error));
+        return $this->fail($place . CommandError::describe($error));
     }
 
     /**
@@ -107,26 +106,5 @@ final class MigrateCommand
         ($this->errorOutput)("Error: {$message}\n");
 
         return self::FAILURE;
-    }
-
-    /**
-     * Solo muestra el mensaje de los errores propios, que se escriben sin datos
-     * de la configuración. Los de la base pueden traer su nombre, el usuario y
-     * el servidor: de esos va el código, que basta para buscar la causa.
-     */
-    private static function describe(Throwable $error): string
-    {
-        // PDOException también es una RuntimeException: por eso va primero.
-        if ($error instanceof PDOException) {
-            $number = $error->errorInfo[1] ?? 'desconocido';
-
-            return "La base respondió con el error {$number} (SQLSTATE {$error->getCode()}).";
-        }
-
-        if ($error instanceof RuntimeException) {
-            return $error->getMessage();
-        }
-
-        return sprintf('Fallo inesperado: %s en %s:%d.', $error::class, basename($error->getFile()), $error->getLine());
     }
 }
