@@ -26,6 +26,18 @@ return [
         // Minutos sin pedidos después de los cuales vence la sesión.
         'idle_minutes' => 30,
     ],
+    // Límite de intentos de ingreso. También es opcional, con números enteros
+    // de 1 en adelante.
+    'login_limits' => [
+        // Minutos hacia atrás en que se cuentan los ingresos fallidos. No sirve
+        // pasar de 1440, porque los fallos se borran a las 24 horas.
+        'window_minutes' => 15,
+        // Fallos permitidos con el mismo correo desde la misma IP.
+        'pair_max_failures' => 5,
+        // Fallos permitidos desde la misma IP, con cualquier correo. Va más alto
+        // porque todo el colegio puede salir a internet con una sola IP.
+        'ip_max_failures' => 30,
+    ],
     // En el servidor siempre va en false.
     'debug' => false,
 ];

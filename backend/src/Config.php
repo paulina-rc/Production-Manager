@@ -18,6 +18,7 @@ use Throwable;
  *
  * @phpstan-type DatabaseConfig array{host: string, port: int, name: string, user: string, password: string, charset: string}
  * @phpstan-type SessionConfig array{cookie_name?: string, cookie_secure?: bool, idle_minutes?: int}
+ * @phpstan-type LoginLimitsConfig array{window_minutes?: int, pair_max_failures?: int, ip_max_failures?: int}
  */
 final class Config
 {
@@ -36,6 +37,12 @@ final class Config
         'idle_minutes' => 'int',
     ];
 
+    private const LOGIN_LIMITS_TYPES = [
+        'window_minutes' => 'int',
+        'pair_max_failures' => 'int',
+        'ip_max_failures' => 'int',
+    ];
+
     /**
      * Es privado para que la única forma de tener una configuración sea
      * load(), que la valida. Las propiedades son readonly para que nada la
@@ -43,10 +50,12 @@ final class Config
      *
      * @param DatabaseConfig $database
      * @param SessionConfig $session
+     * @param LoginLimitsConfig $loginLimits
      */
     private function __construct(
         private readonly array $database,
         private readonly array $session,
+        private readonly array $loginLimits,
         private readonly bool $debug,
     ) {
     }
@@ -72,6 +81,7 @@ final class Config
         return new self(
             array_intersect_key($values['db'], self::DATABASE_TYPES),
             array_intersect_key($values['session'] ?? [], self::SESSION_TYPES),
+            array_intersect_key($values['login_limits'] ?? [], self::LOGIN_LIMITS_TYPES),
             $values['debug'],
         );
     }
@@ -93,6 +103,17 @@ final class Config
     public function session(): array
     {
         return $this->session;
+    }
+
+    /**
+     * Igual que session(): los valores por defecto los pone
+     * App\Auth\RateLimiter.
+     *
+     * @return LoginLimitsConfig
+     */
+    public function loginLimits(): array
+    {
+        return $this->loginLimits;
     }
 
     public function isDebug(): bool
@@ -195,32 +216,61 @@ final class Config
 
         $problems[] = self::describeProblem($values, 'debug', 'bool', 'debug');
 
-        return [...array_values(array_filter($problems)), ...self::findSessionProblems($values)];
+        return [
+            ...array_values(array_filter($problems)),
+            ...self::findOptionalProblems($values, 'session', self::SESSION_TYPES),
+            ...self::findOptionalProblems($values, 'login_limits', self::LOGIN_LIMITS_TYPES),
+            ...self::findLimitsBelowOne($values),
+        ];
     }
 
     /**
-     * La sección y sus claves son opcionales: solo se revisa lo que está.
+     * Para una sección opcional, con claves también opcionales: solo se revisa
+     * lo que está.
      *
      * @param array<mixed> $values
+     * @param array<string, string> $types
      * @return list<string>
      */
-    private static function findSessionProblems(array $values): array
+    private static function findOptionalProblems(array $values, string $section, array $types): array
     {
-        if (!array_key_exists('session', $values)) {
+        if (!array_key_exists($section, $values)) {
             return [];
         }
 
-        if (!is_array($values['session'])) {
-            return ['"session" debe ser un array'];
+        if (!is_array($values[$section])) {
+            return ["\"{$section}\" debe ser un array"];
         }
 
         $problems = [];
 
-        foreach (array_intersect_key(self::SESSION_TYPES, $values['session']) as $key => $type) {
-            $problems[] = self::describeProblem($values['session'], $key, $type, "session.{$key}");
+        foreach (array_intersect_key($types, $values[$section]) as $key => $type) {
+            $problems[] = self::describeProblem($values[$section], $key, $type, "{$section}.{$key}");
         }
 
         return array_values(array_filter($problems));
+    }
+
+    /**
+     * Con 0 fallos permitidos nadie podría ingresar, y con una ventana de 0
+     * minutos no habría límite.
+     *
+     * @param array<mixed> $values
+     * @return list<string>
+     */
+    private static function findLimitsBelowOne(array $values): array
+    {
+        $limits = $values['login_limits'] ?? null;
+        $problems = [];
+
+        foreach (array_keys(self::LOGIN_LIMITS_TYPES) as $key) {
+            // Si no es un entero, ya lo dice la revisión de tipos.
+            if (is_array($limits) && is_int($limits[$key] ?? null) && $limits[$key] < 1) {
+                $problems[] = "\"login_limits.{$key}\" debe ser 1 o más";
+            }
+        }
+
+        return $problems;
     }
 
     /**
