@@ -2,17 +2,15 @@
 
 // Comprueba que las migraciones se aplican en orden, una sola vez, y qué queda si una falla.
 //
-// Necesita una base MySQL o MariaDB vacía, solo para pruebas. Se indica con las
-// variables de entorno TEST_DB_NAME, TEST_DB_HOST, TEST_DB_PORT, TEST_DB_USER y
-// TEST_DB_PASSWORD. Sin TEST_DB_NAME, estas pruebas se saltan.
+// Necesita una base de pruebas: ver tests/Support/TestDatabase.php.
 
 declare(strict_types=1);
 
 namespace App\Tests\Integration\Database;
 
-use App\Config;
 use App\Database\Connection;
 use App\Database\Migrator;
+use App\Tests\Support\TestDatabase;
 use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -32,19 +30,7 @@ final class MigratorTest extends TestCase
 
     public static function setUpBeforeClass(): void
     {
-        $name = (string) getenv('TEST_DB_NAME');
-
-        if ($name === '') {
-            self::markTestSkipped('Falta TEST_DB_NAME: no hay una base de pruebas.');
-        }
-
-        // Estas pruebas borran schema_migrations. En una base de trabajo, eso
-        // haría correr de nuevo todas las migraciones.
-        if (!str_ends_with($name, '_test')) {
-            self::fail('El nombre de la base de pruebas debe terminar en "_test".');
-        }
-
-        self::$connection = self::connect($name);
+        self::$connection = TestDatabase::connect();
     }
 
     protected function setUp(): void
@@ -194,32 +180,5 @@ final class MigratorTest extends TestCase
     private static function dropTables(): void
     {
         self::$connection->execute('DROP TABLE IF EXISTS schema_migrations, test_one, test_two');
-    }
-
-    /**
-     * Config solo se carga desde un archivo, así que se escribe uno temporal.
-     */
-    private static function connect(string $name): Connection
-    {
-        $values = [
-            'db' => [
-                'host' => getenv('TEST_DB_HOST') ?: '127.0.0.1',
-                'port' => (int) (getenv('TEST_DB_PORT') ?: 3306),
-                'name' => $name,
-                'user' => getenv('TEST_DB_USER') ?: 'root',
-                'password' => (string) getenv('TEST_DB_PASSWORD'),
-                'charset' => 'utf8mb4',
-            ],
-            'debug' => false,
-        ];
-        $path = tempnam(sys_get_temp_dir(), 'config-test-');
-
-        try {
-            file_put_contents($path, '<?php return ' . var_export($values, true) . ';');
-
-            return Connection::fromConfig(Config::load($path));
-        } finally {
-            unlink($path);
-        }
     }
 }

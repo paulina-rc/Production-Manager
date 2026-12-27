@@ -2,17 +2,16 @@
 
 // Comprueba cuándo se frena el ingreso y cuánto hay que esperar.
 //
-// Necesita la misma base de pruebas que MigratorTest, con las mismas variables
-// de entorno. Sin TEST_DB_NAME, estas pruebas se saltan.
+// Necesita una base de pruebas: ver tests/Support/TestDatabase.php.
 
 declare(strict_types=1);
 
 namespace App\Tests\Integration\Auth;
 
 use App\Auth\RateLimiter;
-use App\Config;
 use App\Database\Connection;
 use App\Http\ApiError;
+use App\Tests\Support\TestDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -30,18 +29,7 @@ final class RateLimiterTest extends TestCase
 
     public static function setUpBeforeClass(): void
     {
-        $name = (string) getenv('TEST_DB_NAME');
-
-        if ($name === '') {
-            self::markTestSkipped('Falta TEST_DB_NAME: no hay una base de pruebas.');
-        }
-
-        // Estas pruebas borran login_attempts.
-        if (!str_ends_with($name, '_test')) {
-            self::fail('El nombre de la base de pruebas debe terminar en "_test".');
-        }
-
-        self::$connection = self::connect($name);
+        self::$connection = TestDatabase::connect();
     }
 
     protected function setUp(): void
@@ -270,32 +258,5 @@ final class RateLimiterTest extends TestCase
     private static function dropTable(): void
     {
         self::$connection->execute('DROP TABLE IF EXISTS login_attempts');
-    }
-
-    /**
-     * Config solo se carga desde un archivo, así que se escribe uno temporal.
-     */
-    private static function connect(string $name): Connection
-    {
-        $values = [
-            'db' => [
-                'host' => getenv('TEST_DB_HOST') ?: '127.0.0.1',
-                'port' => (int) (getenv('TEST_DB_PORT') ?: 3306),
-                'name' => $name,
-                'user' => getenv('TEST_DB_USER') ?: 'root',
-                'password' => (string) getenv('TEST_DB_PASSWORD'),
-                'charset' => 'utf8mb4',
-            ],
-            'debug' => false,
-        ];
-        $path = tempnam(sys_get_temp_dir(), 'config-test-');
-
-        try {
-            file_put_contents($path, '<?php return ' . var_export($values, true) . ';');
-
-            return Connection::fromConfig(Config::load($path));
-        } finally {
-            unlink($path);
-        }
     }
 }
