@@ -392,12 +392,19 @@ Al cambiarla:
 
 ### Errores
 
-| HTTP | `code`                       | Cuándo                                                                                                                      |
-| ---- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| 401  | `unauthenticated`            | No hay una sesión válida                                                                                                    |
-| 401  | `temporary_password_expired` | La contraseña temporal venció con la sesión abierta                                                                         |
-| 403  | `csrf_invalid`               | El token CSRF falta o no coincide                                                                                           |
-| 422  | `validation_failed`          | La contraseña actual no es correcta, la nueva no cumple las [reglas](#reglas-de-la-contraseña-nueva) o es igual a la actual |
+| HTTP | `code`                       | Cuándo                                                                                                                                             |
+| ---- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 401  | `unauthenticated`            | No hay una sesión válida                                                                                                                           |
+| 401  | `temporary_password_expired` | La contraseña temporal venció con la sesión abierta                                                                                                |
+| 403  | `csrf_invalid`               | El token CSRF falta o no coincide                                                                                                                  |
+| 422  | `validation_failed`          | Falta una de las dos contraseñas, la actual no es correcta, la nueva no cumple las [reglas](#reglas-de-la-contraseña-nueva) o es igual a la actual |
+
+Si falta alguna de las dos contraseñas, o llega vacía, cada campo lleva su mensaje:
+
+| Campo              | Mensaje                         |
+| ------------------ | ------------------------------- |
+| `current_password` | «Escriba su contraseña actual.» |
+| `new_password`     | «Escriba la contraseña nueva.»  |
 
 Una contraseña actual incorrecta es un 422 en el campo `current_password`, no un 401: la sesión sigue siendo válida y la página no debe enviar a la persona al ingreso.
 
