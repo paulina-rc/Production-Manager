@@ -1,6 +1,6 @@
 <?php
 
-// Comprueba cómo se lee la sección de sesión de la configuración.
+// Comprueba cómo se leen las secciones opcionales de la configuración.
 
 declare(strict_types=1);
 
@@ -69,6 +69,64 @@ final class ConfigTest extends TestCase
                 '"session.cookie_secure" debe ser de tipo bool',
             ],
             'null' => [['session' => null], '"session" debe ser un array'],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $section
+     * @param array<string, int> $expected
+     */
+    #[DataProvider('validLoginLimits')]
+    public function testLoginLimitsReturnsOnlyKnownKeysInFile(array $section, array $expected): void
+    {
+        self::assertSame($expected, self::load($section)->loginLimits());
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>, array<string, int>}>
+     */
+    public static function validLoginLimits(): array
+    {
+        $complete = ['window_minutes' => 1, 'pair_max_failures' => 2, 'ip_max_failures' => 3];
+
+        return [
+            'missing' => [[], []],
+            'complete' => [['login_limits' => $complete], $complete],
+            'partial' => [['login_limits' => ['ip_max_failures' => 60]], ['ip_max_failures' => 60]],
+            'unknown key' => [['login_limits' => ['other' => 1]], []],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $section
+     */
+    #[DataProvider('invalidLoginLimits')]
+    public function testLoginLimitsRejectsInvalidSection(array $section, string $problems): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage("La configuración no es válida: {$problems}.");
+
+        self::load($section);
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>, string}>
+     */
+    public static function invalidLoginLimits(): array
+    {
+        return [
+            'wrong types' => [
+                ['login_limits' => ['window_minutes' => '15', 'pair_max_failures' => 5.0, 'ip_max_failures' => null]],
+                '"login_limits.window_minutes" debe ser de tipo int; '
+                    . '"login_limits.pair_max_failures" debe ser de tipo int; '
+                    . '"login_limits.ip_max_failures" debe ser de tipo int',
+            ],
+            'zero and negative' => [
+                ['login_limits' => ['window_minutes' => 0, 'pair_max_failures' => -1]],
+                '"login_limits.window_minutes" debe ser 1 o más; '
+                    . '"login_limits.pair_max_failures" debe ser 1 o más',
+            ],
+            'null' => [['login_limits' => null], '"login_limits" debe ser un array'],
         ];
     }
 
