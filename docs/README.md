@@ -28,7 +28,7 @@ Cada una explica el contexto, lo que se decidió, lo que se descartó y sus cons
 | [0001. API propia en PHP sin framework](decisiones/0001-api-php-sin-framework.md)                 | La API aplica las reglas y los permisos; las páginas solo muestran datos y le hacen pedidos |
 | [0002. Vite con varias páginas](decisiones/0002-vite-varias-paginas.md)                           | Las pantallas usan HTML, CSS y JavaScript, y se suben ya compiladas                         |
 | [0003. Composer solo para desarrollo](decisiones/0003-composer-solo-desarrollo.md)                | En el servidor no se instala ninguna librería de PHP                                        |
-| [0004. Contraseña temporal generada por un administrador](decisiones/0004-contrasena-temporal.md) | Quien olvida su contraseña recibe una temporal, que vence en 72 horas, sin usar correo      |
+| [0004. Contraseña temporal generada por un administrador](decisiones/0004-contrasena-temporal.md) | Al olvidarla, se da una temporal de 72 horas, sin correo; hay recuperación en el servidor   |
 | [0005. Excel en el navegador y PDF desde la impresión](decisiones/0005-excel-y-pdf.md)            | Los dos archivos salen de los mismos datos que muestra la pantalla                          |
 | [0006. Migraciones numeradas y con registro](decisiones/0006-migraciones.md)                      | Un comando aplica los cambios pendientes de la base y anota los ya aplicados                |
 | [0007. Cierre de mes sin reapertura](decisiones/0007-cierre-de-mes.md)                            | En un mes cerrado solo Admin cambia registros, y debe escribir el motivo                    |
