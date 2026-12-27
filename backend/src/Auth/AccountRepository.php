@@ -27,4 +27,16 @@ interface AccountRepository
      *     de otro; null para dejarlo igual.
      */
     public function recordLogin(int $id, int $now, ?string $newHash): void;
+
+    /**
+     * Guarda una contraseña elegida por la persona: deja de ser temporal y sube
+     * session_version, lo que cierra todas sus sesiones.
+     *
+     * @param int $sessionVersion La que tenía la cuenta al comprobar la
+     *     contraseña actual.
+     * @param int $now Hora actual en segundos.
+     * @return bool false si session_version ya no es esa, porque la contraseña
+     *     se cambió mientras tanto. En ese caso no guarda nada.
+     */
+    public function changePassword(int $id, int $sessionVersion, string $newHash, int $now): bool;
 }

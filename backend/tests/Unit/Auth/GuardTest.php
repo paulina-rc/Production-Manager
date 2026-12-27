@@ -399,6 +399,11 @@ final class GuardTest extends TestCase
             public function recordLogin(int $id, int $now, ?string $newHash): void
             {
             }
+
+            public function changePassword(int $id, int $sessionVersion, string $newHash, int $now): bool
+            {
+                return false;
+            }
         };
     }
 }

@@ -8,6 +8,7 @@ use App\Auth\Access;
 use App\Auth\Csrf;
 use App\Auth\DatabaseAccountRepository;
 use App\Auth\Login;
+use App\Auth\PasswordChange;
 use App\Auth\RateLimiter;
 use App\Auth\Session;
 use App\Auth\User;
@@ -26,11 +27,9 @@ return static function (Router $router, Connection $database, Config $config, Se
     $router->get('/api/health', static fn (): Response => Response::noContent(), Access::public());
 
     // Sesión: docs/api/sesion.md.
-    $login = new Login(
-        new DatabaseAccountRepository($database),
-        new RateLimiter($database, $config->loginLimits()),
-        $session,
-    );
+    $accounts = new DatabaseAccountRepository($database);
+    $login = new Login($accounts, new RateLimiter($database, $config->loginLimits()), $session);
+    $passwordChange = new PasswordChange($accounts, $session);
     $sessionResponse = static fn (User $user): Response => Response::data([
         'user' => [
             'id' => $user->id,
@@ -59,4 +58,10 @@ return static function (Router $router, Connection $database, Config $config, Se
 
         return Response::noContent();
     }, Access::authenticated()->withPendingPassword());
+    $router->post(
+        '/api/session/password',
+        static fn (Request $request, array $params, User $user): Response
+            => $sessionResponse($passwordChange->change($user, $request->json())),
+        Access::authenticated()->withPendingPassword(),
+    );
 };

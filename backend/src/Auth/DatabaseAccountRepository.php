@@ -1,6 +1,6 @@
 <?php
 
-// Lee las cuentas de la tabla users y anota sus ingresos.
+// Lee las cuentas de la tabla users y guarda sus ingresos y contraseñas.
 
 declare(strict_types=1);
 
@@ -39,6 +39,19 @@ final class DatabaseAccountRepository implements AccountRepository
             'UPDATE users SET last_login_at = ?, password_hash = COALESCE(?, password_hash) WHERE id = ?',
             [gmdate('Y-m-d H:i:s', $now), $newHash, $id],
         );
+    }
+
+    public function changePassword(int $id, int $sessionVersion, string $newHash, int $now): bool
+    {
+        $changed = $this->connection->execute(
+            'UPDATE users
+            SET password_hash = ?, must_change_password = 0, temporary_password_expires_at = NULL,
+                session_version = session_version + 1, updated_at = ?
+            WHERE id = ? AND session_version = ?',
+            [$newHash, gmdate('Y-m-d H:i:s', $now), $id, $sessionVersion],
+        );
+
+        return $changed === 1;
     }
 
     /**
