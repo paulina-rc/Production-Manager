@@ -93,6 +93,7 @@ final class ConfigTest extends TestCase
             'missing' => [[], []],
             'complete' => [['login_limits' => $complete], $complete],
             'partial' => [['login_limits' => ['ip_max_failures' => 60]], ['ip_max_failures' => 60]],
+            'longest window' => [['login_limits' => ['window_minutes' => 1440]], ['window_minutes' => 1440]],
             'unknown key' => [['login_limits' => ['other' => 1]], []],
         ];
     }
@@ -125,6 +126,10 @@ final class ConfigTest extends TestCase
                 ['login_limits' => ['window_minutes' => 0, 'pair_max_failures' => -1]],
                 '"login_limits.window_minutes" debe ser 1 o más; '
                     . '"login_limits.pair_max_failures" debe ser 1 o más',
+            ],
+            'window over 24 hours' => [
+                ['login_limits' => ['window_minutes' => 1441]],
+                '"login_limits.window_minutes" debe ser 1440 o menos (24 horas)',
             ],
             'null' => [['login_limits' => null], '"login_limits" debe ser un array'],
         ];

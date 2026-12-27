@@ -44,6 +44,12 @@ final class Config
     ];
 
     /**
+     * 24 horas. RateLimiter borra los fallos más viejos, así que una ventana más
+     * larga no tendría efecto.
+     */
+    private const MAX_WINDOW_MINUTES = 1440;
+
+    /**
      * Es privado para que la única forma de tener una configuración sea
      * load(), que la valida. Las propiedades son readonly para que nada la
      * cambie a mitad de un pedido.
@@ -220,7 +226,7 @@ final class Config
             ...array_values(array_filter($problems)),
             ...self::findOptionalProblems($values, 'session', self::SESSION_TYPES),
             ...self::findOptionalProblems($values, 'login_limits', self::LOGIN_LIMITS_TYPES),
-            ...self::findLimitsBelowOne($values),
+            ...self::findLimitsOutOfRange($values),
         ];
     }
 
@@ -258,9 +264,10 @@ final class Config
      * @param array<mixed> $values
      * @return list<string>
      */
-    private static function findLimitsBelowOne(array $values): array
+    private static function findLimitsOutOfRange(array $values): array
     {
         $limits = $values['login_limits'] ?? null;
+        $window = is_array($limits) ? $limits['window_minutes'] ?? null : null;
         $problems = [];
 
         foreach (array_keys(self::LOGIN_LIMITS_TYPES) as $key) {
@@ -268,6 +275,11 @@ final class Config
             if (is_array($limits) && is_int($limits[$key] ?? null) && $limits[$key] < 1) {
                 $problems[] = "\"login_limits.{$key}\" debe ser 1 o más";
             }
+        }
+
+        if (is_int($window) && $window > self::MAX_WINDOW_MINUTES) {
+            $problems[] = '"login_limits.window_minutes" debe ser ' . self::MAX_WINDOW_MINUTES
+                . ' o menos (24 horas)';
         }
 
         return $problems;
