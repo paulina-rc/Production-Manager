@@ -1,0 +1,61 @@
+/*
+ * Diálogo modal, para confirmar una acción o pedir un dato.
+ * Uso: dialog-overlay cubre la página y contiene un dialog con
+ * dialog__title, dialog__body y dialog__actions.
+ */
+.dialog-overlay {
+  position: fixed;
+  z-index: var(--z-dialog);
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: rgba(0, 0, 0, 0.45);
+}
+
+/* La altura máxima deja desplazar un texto largo sin perder los botones. */
+.dialog {
+  width: 100%;
+  max-width: 480px;
+  max-height: 100%;
+  padding: 32px;
+  overflow-y: auto;
+  border-radius: var(--radius-xl);
+  background-color: #fff;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  animation: dialog-enter var(--transition-duration) ease-out;
+}
+
+.dialog__title {
+  margin-bottom: 8px;
+  color: var(--color-text);
+  font-size: var(--font-size-h2);
+  font-weight: 600;
+}
+
+.dialog__body {
+  margin-bottom: 24px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
+}
+
+.dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+@keyframes dialog-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@media (max-width: 759px) {
+  .dialog {
+    padding: 24px;
+  }
+}
