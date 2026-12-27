@@ -2,7 +2,9 @@
  * Pantallas de acceso, sin menú: ingreso y contraseña nueva.
  * Uso: access contiene las dos curvas (access__curve--wide y --narrow),
  * access__brand con el nombre, y access__form. Cada campo es un field con el
- * ícono y el input dentro de access__control.
+ * ícono y el input dentro de access__control. El de contraseña suma
+ * access__control--password, y src/components/password-toggle.js le agrega el
+ * botón access__toggle.
  */
 .access {
   position: relative;
@@ -96,6 +98,39 @@
 /* Deja libre el lugar del botón para ver la contraseña. */
 .access__control--password input {
   padding-right: 52px;
+}
+
+/* Edge pone su propio botón para ver la contraseña; quedarían dos. */
+.access__control--password input::-ms-reveal {
+  display: none;
+}
+
+.access__toggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: color var(--transition-duration);
+}
+
+.access__toggle:hover {
+  color: var(--color-accent);
+}
+
+.access__toggle svg {
+  width: 20px;
+  height: 20px;
 }
 
 .access__icon {

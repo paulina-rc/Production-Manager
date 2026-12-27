@@ -9,6 +9,8 @@ import {
   ClipboardList,
   createElement,
   Ellipsis,
+  Eye,
+  EyeOff,
   GraduationCap,
   House,
   Lock,
@@ -39,6 +41,8 @@ const ICONS = {
   more: Ellipsis,
   email: Mail,
   password: Lock,
+  'show-password': Eye,
+  'hide-password': EyeOff,
 };
 
 /**

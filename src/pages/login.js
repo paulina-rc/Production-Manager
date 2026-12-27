@@ -5,6 +5,7 @@
 // equivocada o que todavía no hay sesión, y redirigir volvería a esta página.
 import { current, login } from '../api/auth.js';
 import { ApiError } from '../api/http.js';
+import { addPasswordToggle } from '../components/password-toggle.js';
 import { renderIcons } from '../core/icons.js';
 import { afterLogin, paths } from '../core/paths.js';
 
@@ -195,6 +196,7 @@ async function skipIfLoggedIn() {
 }
 
 renderIcons();
+addPasswordToggle(inputs.password);
 form.addEventListener('submit', handleSubmit);
 for (const input of Object.values(inputs)) {
   input.addEventListener('input', () => clearFieldError(input));
