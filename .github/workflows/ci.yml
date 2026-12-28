@@ -70,6 +70,27 @@ jobs:
         run: composer cs:check
       - name: Configuración de pruebas
         run: cp config.ci.php config.php
+      # LastActiveAdminConcurrencyTest mira qué conexión espera un bloqueo, y para
+      # eso MariaDB pide PROCESS. Es global: no se puede dar para una sola base.
+      # Solo root puede darlo, y aquí no hace nada más.
+      #
+      # Entra por TCP y reintenta: mientras la imagen crea la base y el usuario,
+      # el servicio ya responde al health check, pero todavía no acepta TCP.
+      - name: Permiso PROCESS para el usuario de pruebas
+        shell: bash
+        env:
+          MARIADB_CONTAINER: ${{ job.services.mariadb.id }}
+          GRANT_SQL: GRANT PROCESS ON *.* TO 'test_user'@'%'; FLUSH PRIVILEGES;
+        run: |
+          for attempt in {1..30}; do
+            if docker exec -e GRANT_SQL "$MARIADB_CONTAINER" sh -c \
+              'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mariadb --host=127.0.0.1 --user=root --execute="$GRANT_SQL"'; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo '::error::No se pudo dar el permiso PROCESS al usuario de pruebas.'
+          exit 1
       # Prueba el comando real, con config.php. Usa la misma base que PHPUnit: va
       # antes, y las pruebas borran las tablas que deja y crean las suyas.
       - name: Migraciones

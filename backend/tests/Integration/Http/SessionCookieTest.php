@@ -96,6 +96,36 @@ final class SessionCookieTest extends TestCase
         ];
     }
 
+    public function testExpiredTemporaryPasswordDeletesCookie(): void
+    {
+        $server = $this->start();
+        $opened = self::cookies($this->logIn($server));
+        self::assertNotSame([], $opened);
+        $header = ['Cookie' => 'pm_session=' . $opened[array_key_last($opened)]['value']];
+
+        // Vence con la sesión ya abierta.
+        TestDatabase::connect()->execute(
+            "UPDATE users SET must_change_password = 1, temporary_password_expires_at = '2026-12-01 00:00:00'",
+        );
+        $rejected = $server->request('GET', '/api/session', $header);
+
+        self::assertSame(401, $rejected['status']);
+        self::assertSame('temporary_password_expired', json_decode($rejected['body'], true)['error']['code']);
+        $closed = self::cookies($rejected);
+        self::assertCount(1, $closed);
+        $attributes = $closed[0]['attributes'];
+        self::assertSame('0', $attributes['max-age'] ?? null);
+        self::assertLessThan(time(), strtotime((string) ($attributes['expires'] ?? '')));
+        // El navegador solo la borra si path y secure son los de la original.
+        self::assertSame('/', $attributes['path'] ?? null);
+        self::assertTrue($attributes['secure'] ?? false);
+
+        // La cookie anterior tampoco sirve si alguien la guardó.
+        $reused = $server->request('GET', '/api/session', $header);
+        self::assertSame(401, $reused['status']);
+        self::assertSame('unauthenticated', json_decode($reused['body'], true)['error']['code']);
+    }
+
     public function testRequestWithoutSessionReceivesNoCookie(): void
     {
         $server = $this->start();

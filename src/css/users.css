@@ -1,0 +1,297 @@
+/*
+ * Página de cuentas: tabla donde cabe completa y tarjetas donde no.
+ * Uso: users contiene users__table y users__cards, con la misma lista; aquí se
+ * decide cuál se ve. La tabla y las etiquetas de estado son las de table.css.
+ */
+
+/* En una pantalla muy angosta el botón baja en vez de ensanchar la página. */
+.users__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.users__subtitle {
+  margin-top: 6px;
+  color: var(--color-text-secondary);
+}
+
+/* El corte entre tabla y tarjetas mira este ancho: ver el final del archivo. */
+.users {
+  container: users / inline-size;
+  margin-top: 24px;
+}
+
+.users__loading {
+  color: var(--color-text-secondary);
+}
+
+.users__loading:not(:empty) {
+  margin-top: 24px;
+}
+
+.users__error,
+.users__action-error {
+  margin-top: 24px;
+}
+
+.users__error .button {
+  margin-top: 16px;
+}
+
+.users__notice {
+  margin-bottom: 16px;
+  border-color: var(--color-line);
+  background-color: var(--color-tint);
+}
+
+/* overflow-x recorta la fila bajo el mouse en las esquinas redondas y, si alguien
+   agranda solo la letra, deja desplazar la tabla dentro de su caja. position
+   deja adentro los textos ocultos: sin eso, ensancharían la página. */
+.users__table {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background-color: #fff;
+}
+
+/* Fuera de la vista, pero el lector de pantalla lo lee. */
+.users__hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Es el encabezado de su fila, pero se ve como un dato y no como los
+   encabezados de columna. Un nombre largo sin espacios se parte: así no cambia
+   el ancho que pide la tabla. */
+.table .users__name {
+  min-width: 150px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-text);
+  font-size: var(--font-size-base);
+  letter-spacing: normal;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+.table tr:last-child .users__name {
+  border-bottom: 0;
+}
+
+/* Un correo largo se parte, pero sin dejar la columna tan angosta que se corten
+   también los normales. */
+.users__email {
+  min-width: 188px;
+  overflow-wrap: anywhere;
+}
+
+.users__card {
+  overflow-wrap: anywhere;
+}
+
+.users .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.users .status svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.users__actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* En dos líneas, «Contraseña temporal» ocupa menos: así la tabla cabe en más
+   pantallas. */
+.users__actions .button {
+  padding: 4px 12px;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+/* Mide lo mismo con «Activar» que con «Desactivar». */
+.users__actions .users__status-button {
+  flex: none;
+  min-width: 112px;
+}
+
+.users__cards {
+  display: none;
+  gap: 12px;
+}
+
+.users__card {
+  padding: 16px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background-color: #fff;
+}
+
+.users__card-name {
+  font-weight: 600;
+}
+
+.users__card-detail {
+  margin: 2px 0 10px;
+  color: var(--color-text-secondary);
+}
+
+.users__card .users__actions {
+  margin-top: 14px;
+}
+
+.users__card .users__password-button {
+  flex: 1;
+}
+
+/*
+ * Diálogo de la contraseña temporal; lo crea
+ * src/components/temporary-password-dialog.js.
+ */
+
+/* Un nombre largo sin espacios se saldría de la caja. */
+.temporary-password,
+.deactivate-user {
+  overflow-wrap: anywhere;
+}
+
+/* Un clic la selecciona completa. La letra de ancho fijo ayuda a distinguir
+   caracteres parecidos. */
+.temporary-password__value {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background-color: var(--color-tint);
+  color: var(--color-text);
+  font-family: Consolas, Menlo, monospace;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+  user-select: all;
+}
+
+/* Solo para el lector de pantalla: a la vista, lo dice el botón. */
+.temporary-password__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * Diálogo para crear una cuenta; lo crea src/components/create-user-dialog.js.
+ */
+.create-user__fields {
+  display: grid;
+  gap: 18px;
+  margin-top: 16px;
+}
+
+.create-user__roles {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.create-user__roles legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.create-user__role-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.create-user__role {
+  position: relative;
+  flex: 1 1 auto;
+}
+
+/* Tapa toda la opción, invisible: recibe el clic y el foco como cualquier
+   radio, y lo que se ve es el texto de al lado. */
+.create-user__role input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.create-user__role span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1.5px solid var(--color-field-border);
+  border-radius: var(--radius-md);
+  background-color: #fff;
+  color: var(--color-text);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.create-user__role input:hover + span {
+  border-color: var(--color-accent);
+  background-color: var(--color-tint);
+}
+
+.create-user__role input:checked + span {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent);
+  color: #fff;
+}
+
+/* El mismo contorno de base.css, que aquí quedaría invisible. */
+.create-user__role input:focus-visible + span {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.create-user__role-description {
+  margin-top: 8px;
+}
+
+/*
+ * Las tarjetas reemplazan a la tabla cuando no cabe sin desplazarse. Mira el
+ * ancho de users y no el de la ventana, porque el menú lateral plegado deja más
+ * espacio que el abierto.
+ *
+ * La tabla pide hasta 906 px, medidos con el nombre, el correo, el rol y el
+ * estado más anchos: 150 de nombre, 188 de correo, 140 de rol, 162 de estado,
+ * 264 de los dos botones y 2 de borde. 920 deja un margen por las diferencias
+ * entre navegadores. Si cambia una columna o un botón, se mide de nuevo.
+ */
+@container users (width < 920px) {
+  .users__table {
+    display: none;
+  }
+
+  .users__cards {
+    display: grid;
+  }
+}

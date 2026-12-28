@@ -205,6 +205,15 @@ Desde `backend/`:
 
 Las pruebas de integración necesitan una base vacía, solo para pruebas, con un nombre que termine en `_test`. **Borran tablas, así que nunca se usa la base de trabajo.** La conexión se indica con las variables de entorno `TEST_DB_NAME`, `TEST_DB_HOST`, `TEST_DB_PORT`, `TEST_DB_USER` y `TEST_DB_PASSWORD`, no con `config.php`. Sin `TEST_DB_NAME`, se saltan.
 
+El usuario de esa base necesita además el permiso `PROCESS`. `LastActiveAdminConcurrencyTest` lo usa para saber qué conexión está esperando un bloqueo, y sin él falla con un mensaje que lo dice. `root` ya lo tiene. A otro usuario se lo da un administrador de la base; por ejemplo, si es `test_user` y se conecta desde la misma computadora:
+
+```sql
+GRANT PROCESS ON *.* TO 'test_user'@'localhost';
+```
+
+- El nombre y el host deben ser los de la cuenta. El mensaje de la prueba muestra el comando con los que reconoció la base.
+- Es un permiso global: no se puede dar para una sola base, y deja ver la actividad de las demás conexiones del servidor. Se le da solo al usuario de pruebas, nunca al de `config.php`, porque la API no lo usa.
+
 Desde la raíz:
 
 | Comando                | Qué hace                              |

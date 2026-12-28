@@ -103,10 +103,17 @@ Personas con cuenta en el sistema.
 | `is_active`                     | TINYINT(1)                                   | Sí          | Si la cuenta puede usar el sistema                        |
 | `must_change_password`          | TINYINT(1)                                   | Sí          | Si debe cambiar la contraseña al entrar                   |
 | `temporary_password_expires_at` | DATETIME                                     | No          | Cuándo vence la contraseña temporal; vacía si no hay una  |
-| `session_version`               | INT UNSIGNED                                 | Sí          | Sube al cambiar la contraseña y cierra las demás sesiones |
+| `session_version`               | INT UNSIGNED                                 | Sí          | Al subir, se cierran las sesiones abiertas de esta cuenta |
 | `last_login_at`                 | DATETIME                                     | No          | Último ingreso; vacía si nunca ha entrado                 |
 | `created_at`                    | DATETIME                                     | Sí          | Cuándo se creó                                            |
 | `updated_at`                    | DATETIME                                     | Sí          | Cuándo se modificó por última vez                         |
+
+`session_version` sube cuando:
+
+- la persona cambia su contraseña; la sesión desde donde la cambió sigue abierta;
+- un administrador le genera una contraseña temporal nueva;
+- un administrador desactiva la cuenta, si estaba activa;
+- se recupera el acceso con `create-admin.php --recover`.
 
 ### `login_attempts`
 

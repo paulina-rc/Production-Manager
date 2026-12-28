@@ -42,8 +42,9 @@ Todas las páginas enlazan `main.css`:
 | `guard.css`      | Oculta las páginas internas mientras se revisa la sesión                       |
 | `access.css`     | Pantallas de acceso, y campos y requisitos de contraseña                       |
 | `profile.css`    | Tarjetas de la página de perfil                                                |
+| `users.css`      | Lista de la página de cuentas y sus diálogos                                   |
 
-Un archivo nuevo se importa en `main.css`, después de `base.css`. La excepción es `profile.css`, que solo sirve para una página: `app/profile.html` lo enlaza después de `main.css`.
+Un archivo nuevo se importa en `main.css`, después de `base.css`. Las excepciones son `profile.css` y `users.css`, que solo sirven para una página: `app/profile.html` y `app/users.html` los enlazan después de `main.css`.
 
 ### `src/core/`
 
@@ -57,27 +58,33 @@ Un archivo nuevo se importa en `main.css`, después de `base.css`. La excepción
 
 ### `src/api/`
 
-| Archivo   | Exporta                                             | Qué hace                                                               |
-| --------- | --------------------------------------------------- | ---------------------------------------------------------------------- |
-| `http.js` | `api`, `ApiError`, `setCsrfToken`, `clearCsrfToken` | Hace los pedidos a la API y convierte las fallas en `ApiError`         |
-| `auth.js` | `login`, `current`, `changePassword`, `logout`      | Inicia y cierra la sesión, da el usuario actual y cambia la contraseña |
+| Archivo    | Exporta                                                                 | Qué hace                                                               |
+| ---------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `http.js`  | `api`, `ApiError`, `setCsrfToken`, `clearCsrfToken`                     | Hace los pedidos a la API y convierte las fallas en `ApiError`         |
+| `auth.js`  | `login`, `current`, `changePassword`, `logout`                          | Inicia y cierra la sesión, da el usuario actual y cambia la contraseña |
+| `users.js` | `listUsers`, `createUser`, `getUser`, `updateUser`, `resetUserPassword` | Lista, crea y edita cuentas, y genera contraseñas temporales           |
 
 Solo los archivos de `src/api/` llaman a la API, y siempre por `http.js`.
 
 ### `src/components/`
 
-| Archivo              | Exporta             | Qué hace                                               |
-| -------------------- | ------------------- | ------------------------------------------------------ |
-| `password-toggle.js` | `addPasswordToggle` | Agrega el botón para ver u ocultar una contraseña      |
-| `password-form.js`   | `initPasswordForm`  | Activa el formulario para cambiar la contraseña propia |
+| Archivo                        | Exporta                 | Qué hace                                                 |
+| ------------------------------ | ----------------------- | -------------------------------------------------------- |
+| `password-toggle.js`           | `addPasswordToggle`     | Agrega el botón para ver u ocultar una contraseña        |
+| `password-form.js`             | `initPasswordForm`      | Activa el formulario para cambiar la contraseña propia   |
+| `modal.js`                     | `openModal`             | Abre un diálogo, mantiene el foco adentro y lo cierra    |
+| `create-user-dialog.js`        | `showCreateUser`        | Diálogo para crear una cuenta                            |
+| `temporary-password-dialog.js` | `showTemporaryPassword` | Diálogo que muestra una contraseña temporal una sola vez |
+| `deactivate-user-dialog.js`    | `confirmDeactivation`   | Diálogo para confirmar que se desactiva una cuenta       |
 
 ### `src/pages/`
 
-| Archivo           | Página                  | Qué hace                                               |
-| ----------------- | ----------------------- | ------------------------------------------------------ |
-| `login.js`        | `index.html`            | Inicia la sesión y muestra los errores                 |
-| `new-password.js` | `app/new-password.html` | Cambia la contraseña temporal                          |
-| `profile.js`      | `app/profile.html`      | Muestra los datos de la persona y cambia su contraseña |
+| Archivo           | Página                  | Qué hace                                                                        |
+| ----------------- | ----------------------- | ------------------------------------------------------------------------------- |
+| `login.js`        | `index.html`            | Inicia la sesión y muestra los errores                                          |
+| `new-password.js` | `app/new-password.html` | Cambia la contraseña temporal                                                   |
+| `profile.js`      | `app/profile.html`      | Muestra los datos de la persona y cambia su contraseña                          |
+| `users.js`        | `app/users.html`        | Lista las cuentas, las crea, las activa o desactiva y da contraseñas temporales |
 
 ## 2. Variables de diseño
 
@@ -117,16 +124,16 @@ Están en `src/css/tokens.css`. Se usan con `var(--nombre)`. Si un color o una m
 
 ### Medidas y movimiento
 
-| Variable                    | Valor    | Uso                                                     |
-| --------------------------- | -------- | ------------------------------------------------------- |
-| `--radius-sm`               | `6px`    | Esquinas de los ítems del menú de celular               |
-| `--radius-md`               | `8px`    | Esquinas de botones, campos, mensajes y enlaces de menú |
-| `--radius-lg`               | `12px`   | Esquinas del toast y de las tarjetas del perfil         |
-| `--radius-xl`               | `14px`   | Esquinas del diálogo y del panel de «Más»               |
-| `--transition-duration`     | `0.15s`  | Duración de los cambios de color y de ancho             |
-| `--sidebar-width`           | `232px`  | Ancho del menú lateral abierto                          |
-| `--sidebar-width-collapsed` | `68px`   | Ancho del menú lateral plegado                          |
-| `--content-max-width`       | `1400px` | Ancho máximo del contenido, con su relleno              |
+| Variable                    | Valor    | Uso                                                          |
+| --------------------------- | -------- | ------------------------------------------------------------ |
+| `--radius-sm`               | `6px`    | Esquinas de los ítems del menú de celular                    |
+| `--radius-md`               | `8px`    | Esquinas de botones, campos, mensajes y enlaces de menú      |
+| `--radius-lg`               | `12px`   | Esquinas del toast, de las tarjetas y de la tabla de cuentas |
+| `--radius-xl`               | `14px`   | Esquinas del diálogo y del panel de «Más»                    |
+| `--transition-duration`     | `0.15s`  | Duración de los cambios de color y de ancho                  |
+| `--sidebar-width`           | `232px`  | Ancho del menú lateral abierto                               |
+| `--sidebar-width-collapsed` | `68px`   | Ancho del menú lateral plegado                               |
+| `--content-max-width`       | `1400px` | Ancho máximo del contenido, con su relleno                   |
 
 ### Capas
 
@@ -142,7 +149,7 @@ De abajo hacia arriba:
 
 ### Pantallas angostas
 
-Los componentes cambian a su versión de celular con `@media (max-width: 759px)`. CSS no acepta variables ahí, así que el número se repite en cada archivo. Las excepciones son el tamaño de `h1` en `tokens.css` y las pantallas de acceso, que cambian en `760px`.
+Los componentes cambian a su versión de celular con `@media (max-width: 759px)`. CSS no acepta variables ahí, así que el número se repite en cada archivo. Las excepciones son el tamaño de `h1` en `tokens.css` y las pantallas de acceso, que cambian en `760px`, y la [lista de cuentas](#de-tabla-a-tarjetas), que cambia según el espacio que tiene y no según la pantalla.
 
 ## 3. Tipografía
 
@@ -206,7 +213,7 @@ La letra es **Schibsted Grotesk** variable, sin cursiva. Va instalada en el proy
 | `field--error` | Se suma a `field` y pinta el borde de error |
 | `field__error` | Mensaje de error, debajo del campo          |
 
-Sirve para `<input>` de texto, `<select>` y `<textarea>`. No hay estilos para casillas ni botones de opción.
+Sirve para `<input>` de texto, `<select>` y `<textarea>`. No hay estilos comunes para casillas ni botones de opción; los del rol, en el [diálogo de crear cuenta](#diálogos-de-cuentas), son solo de ese diálogo.
 
 ```html
 <div class="field field--error">
@@ -253,7 +260,7 @@ La única clase es `table`, en el elemento `<table>`.
 
 - Los encabezados llevan `scope="col"`, y la tabla, un `<caption>` o un `aria-label` que diga qué contiene. `<caption>` no tiene estilos propios todavía.
 - La fila cambia de color bajo el mouse, pero eso no la hace un control. Para abrir un registro, la fila necesita un enlace o un botón.
-- No hay una versión de celular: una tabla ancha necesita un contenedor que se desplace.
+- `table` no tiene una versión de celular. La página que la use la cambia por tarjetas donde no cabe, como la [lista de cuentas](#de-tabla-a-tarjetas), o la pone en un contenedor que se desplace.
 
 ### Etiquetas de estado
 
@@ -270,6 +277,14 @@ Siempre van junto a `status`:
 ```
 
 El texto siempre dice el estado; el color solo ayuda. Las reglas de cada estado están en el [modelo de datos](modelo-de-datos.md).
+
+La página de cuentas usa las mismas clases con otro texto y un ícono:
+
+| Estado de la cuenta | Clase                | Ícono              |
+| ------------------- | -------------------- | ------------------ |
+| Activa              | `status--registered` | `status-active`    |
+| Clave temporal      | `status--edited`     | `status-temporary` |
+| Inactiva            | `status--voided`     | `status-inactive`  |
 
 ### Diálogo
 
@@ -296,9 +311,63 @@ El texto siempre dice el estado; el color solo ayuda. Las reglas de cada estado 
 </div>
 ```
 
-- Por ahora solo hay estilos. El diálogo se ve mientras está en la página; para ocultarlo se quita del documento.
-- La página que lo use debe llevar el foco adentro al abrirlo, mantenerlo ahí, cerrar con `Escape` y devolver el foco al botón que lo abrió.
+- El diálogo se ve mientras está en la página. [`modal.js`](#abrir-un-diálogo-modaljs) lo pone, lo quita y maneja el foco: no se escribe en el HTML de la página.
 - Un texto largo se desplaza dentro del diálogo.
+
+### Abrir un diálogo: `modal.js`
+
+`openModal` hace lo que es igual en todos los diálogos. Cada uno arma su contenido, con las clases de arriba, y lo entrega:
+
+```js
+import { openModal } from '../components/modal.js';
+
+const close = openModal({ dialog, initialFocus: cancelButton, opener: button });
+cancelButton.addEventListener('click', close);
+```
+
+| Opción                | Obligatoria | Qué es                                                                                  |
+| --------------------- | ----------- | --------------------------------------------------------------------------------------- |
+| `dialog`              | Sí          | Elemento `dialog`, con al menos un botón y un título al que apunta su `aria-labelledby` |
+| `initialFocus`        | Sí          | Control que recibe el foco al abrir                                                     |
+| `opener`              | Sí          | Control que recibe el foco al cerrar                                                    |
+| `onClose`             | No          | Función que se llama una vez al cerrar, antes de quitar el diálogo                      |
+| `closeOnOutsideClick` | No          | Con `true`, un clic en el fondo también lo cierra. Por defecto, `false`                 |
+| `canClose`            | No          | Función que dice si se puede cerrar en ese momento. Por defecto, siempre                |
+
+- Agrega `dialog-overlay`, `role="dialog"` y `aria-modal="true"`. El diálogo solo pone su contenido.
+- **Foco:** `Tab` y `Mayús + Tab` dan la vuelta dentro del diálogo, y un clic en el fondo no se lo quita.
+- **Cierre:** lo cierran `Escape` y la función que devuelve. Al cerrarse sale del documento, con todo lo que tenía escrito.
+- **`canClose`:** mientras dé `false`, nada lo cierra, tampoco la función que devuelve. Sirve para esperar un pedido en curso.
+- **`closeOnOutsideClick`:** ningún diálogo la usa todavía; así, un clic de más no borra lo escrito ni la contraseña.
+
+### Diálogos de cuentas
+
+Los tres usan `openModal`, los abre la [página de cuentas](#cuentas-pagesusersjs) y devuelven una promesa que termina al cerrarse:
+
+| Función                                             | Para qué                                                             | Foco inicial      | Qué da la promesa                                                      |
+| --------------------------------------------------- | -------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------- |
+| `showCreateUser({ opener })`                        | Pedir nombre, correo y rol, y crear la cuenta                        | «Nombre completo» | La cuenta con su contraseña temporal, o `null` si se canceló           |
+| `showTemporaryPassword({ name, password, opener })` | Mostrar una contraseña temporal y copiarla                           | «Copiar»          | Nada                                                                   |
+| `confirmDeactivation({ name, opener, onConfirm })`  | Confirmar antes de desactivar una cuenta; `onConfirm` hace el pedido | «Cancelar»        | Lo que dio `onConfirm`, también si es un error, o `null` si se canceló |
+
+Reglas que cumplen:
+
+- **La contraseña temporal no se guarda.** Solo está en el texto del diálogo mientras se ve: no va a `localStorage`, a `sessionStorage` ni a un atributo, y al cerrar ya no queda en el HTML. Quien llama a `showCreateUser` o a `showTemporaryPassword` tampoco debe guardarla.
+- **Texto con `textContent`,** o con `append`, que también lo agrega como texto. Nunca con `innerHTML`: el nombre lo escribe una persona.
+- **Una acción a la vez.** Con un pedido en curso, el botón que lo envió queda desactivado con `aria-busy="true"` y el diálogo no se puede cerrar. «Cancelar» lleva `aria-disabled="true"`: no hace nada, pero conserva el foco.
+- **Un clic fuera no los cierra.**
+
+Al crear una cuenta:
+
+| Caso                                | Qué ve la persona                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------- |
+| Falta el nombre o el correo         | El error debajo del campo, sin llamar a la API                            |
+| Error de validación de la API (422) | El mensaje de la API debajo de cada campo, también si el correo se repite |
+| Otra falla                          | El mensaje dentro del diálogo, sin perder lo escrito                      |
+
+- El rol se elige con `<input type="radio">` que se ven como botones, así que funcionan las flechas del teclado. Debajo se describe el rol elegido; esos textos deben coincidir con los [permisos por rol](permisos.md).
+- Si el navegador no deja copiar la contraseña, el diálogo lo dice y la deja seleccionada.
+- `confirmDeactivation` se cierra también cuando el pedido falla: el error lo muestra la página.
 
 ### Mensajes
 
@@ -427,7 +496,7 @@ La barra lleva cinco ítems: Inicio, Producciones, Registrar, Reportes y Más. E
 ```
 
 - `mobile-topbar` va antes de `layout`. No es fija: se desplaza con la página.
-- Por ahora, `app/profile.html` lleva en la barra de abajo solo Perfil y el botón de cerrar sesión.
+- Por ahora, `app/profile.html` y `app/users.html` llevan en la barra de abajo solo Cuentas, Perfil y el botón de cerrar sesión.
 - El panel solo tiene estilos. Falta el código que ponga y quite `mobile-sheet--open`, actualice `aria-expanded`, cierre con `Escape` y maneje el foco.
 - `layout__content` deja 80 px abajo en celular, para que el menú no tape el final de la página.
 - Contraste sobre blanco: 6.09 en la página actual y 6.39 en los demás ítems.
@@ -547,27 +616,32 @@ renderIcons();
 - Un nombre desconocido deja un aviso en la consola y el elemento queda igual.
 - Dentro de `sidebar__brand` y `sidebar__link` se usa `<i>`, porque ahí `<span>` es para el texto.
 
-| Nombre          | Ícono de Lucide |
-| --------------- | --------------- |
-| `home`          | `House`         |
-| `productions`   | `ClipboardList` |
-| `register`      | `CirclePlus`    |
-| `reports`       | `ChartColumn`   |
-| `products`      | `Package`       |
-| `sections`      | `GraduationCap` |
-| `users`         | `Users`         |
-| `profile`       | `CircleUser`    |
-| `search`        | `Search`        |
-| `menu`          | `Menu`          |
-| `close`         | `X`             |
-| `logout`        | `LogOut`        |
-| `more`          | `Ellipsis`      |
-| `email`         | `Mail`          |
-| `password`      | `Lock`          |
-| `show-password` | `Eye`           |
-| `hide-password` | `EyeOff`        |
-| `pending`       | `Circle`        |
-| `done`          | `CircleCheck`   |
+| Nombre             | Ícono de Lucide |
+| ------------------ | --------------- |
+| `home`             | `House`         |
+| `productions`      | `ClipboardList` |
+| `register`         | `CirclePlus`    |
+| `reports`          | `ChartColumn`   |
+| `products`         | `Package`       |
+| `sections`         | `GraduationCap` |
+| `users`            | `Users`         |
+| `profile`          | `CircleUser`    |
+| `search`           | `Search`        |
+| `menu`             | `Menu`          |
+| `close`            | `X`             |
+| `copy`             | `Copy`          |
+| `add`              | `Plus`          |
+| `logout`           | `LogOut`        |
+| `more`             | `Ellipsis`      |
+| `email`            | `Mail`          |
+| `password`         | `Lock`          |
+| `show-password`    | `Eye`           |
+| `hide-password`    | `EyeOff`        |
+| `pending`          | `Circle`        |
+| `done`             | `CircleCheck`   |
+| `status-active`    | `Check`         |
+| `status-temporary` | `Clock`         |
+| `status-inactive`  | `Ban`           |
 
 Para agregar uno, en `src/core/icons.js`:
 
@@ -594,14 +668,14 @@ link.href = paths.production(5); // '/app/production.html?id=5'
 | `paths.register()`     | `/app/register.html`           | Registrar producción      |
 | `paths.products()`     | `/app/products.html`           | Productos                 |
 | `paths.sections()`     | `/app/sections.html`           | Secciones                 |
-| `paths.users()`        | `/app/users.html`              | Usuarios                  |
+| `paths.users()`        | `/app/users.html`              | Cuentas                   |
 | `paths.profile()`      | `/app/profile.html`            | Perfil                    |
 | `paths.newPassword()`  | `/app/new-password.html`       | Contraseña nueva          |
 | `paths.reports()`      | `/app/reports.html`            | Reportes                  |
 
 - `paths.production` recibe el `id` del registro, no su código `PM-`.
 - `afterLogin` es la ruta a la que se va después de ingresar. Por ahora es la del perfil; cambiará a la de inicio cuando exista esa página.
-- De `app/` ya están `profile.html` y `new-password.html`. Al crear las demás se usan estos nombres.
+- De `app/` ya están `profile.html`, `new-password.html` y `users.html`. Al crear las demás se usan estos nombres.
 - Las rutas empiezan en `/`: el sistema se publica en la raíz de un dominio o subdominio, no en una subcarpeta.
 - Los ejemplos de HTML de esta guía escriben la ruta para que se lean solos. Si el enlace se crea con JavaScript, se usa `paths`.
 
@@ -663,7 +737,7 @@ Los `POST` y `PATCH` llevan el token en el encabezado `X-CSRF-Token`, si ya hay 
 
 Las páginas no tienen que manejarlo: `auth.js` lo guarda con `setCsrfToken(token)` y lo borra con `clearCsrfToken()`.
 
-El token vive solo en memoria y se pierde al recargar o cambiar de página. Por eso cada página con sesión llama a `current()` al cargar, antes de su primer `POST` o `PATCH`.
+El token vive solo en memoria y se pierde al recargar o cambiar de página. Por eso cada página con sesión lo recupera al cargar, antes de su primer `POST` o `PATCH`: lo hace [`guardPage`](#guardia-guardjs), que llama a `current()`.
 
 ### Sesión: `auth.js`
 
@@ -677,21 +751,40 @@ El token vive solo en memoria y se pierde al recargar o cambiar de página. Por 
 | `logout()`                                           | Cierra la sesión            | `null`                 |
 
 ```js
-import { current, login } from '../api/auth.js';
+import { login } from '../api/auth.js';
 
-// En la página de ingreso:
 const { user } = await login({ email, password });
-if (user.must_change_password) showPasswordForm();
-
-// En las demás, al cargar:
-const { user } = await current();
+location.replace(user.must_change_password ? paths.newPassword() : afterLogin);
 ```
 
-`showPasswordForm` es una función de ejemplo; no existe en el proyecto.
-
+- Las páginas internas no llaman a `current()`: el usuario se lo da [`guardPage`](#guardia-guardjs). La de ingreso sí, para saber si ya hay sesión.
 - Las fallas llegan como `ApiError`, igual que en cualquier pedido.
 - Un ingreso con datos incorrectos es un 401, así que también dispara `api:unauthorized`.
 - Si otra pestaña inició sesión de nuevo o cambió la contraseña, el token de esta ya no sirve y la API responde 403 `csrf_invalid`. Se resuelve al recargar la página.
+
+### Cuentas: `users.js`
+
+`src/api/users.js` tiene una función por cada ruta de [Cuentas](api/cuentas.md). Todas son solo para Admin:
+
+| Función                                  | Qué hace                             | Devuelve                                                |
+| ---------------------------------------- | ------------------------------------ | ------------------------------------------------------- |
+| `listUsers(filters)`                     | Da una página de cuentas             | `{ data, meta }`                                        |
+| `createUser({ full_name, email, role })` | Crea una cuenta activa               | La cuenta, con `temporary_password` y su vencimiento    |
+| `getUser(id)`                            | Da una cuenta                        | La cuenta                                               |
+| `updateUser(id, changes)`                | Edita, activa o desactiva una cuenta | La cuenta ya cambiada                                   |
+| `resetUserPassword(id)`                  | Genera otra contraseña temporal      | `{ temporary_password, temporary_password_expires_at }` |
+
+```js
+import { listUsers, updateUser } from '../api/users.js';
+
+const { data, meta } = await listUsers({ role: 'professor', is_active: true, per_page: 100 });
+await updateUser(4, { is_active: false });
+```
+
+- Los filtros son `role`, `is_active`, `q`, `page` y `per_page`. Los vacíos no se mandan; `false` sí, porque pide las inactivas.
+- Solo `listUsers` devuelve también `meta`. Las demás dan directo lo que venía en `data`.
+- `updateUser` recibe solo los campos que cambian. Si no quedaría un administrador activo, falla con `last_admin` (409).
+- La API da la contraseña temporal una sola vez, y no se debe guardar en el navegador.
 
 ## 8. Sesión en las páginas
 
@@ -804,6 +897,54 @@ Tiene dos tarjetas:
 
 - Al cambiar la contraseña, la persona sigue en el perfil y ve arriba del formulario «La contraseña quedó cambiada. Se cerraron sus otras sesiones.».
 - El aviso recibe el foco, para que quede a la vista y lo lea el lector de pantalla. Se quita al enviar de nuevo.
+- Los enlaces a Cuentas llevan `data-admin-only`, y `profile.js` los quita si la persona no es Admin. Solo evita mostrar un enlace que no serviría: el permiso lo revisa la API.
+
+### Cuentas: `pages/users.js`
+
+`src/pages/users.js` es el código de `app/users.html`, donde Admin ve quién entra al sistema. Llama a `guardPage()` sin opciones y carga hasta 100 cuentas, el máximo de la API en un pedido; si hay más, lo avisa arriba de la lista. A los demás roles la API les responde 403, y la página muestra ese mensaje.
+
+| Acción              | Dónde                                  | Qué hace                                                                                                   |
+| ------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Crear cuenta        | Arriba, junto al título                | Abre `showCreateUser` y, con la cuenta creada, `showTemporaryPassword`; se quita si la persona no es Admin |
+| Contraseña temporal | En cada cuenta, menos la propia        | La genera y abre `showTemporaryPassword`                                                                   |
+| Desactivar          | En cada cuenta activa, menos la propia | Abre `confirmDeactivation` y después hace el pedido                                                        |
+| Activar             | En cada cuenta inactiva                | Hace el pedido, sin confirmar                                                                              |
+
+Las [reglas de los diálogos](#diálogos-de-cuentas) valen también aquí:
+
+- **Una acción a la vez:** con un pedido en curso se desactivan todos los botones de la lista y el de crear.
+- **Resultado:** después de cada cambio se vuelve a cargar la lista y el foco queda en el mismo botón de esa cuenta o, al crear, en «Crear cuenta». Activar y desactivar se anuncian además en `users-action-status`, solo para el lector de pantalla.
+- **Errores de una acción:** salen arriba de la lista y reciben el foco, porque la fila puede estar lejos. Con un 404 también se recarga la lista.
+- **Error al cargar la lista:** se muestra con un botón «Reintentar».
+
+| Clase                 | Uso                                                            |
+| --------------------- | -------------------------------------------------------------- |
+| `users__header`       | Título y botón de crear                                        |
+| `users`               | Contenedor de la lista; su ancho decide entre tabla y tarjetas |
+| `users__table`        | Caja de la tabla                                               |
+| `users__cards`        | Lista de tarjetas                                              |
+| `users__card`         | Una cuenta en tarjeta                                          |
+| `users__actions`      | Botones de una cuenta                                          |
+| `users__action-error` | Error de una acción; se suma a `message` y `message--error`    |
+| `users__hidden`       | Texto solo para el lector de pantalla                          |
+
+#### De tabla a tarjetas
+
+La lista está dos veces en la página, como tabla y como tarjetas, con los mismos datos y botones. El CSS muestra una sola: las tarjetas si `users` mide menos de 920 px y la tabla desde ahí.
+
+```css
+.users {
+  container: users / inline-size;
+}
+
+@container users (width < 920px) {
+  /* Oculta la tabla y muestra las tarjetas. */
+}
+```
+
+- Es una consulta de contenedor y no `@media`, porque el menú lateral plegado deja más espacio que el abierto: en una ventana de 1100 px se ven tarjetas con el menú abierto y la tabla con el menú plegado.
+- La tabla pide hasta 906 px, con el nombre, el correo, el rol y el estado más anchos. Los 920 dejan un margen por las diferencias entre navegadores.
+- Los nombres y correos largos se parten, así que no cambian esa medida. Si cambia una columna o un botón, se mide de nuevo. El detalle está al final de `users.css`.
 
 ## 9. Decisiones de diseño
 

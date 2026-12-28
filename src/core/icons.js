@@ -3,12 +3,16 @@
 // Se importan uno por uno para que Vite deje fuera del sitio los que no se
 // usan: el paquete trae más de mil.
 import {
+  Ban,
   ChartColumn,
+  Check,
   Circle,
   CircleCheck,
   CirclePlus,
   CircleUser,
   ClipboardList,
+  Clock,
+  Copy,
   createElement,
   Ellipsis,
   Eye,
@@ -20,6 +24,7 @@ import {
   Mail,
   Menu,
   Package,
+  Plus,
   Search,
   Users,
   X,
@@ -39,6 +44,8 @@ const ICONS = {
   search: Search,
   menu: Menu,
   close: X,
+  copy: Copy,
+  add: Plus,
   logout: LogOut,
   more: Ellipsis,
   email: Mail,
@@ -47,6 +54,9 @@ const ICONS = {
   'hide-password': EyeOff,
   pending: Circle,
   done: CircleCheck,
+  'status-active': Check,
+  'status-temporary': Clock,
+  'status-inactive': Ban,
 };
 
 /**

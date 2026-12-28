@@ -37,7 +37,7 @@ La API lee la cuenta de la base en cada pedido. Responde 401 `unauthenticated` s
 
 - no hay sesión o venció por inactividad;
 - la cuenta está inactiva;
-- la contraseña se cambió desde otra sesión, porque `session_version` ya no coincide con la que tenía esta.
+- `session_version` ya no coincide con la que tenía esta sesión, porque después de abrirla la contraseña se cambió desde otra, un administrador generó una temporal o desactivó la cuenta (aunque ya esté activa de nuevo), o se recuperó el acceso con `create-admin.php --recover`.
 
 ### Token CSRF
 
@@ -113,6 +113,7 @@ Cualquier otra ruta con sesión, de cualquier módulo, responde 403 con `passwor
 }
 ```
 
+- Vence en el instante exacto de `temporary_password_expires_at`: ingresar en ese instante o después responde 401 `temporary_password_expired`.
 - Al iniciar sesión, este error solo aparece si la cuenta está activa y la contraseña temporal es la correcta. En otro caso la respuesta es `invalid_credentials`, así que no revela nada a quien no la conoce.
 - Si vence con la sesión abierta y sin haberla cambiado, el siguiente pedido recibe este error y la sesión se cierra.
 
