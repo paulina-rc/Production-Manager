@@ -12,6 +12,7 @@ Este documento dice qué puede hacer cada rol en Control de Producciones y quié
 | Cerrar un mes                                        | Sí    | No                    | No             |
 | Cambiar registros de un mes cerrado, con motivo      | Sí    | No                    | No             |
 | Ver y exportar reportes                              | Sí    | No                    | Sí             |
+| Ver productos, unidades y secciones                  | Sí    | Sí                    | Sí             |
 | Administrar productos, unidades, secciones y cuentas | Sí    | No                    | No             |
 
 El historial guarda el nombre y el rol de quien hizo cada cambio.

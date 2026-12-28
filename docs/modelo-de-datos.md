@@ -262,6 +262,14 @@ Al editar, depende de si cambia el producto:
 
 `allows_decimals` no se puede quitar si ya hay producciones con decimales en esa unidad. Si se quitara, esas cantidades quedarían contra la regla de su propia unidad.
 
+### Una unidad en uso no se desactiva
+
+Una unidad no se puede desactivar si algún producto activo la tiene como unidad habitual. Ese producto se seguiría registrando con una unidad que ya no se puede elegir.
+
+### El curso lectivo de una sección no cambia
+
+`school_year` no se edita, porque movería de año todos los registros de esa sección. Si se creó con el año equivocado, se desactiva y se crea otra.
+
 ### El estado se calcula
 
 El estado no se guarda. Se decide en este orden:
