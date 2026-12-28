@@ -88,6 +88,14 @@ final class CatalogTables
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    public function product(int $id): array
+    {
+        return $this->connection->fetchOne('SELECT * FROM products WHERE id = ?', [$id]) ?? [];
+    }
+
+    /**
      * @param array<string, bool|int|string> $row
      */
     private function insert(string $table, array $row): int
