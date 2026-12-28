@@ -1,0 +1,147 @@
+/*
+ * Lista de una página: tabla donde cabe completa y tarjetas donde no.
+ * Uso: record-list contiene record-list__table y record-list__cards, con la misma
+ * lista; las llena src/components/record-list.js. Aquí se ve la tabla: cada página
+ * dice en su archivo desde qué ancho, porque depende de sus columnas. La tabla y
+ * las etiquetas de estado son las de table.css.
+ */
+
+/* En una pantalla muy angosta el botón baja en vez de ensanchar la página. */
+.record-list__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.record-list__subtitle {
+  margin-top: 6px;
+  color: var(--color-text-secondary);
+}
+
+/* El corte entre tabla y tarjetas mira este ancho y no el de la ventana, porque
+   el menú lateral plegado deja más espacio que el abierto. */
+.record-list {
+  container: record-list / inline-size;
+  margin-top: 24px;
+}
+
+.record-list__loading {
+  color: var(--color-text-secondary);
+}
+
+.record-list__loading:not(:empty) {
+  margin-top: 24px;
+}
+
+.record-list__error,
+.record-list__action-error {
+  margin-top: 24px;
+}
+
+.record-list__error .button {
+  margin-top: 16px;
+}
+
+.record-list__notice {
+  margin-bottom: 16px;
+  border-color: var(--color-line);
+  background-color: var(--color-tint);
+}
+
+/* overflow-x recorta la fila bajo el mouse en las esquinas redondas y, si alguien
+   agranda solo la letra, deja desplazar la tabla dentro de su caja. position
+   deja adentro los textos ocultos: sin eso, ensancharían la página. */
+.record-list__table {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background-color: #fff;
+}
+
+/* Fuera de la vista, pero el lector de pantalla lo lee. */
+.record-list__hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Es el encabezado de su fila, pero se ve como un dato y no como los
+   encabezados de columna. Un nombre largo sin espacios se parte: así no cambia
+   el ancho que pide la tabla. */
+.table .record-list__name {
+  min-width: 150px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-text);
+  font-size: var(--font-size-base);
+  letter-spacing: normal;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+.table tr:last-child .record-list__name {
+  border-bottom: 0;
+}
+
+.record-list .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.record-list .status svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.record-list__actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Un texto largo va en dos líneas: ocupa menos, y la tabla cabe en más
+   pantallas. */
+.record-list__actions .button {
+  padding: 4px 12px;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+/* Mide lo mismo con «Activar» que con «Desactivar». */
+.record-list__actions [data-action='status'] {
+  flex: none;
+  min-width: 112px;
+}
+
+.record-list__cards {
+  display: none;
+  gap: 12px;
+}
+
+.record-list__card {
+  padding: 16px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background-color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.record-list__card-name {
+  font-weight: 600;
+}
+
+.record-list__card-detail {
+  margin: 2px 0 10px;
+  color: var(--color-text-secondary);
+}
+
+.record-list__card .record-list__actions {
+  margin-top: 14px;
+}
