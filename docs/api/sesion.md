@@ -37,7 +37,7 @@ La API lee la cuenta de la base en cada pedido. Responde 401 `unauthenticated` s
 
 - no hay sesión o venció por inactividad;
 - la cuenta está inactiva;
-- la contraseña se cambió desde otra sesión, porque `session_version` ya no coincide con la que tenía esta.
+- `session_version` ya no coincide con la que tenía esta sesión, porque después de abrirla la contraseña se cambió desde otra, un administrador generó una temporal o desactivó la cuenta (aunque ya esté activa de nuevo), o se recuperó el acceso con `create-admin.php --recover`.
 
 ### Token CSRF
 

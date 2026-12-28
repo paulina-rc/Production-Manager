@@ -87,8 +87,9 @@ final class Guard
 
         $account = $this->accounts->findById($userId);
 
-        // session_version cambia al cambiar la contraseña: así se cierran las
-        // demás sesiones de la persona.
+        // session_version sube al cambiar la contraseña, al generar una temporal,
+        // al desactivar la cuenta y al recuperar el acceso: así se cierran las
+        // sesiones que estaban abiertas, aunque la cuenta ya esté activa de nuevo.
         if (
             $account === null
             || !$account->isActive
