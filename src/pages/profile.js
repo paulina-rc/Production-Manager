@@ -26,6 +26,11 @@ function showSuccess() {
 
 const user = await guardPage();
 
+// Solo evita mostrar un enlace que no serviría: el permiso lo revisa la API.
+if (user.role !== 'admin') {
+  for (const link of document.querySelectorAll('[data-admin-only]')) link.remove();
+}
+
 document.querySelector('#profile-name').textContent = user.full_name;
 document.querySelector('#profile-email').textContent = user.email;
 renderIcons();

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es" data-auth="pending">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Cuentas — Control de Producciones</title>
+    <link rel="stylesheet" href="/src/css/main.css" />
+    <link rel="stylesheet" href="/src/css/users.css" />
+    <script type="module" src="/src/pages/users.js"></script>
+  </head>
+  <body>
+    <header class="mobile-topbar">Control de Producciones</header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar__brand">
+          <!-- Cuando llegue el logo, la imagen va aquí, antes del nombre. -->
+          <span class="sidebar__name">Control de Producciones</span>
+        </div>
+        <nav class="sidebar__nav" aria-label="Principal">
+          <ul>
+            <li>
+              <a
+                class="sidebar__link sidebar__link--active"
+                href="/app/users.html"
+                aria-current="page"
+              >
+                <i data-icon="users"></i>
+                <span>Cuentas</span>
+              </a>
+            </li>
+            <li>
+              <a class="sidebar__link" href="/app/profile.html">
+                <i data-icon="profile"></i>
+                <span>Perfil</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <div class="sidebar__footer">
+          <button type="button" class="sidebar__link" data-logout>
+            <i data-icon="logout"></i>
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="layout__content">
+        <h1 id="users-title" tabindex="-1">Cuentas</h1>
+        <p class="users__subtitle">Quién entra al sistema y qué puede hacer.</p>
+
+        <!-- Fuera de la zona con aria-busy: ahí el lector de pantalla no lo
+             anunciaría hasta terminar. -->
+        <p class="users__loading" id="users-loading" role="status"></p>
+
+        <div class="users__error" id="users-error" hidden>
+          <p class="message message--error" id="users-error-message" role="alert"></p>
+          <button type="button" class="button" id="users-retry">Reintentar</button>
+        </div>
+
+        <div class="users" id="users-results" aria-busy="true">
+          <p class="message users__notice" id="users-notice" hidden></p>
+          <p id="users-empty" hidden>No hay cuentas para mostrar.</p>
+
+          <!-- La misma lista dos veces: los estilos muestran la tabla en pantallas
+               anchas y las tarjetas en celular. -->
+          <div id="users-list" hidden>
+            <!-- Recibe el foco para poder desplazarla con las flechas. -->
+            <div class="users__table" role="region" aria-labelledby="users-caption" tabindex="0">
+              <table class="table">
+                <caption class="users__caption" id="users-caption">
+                  Cuentas del sistema
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Nombre</th>
+                    <th scope="col">Correo</th>
+                    <th scope="col">Rol</th>
+                    <th scope="col">Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="users-rows"></tbody>
+              </table>
+            </div>
+            <ul class="users__cards" id="users-cards" aria-label="Cuentas del sistema"></ul>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <nav class="mobile-nav" aria-label="Principal">
+      <a
+        class="mobile-nav__link mobile-nav__link--active"
+        href="/app/users.html"
+        aria-current="page"
+      >
+        <i data-icon="users"></i>
+        <span>Cuentas</span>
+      </a>
+      <a class="mobile-nav__link" href="/app/profile.html">
+        <i data-icon="profile"></i>
+        <span>Perfil</span>
+      </a>
+      <button type="button" class="mobile-nav__link" data-logout>
+        <i data-icon="logout"></i>
+        <span>Cerrar sesión</span>
+      </button>
+    </nav>
+  </body>
+</html>

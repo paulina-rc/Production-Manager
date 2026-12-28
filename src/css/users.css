@@ -1,0 +1,123 @@
+/*
+ * Página de cuentas: tabla en pantallas anchas y tarjetas en celular.
+ * Uso: users contiene users__table y users__cards, con la misma lista; aquí se
+ * decide cuál se ve. La tabla y las etiquetas de estado son las de table.css.
+ */
+.users__subtitle {
+  margin-top: 6px;
+  color: var(--color-text-secondary);
+}
+
+.users {
+  margin-top: 24px;
+}
+
+.users__loading {
+  color: var(--color-text-secondary);
+}
+
+.users__loading:not(:empty) {
+  margin-top: 24px;
+}
+
+.users__error {
+  margin-top: 24px;
+}
+
+.users__error .button {
+  margin-top: 16px;
+}
+
+.users__notice {
+  margin-bottom: 16px;
+  border-color: var(--color-line);
+  background-color: var(--color-tint);
+}
+
+/* Entre 760 px y el ancho que pide la tabla, se desplaza dentro de su caja.
+   También recorta la fila bajo el mouse en las esquinas redondas. */
+.users__table {
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background-color: #fff;
+}
+
+/* Fuera de la vista, pero el lector de pantalla lo lee. */
+.users__caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Es el encabezado de su fila, pero se ve como un dato y no como los
+   encabezados de columna. */
+.table .users__name {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-text);
+  font-size: var(--font-size-base);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.table tr:last-child .users__name {
+  border-bottom: 0;
+}
+
+/* Un correo largo se parte, pero sin dejar la columna tan angosta que se corten
+   también los normales. */
+.users__email {
+  min-width: 220px;
+  overflow-wrap: anywhere;
+}
+
+.users__card {
+  overflow-wrap: anywhere;
+}
+
+.users .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.users .status svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.users__cards {
+  display: none;
+  gap: 12px;
+}
+
+.users__card {
+  padding: 16px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background-color: #fff;
+}
+
+.users__card-name {
+  font-weight: 600;
+}
+
+.users__card-detail {
+  margin: 2px 0 10px;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 759px) {
+  .users__table {
+    display: none;
+  }
+
+  .users__cards {
+    display: grid;
+  }
+}
