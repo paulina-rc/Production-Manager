@@ -3,6 +3,7 @@
 // La contraseña solo está en el texto del diálogo mientras se ve: al cerrarlo
 // se borra. No se guarda en el navegador ni en ningún atributo.
 import { renderIcons } from '../core/icons.js';
+import { openModal } from './modal.js';
 
 const INSTRUCTIONS =
   'Cópiela ahora: no se vuelve a mostrar. Vence en 72 horas y al entrar hay que cambiarla.';
@@ -65,19 +66,12 @@ function createDialog(name, password) {
   actions.append(copyButton, closeButton);
 
   const dialog = createNode('div', 'dialog temporary-password');
-  dialog.setAttribute('role', 'dialog');
-  dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-labelledby', title.id);
   dialog.setAttribute('aria-describedby', instructions.id);
-  // Al hacer clic en el texto, el foco se queda en el diálogo.
-  dialog.tabIndex = -1;
   dialog.append(title, body, actions);
+  renderIcons(dialog);
 
-  const overlay = createNode('div', 'dialog-overlay');
-  overlay.append(dialog);
-  renderIcons(overlay);
-
-  return { overlay, dialog, passwordText, status, error, copyButton, copyLabel, closeButton };
+  return { dialog, passwordText, status, error, copyButton, copyLabel, closeButton };
 }
 
 /**
@@ -104,23 +98,6 @@ async function copyPassword({ passwordText, status, error, copyLabel }) {
 }
 
 /**
- * Mantiene el foco dentro del diálogo: después del último botón sigue el
- * primero, y al revés.
- *
- * @param {KeyboardEvent} event
- * @param {ReturnType<typeof createDialog>} parts
- */
-function trapFocus(event, { copyButton, closeButton }) {
-  const focused = document.activeElement;
-  const isOnButton = focused === copyButton || focused === closeButton;
-  const edge = event.shiftKey ? copyButton : closeButton;
-  if (isOnButton && focused !== edge) return;
-
-  event.preventDefault();
-  (event.shiftKey ? closeButton : copyButton).focus();
-}
-
-/**
  * Muestra una contraseña temporal. Se cierra con «Cerrar» o con Escape; un clic
  * fuera no lo cierra, para no perderla sin querer.
  *
@@ -136,29 +113,17 @@ export function showTemporaryPassword({ name, password, opener }) {
   const parts = createDialog(name, password);
 
   return new Promise((resolve) => {
-    function close() {
-      document.removeEventListener('keydown', handleKeydown);
-      parts.passwordText.textContent = '';
-      parts.overlay.remove();
-      opener.focus();
-      resolve();
-    }
-
-    function handleKeydown(event) {
-      if (event.key === 'Escape') close();
-      if (event.key === 'Tab') trapFocus(event, parts);
-    }
-
-    // En document, para que respondan aunque el foco no esté en un botón.
-    document.addEventListener('keydown', handleKeydown);
-    parts.overlay.addEventListener('mousedown', (event) => {
-      // Un clic en el fondo quitaría el foco del diálogo.
-      if (event.target === parts.overlay) event.preventDefault();
+    const close = openModal({
+      dialog: parts.dialog,
+      initialFocus: parts.copyButton,
+      opener,
+      onClose() {
+        parts.passwordText.textContent = '';
+        resolve();
+      },
     });
+
     parts.copyButton.addEventListener('click', () => copyPassword(parts));
     parts.closeButton.addEventListener('click', close);
-
-    document.body.append(parts.overlay);
-    parts.copyButton.focus();
   });
 }
