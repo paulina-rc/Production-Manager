@@ -149,11 +149,13 @@ final class LastActiveAdminTest extends UserServiceTestCase
     public static function accountsThatDoNotCount(): array
     {
         $deactivate = ['is_active' => false];
+        // También cierra las sesiones de la cuenta.
+        $deactivated = ['is_active' => 0, 'session_version' => 4];
         $inactiveAdmin = ['role' => 'admin', 'is_active' => false];
 
         return [
-            'deactivate professor' => [['role' => 'professor'], $deactivate, ['is_active' => 0]],
-            'deactivate administration' => [['role' => 'administration'], $deactivate, ['is_active' => 0]],
+            'deactivate professor' => [['role' => 'professor'], $deactivate, $deactivated],
+            'deactivate administration' => [['role' => 'administration'], $deactivate, $deactivated],
             'professor to administration' => [
                 ['role' => 'professor'],
                 ['role' => 'administration'],

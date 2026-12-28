@@ -126,7 +126,11 @@ final class UserService
                     throw self::lastAdmin();
                 }
 
-                $this->users->update($id, $changes, ($this->clock)());
+                // La guardia solo cierra una sesión cuando llega un pedido con la
+                // cuenta inactiva. Sin esto, si se reactiva antes de ese pedido,
+                // la sesión de antes volvería a servir.
+                $isDeactivated = $user->isActive && ($changes['is_active'] ?? true) === false;
+                $this->users->update($id, $changes, $isDeactivated, ($this->clock)());
 
                 return $this->find($id);
             },

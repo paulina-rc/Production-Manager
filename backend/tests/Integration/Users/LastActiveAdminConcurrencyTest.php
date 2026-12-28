@@ -76,12 +76,14 @@ final class LastActiveAdminConcurrencyTest extends UserServiceTestCase
     public static function changes(): array
     {
         $deactivate = ['is_active' => false];
+        // También cierra las sesiones de la cuenta.
+        $deactivated = ['is_active' => 0, 'session_version' => 4];
         $changeRole = ['role' => 'professor'];
 
         return [
-            'both deactivate' => [$deactivate, $deactivate, ['is_active' => 0]],
+            'both deactivate' => [$deactivate, $deactivate, $deactivated],
             'both change role' => [$changeRole, $changeRole, $changeRole],
-            'deactivate and change role' => [$deactivate, $changeRole, ['is_active' => 0]],
+            'deactivate and change role' => [$deactivate, $changeRole, $deactivated],
         ];
     }
 

@@ -89,7 +89,10 @@ final class UpdateUserTest extends UserServiceTestCase
             'name' => [[], ['full_name' => ' Ana Rojas '], ['full_name' => 'Ana Rojas']],
             'email' => [[], ['email' => ' Otra@Example.com '], ['email' => 'otra@example.com']],
             'role' => [[], ['role' => 'administration'], ['role' => 'administration']],
-            'deactivate' => [[], ['is_active' => false], ['is_active' => 0]],
+            // insertUser() empieza con session_version en 3: solo sube al desactivar
+            // una cuenta activa.
+            'deactivate' => [[], ['is_active' => false], ['is_active' => 0, 'session_version' => 4]],
+            'deactivate inactive' => [['is_active' => false], ['is_active' => false], []],
             'activate' => [['is_active' => false], ['is_active' => true], ['is_active' => 1]],
             'several' => [
                 [],

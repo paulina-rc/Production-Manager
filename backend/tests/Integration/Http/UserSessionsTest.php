@@ -54,6 +54,52 @@ final class UserSessionsTest extends UserApiTestCase
         self::assertSame(200, $professor->request('GET', '/api/session')->status());
     }
 
+    /**
+     * Entre los dos cambios no llega ningún pedido de la persona, así que la
+     * guardia nunca ve la cuenta inactiva.
+     */
+    public function testReactivatingRightAwayDoesNotReviveSessions(): void
+    {
+        $id = self::$tables->insertUser();
+        $clients = [$this->client(), $this->client()];
+
+        foreach ($clients as $client) {
+            $client->logIn();
+        }
+
+        $this->update($id, ['is_active' => false]);
+        $this->update($id, ['is_active' => true]);
+
+        foreach ($clients as $client) {
+            self::assertUnauthenticated($client->request('GET', '/api/session'));
+            self::assertNull($client->sessionId);
+        }
+
+        $clients[0]->logIn();
+        self::assertSame(200, $clients[0]->request('GET', '/api/session')->status());
+    }
+
+    public function testEditingDataKeepsSession(): void
+    {
+        $id = self::$tables->insertUser();
+        $client = $this->client();
+        $client->logIn();
+        $sessionId = $client->sessionId;
+
+        foreach ([
+            ['full_name' => 'Ana Rojas'],
+            ['email' => 'rojas@example.com'],
+            ['role' => 'administration'],
+        ] as $changes) {
+            $this->update($id, $changes);
+
+            $response = $client->request('GET', '/api/session');
+            self::assertSame(200, $response->status(), $response->body());
+            self::assertSame($changes, array_intersect_key(ApiClient::json($response)['data']['user'], $changes));
+            self::assertSame($sessionId, $client->sessionId);
+        }
+    }
+
     public function testNewRoleAppliesToOpenSession(): void
     {
         $id = self::$tables->insertUser();

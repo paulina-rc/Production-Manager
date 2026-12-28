@@ -128,14 +128,20 @@ final class UserRepository
      * @param array{full_name?: string, email?: string, role?: string, is_active?: bool} $changes
      *     Al menos uno. Las claves pasan al SQL como nombres de columna: deben
      *     venir de UserInput, nunca directo del pedido.
+     * @param bool $closeSessions Si también sube session_version, lo que cierra
+     *     las sesiones de la cuenta.
      * @param int $now Hora actual en segundos.
      */
-    public function update(int $id, array $changes, int $now): void
+    public function update(int $id, array $changes, bool $closeSessions, int $now): void
     {
         $columns = implode(', ', array_map(
             static fn (string $column): string => "{$column} = ?",
             array_keys($changes),
         ));
+
+        if ($closeSessions) {
+            $columns .= ', session_version = session_version + 1';
+        }
 
         $this->connection->execute(
             "UPDATE users SET {$columns}, updated_at = ? WHERE id = ?",

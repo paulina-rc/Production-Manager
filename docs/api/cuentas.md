@@ -485,6 +485,7 @@ El detalle y los mensajes están en [Datos](#datos). Un campo que se manda vací
 200, con la [cuenta](#forma-de-una-cuenta) ya cambiada.
 
 - El rol nuevo y la desactivación valen desde el siguiente pedido de esa persona.
+- Al desactivar una cuenta se cierran sus sesiones abiertas, aunque después se reactive; cambiar el nombre, el correo o el rol no las cierra.
 - Si cambia el correo, la persona ingresa con el nuevo. La contraseña sigue igual.
 - Reactivar una cuenta no genera una contraseña: sirve la que tenía, salvo que fuera temporal y ya venciera.
 - Mandar los mismos valores que ya tiene responde 200.
