@@ -10,6 +10,7 @@ use App\Auth\DatabaseAccountRepository;
 use App\Auth\Login;
 use App\Auth\PasswordChange;
 use App\Auth\RateLimiter;
+use App\Auth\Role;
 use App\Auth\Session;
 use App\Auth\User;
 use App\Config;
@@ -17,6 +18,8 @@ use App\Database\Connection;
 use App\Http\Request;
 use App\Http\Response;
 use App\Http\Router;
+use App\Users\UserController;
+use App\Users\UserService;
 
 return static function (Router $router, Connection $database, Config $config, Session $session): void {
     // Cada módulo registra aquí sus rutas y el acceso que exige cada una. Sin
@@ -64,4 +67,14 @@ return static function (Router $router, Connection $database, Config $config, Se
             => $sessionResponse($passwordChange->change($user, $request->json())),
         Access::authenticated()->withPendingPassword(),
     );
+
+    // Cuentas: docs/api/cuentas.md.
+    $users = new UserController(new UserService($database));
+    $onlyAdmin = Access::roles(Role::Admin);
+
+    $router->get('/api/users', $users->list(...), $onlyAdmin);
+    $router->post('/api/users', $users->create(...), $onlyAdmin);
+    $router->get('/api/users/{id}', $users->show(...), $onlyAdmin);
+    $router->patch('/api/users/{id}', $users->update(...), $onlyAdmin);
+    $router->post('/api/users/{id}/password', $users->resetPassword(...), $onlyAdmin);
 };

@@ -113,6 +113,7 @@ Cualquier otra ruta con sesión, de cualquier módulo, responde 403 con `passwor
 }
 ```
 
+- Vence en el instante exacto de `temporary_password_expires_at`: ingresar en ese instante o después responde 401 `temporary_password_expired`.
 - Al iniciar sesión, este error solo aparece si la cuenta está activa y la contraseña temporal es la correcta. En otro caso la respuesta es `invalid_credentials`, así que no revela nada a quien no la conoce.
 - Si vence con la sesión abierta y sin haberla cambiado, el siguiente pedido recibe este error y la sesión se cierra.
 
