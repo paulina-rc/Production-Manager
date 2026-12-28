@@ -1,6 +1,6 @@
 <?php
 
-// Tablas units y products para las pruebas de integración de los catálogos.
+// Tablas units, products y sections para las pruebas de integración de los catálogos.
 
 declare(strict_types=1);
 
@@ -16,6 +16,7 @@ final class CatalogTables
     private const MIGRATIONS = [
         __DIR__ . '/../../migrations/0003_create_units.sql',
         __DIR__ . '/../../migrations/0004_create_products.sql',
+        __DIR__ . '/../../migrations/0005_create_sections.sql',
     ];
 
     public function __construct(private readonly Connection $connection)
@@ -38,8 +39,8 @@ final class CatalogTables
 
     public function drop(): void
     {
-        // products va primero por su clave foránea.
-        $this->connection->execute('DROP TABLE IF EXISTS products, units');
+        // products va antes que units por su clave foránea.
+        $this->connection->execute('DROP TABLE IF EXISTS products, units, sections');
     }
 
     /**
@@ -80,6 +81,24 @@ final class CatalogTables
     }
 
     /**
+     * Crea la sección 10-1 de 2027, activa.
+     *
+     * @param array<string, bool|int|string> $values Las columnas que deben ser
+     *     distintas.
+     */
+    public function insertSection(array $values = []): int
+    {
+        return $this->insert('sections', [
+            'name' => '10-1',
+            'school_year' => 2027,
+            'is_active' => true,
+            'created_at' => self::CREATED_AT,
+            'updated_at' => self::CREATED_AT,
+            ...$values,
+        ]);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function unit(int $id): array
@@ -93,6 +112,14 @@ final class CatalogTables
     public function product(int $id): array
     {
         return $this->connection->fetchOne('SELECT * FROM products WHERE id = ?', [$id]) ?? [];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function section(int $id): array
+    {
+        return $this->connection->fetchOne('SELECT * FROM sections WHERE id = ?', [$id]) ?? [];
     }
 
     /**
