@@ -164,6 +164,8 @@ Al crear son obligatorios `name` y `default_unit_id`. Los dos se pueden editar.
 | `default_unit_id` | La unidad no existe o está inactiva | «Elija una unidad activa.»                          |
 | `is_active`       | No es `true` ni `false`             | «Indique si el producto está activo.»               |
 
+«Elija una unidad activa.» solo sale al crear o al cambiar a otra unidad. Al editar, mandar la misma que el producto ya tenía no cuenta como un cambio y no se rechaza, aunque esté inactiva. Si con ella se reactiva el producto, responde el [409 `unit_inactive`](#reactivar-un-producto-con-la-unidad-inactiva).
+
 Cambiar la unidad de un producto no cambia los registros anteriores, porque [la unidad se copia al registrar](../modelo-de-datos.md#la-unidad-se-copia-al-registrar).
 
 ### Reactivar un producto con la unidad inactiva
