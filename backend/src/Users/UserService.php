@@ -93,23 +93,39 @@ final class UserService
      *     menos uno.
      * @return UserAccount La cuenta ya cambiada.
      * @throws ApiError 404 si no existe; 400 si no hay nada que cambiar; 422 si
-     *     algún dato no sirve o el correo es de otra cuenta.
+     *     algún dato no sirve o el correo es de otra cuenta; 409 si no quedaría
+     *     un administrador activo.
      */
     public function update(int $id, array $input): UserAccount
     {
         return self::savingEmail(fn (): UserAccount => $this->connection->transaction(
             function () use ($id, $input): UserAccount {
+                // Las cuentas se leen con bloqueo, y antes que cualquier otra
+                // consulta. Una lectura normal no espera a los demás pedidos y,
+                // en InnoDB, fija la versión de los datos que verán las
+                // siguientes: dos administradores que se desactivan a la vez se
+                // verían activos entre sí y se guardarían los dos cambios.
+                //
+                // Los demás administradores solo importan si llega el rol o el
+                // estado. Al corregir un nombre no hace falta frenar a nadie.
+                $locked = isset($input['role']) || isset($input['is_active'])
+                    ? $this->users->lockWithActiveAdmins($id)
+                    : $this->users->lock($id);
+
                 // Primero el 404, aunque los datos tampoco sirvan.
-                $this->find($id);
+                $user = $locked[$id] ?? throw ApiError::notFound();
                 $changes = UserInput::forUpdate($input);
 
                 if (isset($changes['email'])) {
                     $this->checkEmail($changes['email'], $id);
                 }
 
-                // Lo que dependa del estado de las demás cuentas (409) se revisa
-                // aquí: con los datos ya válidos y en la misma transacción que
-                // guarda.
+                if (self::losesActiveAdmin($user, $changes) && count($locked) === 1) {
+                    // Solo se bloqueó esta cuenta: no hay otro administrador
+                    // activo.
+                    throw self::lastAdmin();
+                }
+
                 $this->users->update($id, $changes, ($this->clock)());
 
                 return $this->find($id);
@@ -141,6 +157,30 @@ final class UserService
         $this->users->setTemporaryPassword($id, $hash, TemporaryPassword::expiresAt($now), $now);
 
         return new IssuedPassword($this->find($id), $password);
+    }
+
+    /**
+     * Dice si la cuenta es hoy un administrador activo y con el cambio deja de
+     * serlo. Cuenta también si tiene pendiente cambiar la contraseña temporal.
+     *
+     * @param array{role?: string, is_active?: bool, ...} $changes
+     */
+    private static function losesActiveAdmin(UserAccount $user, array $changes): bool
+    {
+        $isActiveAdmin = $user->isActive && $user->role === Role::Admin;
+        $staysActiveAdmin = ($changes['is_active'] ?? true)
+            && ($changes['role'] ?? Role::Admin->value) === Role::Admin->value;
+
+        return $isActiveAdmin && !$staysActiveAdmin;
+    }
+
+    private static function lastAdmin(): ApiError
+    {
+        return ApiError::custom(
+            409,
+            'last_admin',
+            'Debe quedar al menos un administrador activo. Active o nombre a otro antes de hacer este cambio.',
+        );
     }
 
     private function checkEmail(string $email, ?int $exceptId = null): void

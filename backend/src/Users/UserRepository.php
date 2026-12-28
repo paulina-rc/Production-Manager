@@ -34,6 +34,32 @@ final class UserRepository
     }
 
     /**
+     * Lee la cuenta y la bloquea hasta que termine la transacción.
+     *
+     * @return array<int, UserAccount> La cuenta, por id; vacío si no existe.
+     */
+    public function lock(int $id): array
+    {
+        return $this->fetchLocked('id = ?', [$id]);
+    }
+
+    /**
+     * Lee y bloquea la cuenta junto con todos los administradores activos, hasta
+     * que termine la transacción. Otro pedido que use este método espera aquí y,
+     * al seguir, lee lo que este guardó.
+     *
+     * Es una sola consulta y en orden de id para que dos pedidos bloqueen las
+     * filas en el mismo orden. Si cada uno bloqueara primero su cuenta y después
+     * las demás, se esperarían entre sí y la base cancelaría uno.
+     *
+     * @return array<int, UserAccount> Por id. La cuenta falta si no existe.
+     */
+    public function lockWithActiveAdmins(int $id): array
+    {
+        return $this->fetchLocked('id = ? OR (role = ? AND is_active = 1)', [$id, Role::Admin->value]);
+    }
+
+    /**
      * @return array{users: list<UserAccount>, total: int} Las cuentas de la
      *     página y cuántas cumplen los filtros en total.
      */
@@ -137,6 +163,17 @@ final class UserRepository
                 $id,
             ],
         );
+    }
+
+    /**
+     * @param list<int|string> $params
+     * @return array<int, UserAccount>
+     */
+    private function fetchLocked(string $condition, array $params): array
+    {
+        $rows = $this->connection->fetchAll(self::SELECT . " WHERE {$condition} ORDER BY id FOR UPDATE", $params);
+
+        return array_column(array_map(self::toUser(...), $rows), null, 'id');
     }
 
     /**
