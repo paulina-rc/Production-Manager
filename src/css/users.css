@@ -1,5 +1,5 @@
 /*
- * Página de cuentas: tabla en pantallas anchas y tarjetas en celular.
+ * Página de cuentas: tabla donde cabe completa y tarjetas donde no.
  * Uso: users contiene users__table y users__cards, con la misma lista; aquí se
  * decide cuál se ve. La tabla y las etiquetas de estado son las de table.css.
  */
@@ -18,7 +18,9 @@
   color: var(--color-text-secondary);
 }
 
+/* El corte entre tabla y tarjetas mira este ancho: ver el final del archivo. */
 .users {
+  container: users / inline-size;
   margin-top: 24px;
 }
 
@@ -45,8 +47,8 @@
   background-color: var(--color-tint);
 }
 
-/* Entre 760 px y el ancho que pide la tabla, se desplaza dentro de su caja.
-   También recorta la fila bajo el mouse en las esquinas redondas. position
+/* overflow-x recorta la fila bajo el mouse en las esquinas redondas y, si alguien
+   agranda solo la letra, deja desplazar la tabla dentro de su caja. position
    deja adentro los textos ocultos: sin eso, ensancharían la página. */
 .users__table {
   position: relative;
@@ -67,14 +69,17 @@
 }
 
 /* Es el encabezado de su fila, pero se ve como un dato y no como los
-   encabezados de columna. */
+   encabezados de columna. Un nombre largo sin espacios se parte: así no cambia
+   el ancho que pide la tabla. */
 .table .users__name {
+  min-width: 150px;
   padding: 12px 16px;
   border-bottom: 1px solid var(--color-line);
   color: var(--color-text);
   font-size: var(--font-size-base);
   letter-spacing: normal;
   text-transform: none;
+  overflow-wrap: anywhere;
 }
 
 .table tr:last-child .users__name {
@@ -109,8 +114,8 @@
   gap: 8px;
 }
 
-/* En dos líneas, «Contraseña temporal» ocupa menos: así los dos botones caben en
-   más pantallas. */
+/* En dos líneas, «Contraseña temporal» ocupa menos: así la tabla cabe en más
+   pantallas. */
 .users__actions .button {
   padding: 4px 12px;
   line-height: 1.2;
@@ -271,24 +276,17 @@
   margin-top: 8px;
 }
 
-/* Desde 760 px y hasta estos anchos, para que la tabla quepa con el menú
-   lateral: primero un botón sobre otro y después menos relleno. */
-@media (max-width: 1200px) {
-  .users__table .users__actions {
-    flex-direction: column;
-  }
-}
-
-@media (max-width: 1100px) {
-  .users__table th,
-  .users__table td,
-  .table .users__name {
-    padding-right: 8px;
-    padding-left: 8px;
-  }
-}
-
-@media (max-width: 759px) {
+/*
+ * Las tarjetas reemplazan a la tabla cuando no cabe sin desplazarse. Mira el
+ * ancho de users y no el de la ventana, porque el menú lateral plegado deja más
+ * espacio que el abierto.
+ *
+ * La tabla pide hasta 906 px, medidos con el nombre, el correo, el rol y el
+ * estado más anchos: 150 de nombre, 188 de correo, 140 de rol, 162 de estado,
+ * 264 de los dos botones y 2 de borde. 920 deja un margen por las diferencias
+ * entre navegadores. Si cambia una columna o un botón, se mide de nuevo.
+ */
+@container users (width < 920px) {
   .users__table {
     display: none;
   }
