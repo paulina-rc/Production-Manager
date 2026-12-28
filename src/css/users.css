@@ -104,11 +104,23 @@
   height: 14px;
 }
 
-/* En dos líneas ocupa menos: así la tabla cabe en más pantallas. */
-.users__table .button {
+.users__actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* En dos líneas, «Contraseña temporal» ocupa menos: así los dos botones caben en
+   más pantallas. */
+.users__actions .button {
   padding: 4px 12px;
   line-height: 1.2;
   white-space: normal;
+}
+
+/* Mide lo mismo con «Activar» que con «Desactivar». */
+.users__actions .users__status-button {
+  flex: none;
+  min-width: 112px;
 }
 
 .users__cards {
@@ -132,9 +144,12 @@
   color: var(--color-text-secondary);
 }
 
-.users__card .button {
-  width: 100%;
+.users__card .users__actions {
   margin-top: 14px;
+}
+
+.users__card .users__password-button {
+  flex: 1;
 }
 
 /*
@@ -143,7 +158,8 @@
  */
 
 /* Un nombre largo sin espacios se saldría de la caja. */
-.temporary-password {
+.temporary-password,
+.deactivate-user {
   overflow-wrap: anywhere;
 }
 
@@ -255,13 +271,20 @@
   margin-top: 8px;
 }
 
-/* Entre 760 px y 1100 px, para que la tabla quepa con el menú lateral. */
+/* Desde 760 px y hasta estos anchos, para que la tabla quepa con el menú
+   lateral: primero un botón sobre otro y después menos relleno. */
+@media (max-width: 1200px) {
+  .users__table .users__actions {
+    flex-direction: column;
+  }
+}
+
 @media (max-width: 1100px) {
   .users__table th,
   .users__table td,
   .table .users__name {
-    padding-right: 10px;
-    padding-left: 10px;
+    padding-right: 8px;
+    padding-left: 8px;
   }
 }
 

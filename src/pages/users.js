@@ -1,8 +1,9 @@
 // Página de cuentas: muestra quién entra al sistema, con su rol y su estado, crea
-// cuentas y genera contraseñas temporales.
+// cuentas, las activa o desactiva y genera contraseñas temporales.
 import { ApiError } from '../api/http.js';
-import { listUsers, resetUserPassword } from '../api/users.js';
+import { listUsers, resetUserPassword, updateUser } from '../api/users.js';
 import { showCreateUser } from '../components/create-user-dialog.js';
+import { confirmDeactivation } from '../components/deactivate-user-dialog.js';
 import { showTemporaryPassword } from '../components/temporary-password-dialog.js';
 import { guardPage } from '../core/guard.js';
 import { renderIcons } from '../core/icons.js';
@@ -14,6 +15,7 @@ const PER_PAGE = 100;
 const LOADING_MESSAGE = 'Cargando las cuentas…';
 const UNEXPECTED_MESSAGE = 'No se pudieron cargar las cuentas. Intente de nuevo.';
 const RESET_ERROR_MESSAGE = 'No se pudo generar la contraseña temporal. Intente de nuevo.';
+const UPDATE_ERROR_MESSAGE = 'No se pudo cambiar la cuenta. Intente de nuevo.';
 
 const ROLE_LABELS = {
   admin: 'Admin',
@@ -34,6 +36,7 @@ const errorBox = document.querySelector('#users-error');
 const errorMessage = document.querySelector('#users-error-message');
 const retryButton = document.querySelector('#users-retry');
 const actionError = document.querySelector('#users-action-error');
+const actionStatus = document.querySelector('#users-action-status');
 const results = document.querySelector('#users-results');
 const notice = document.querySelector('#users-notice');
 const empty = document.querySelector('#users-empty');
@@ -42,8 +45,8 @@ const rows = document.querySelector('#users-rows');
 const cards = document.querySelector('#users-cards');
 
 let currentUserId = null;
-// La cuenta cuya contraseña se está generando; null si no hay ninguna.
-let pendingUserId = null;
+// El botón cuyo pedido está en curso: { userId, action }. null si no hay ninguno.
+let pending = null;
 let isCreating = false;
 
 /**
@@ -82,21 +85,40 @@ function createStatus(user) {
 }
 
 /**
- * La cuenta propia no tiene acciones: su contraseña se cambia en el perfil.
+ * @param {import('../api/users.js').UserAccount} user
+ * @param {'password'|'status'} action
+ * @param {string} text
+ * @param {string} label Los botones se repiten en cada fila: dice de quién es.
+ * @returns {HTMLButtonElement}
+ */
+function createActionButton(user, action, text, label) {
+  const button = createNode('button', `button users__${action}-button`, text);
+  button.type = 'button';
+  button.dataset.userId = user.id;
+  button.dataset.action = action;
+  button.setAttribute('aria-label', label);
+  return button;
+}
+
+/**
+ * La cuenta propia no tiene acciones: su contraseña se cambia en el perfil, y
+ * desactivarla cerraría la sesión en uso.
  *
  * @param {import('../api/users.js').UserAccount} user
- * @returns {HTMLButtonElement[]}
+ * @returns {HTMLElement[]}
  */
 function createActions(user) {
   if (user.id === currentUserId) return [];
 
-  const button = createNode('button', 'button', 'Contraseña temporal');
-  button.type = 'button';
-  button.dataset.userId = user.id;
-  // Todos los botones dicen lo mismo: así se sabe de quién es cada uno.
-  button.setAttribute('aria-label', `Contraseña temporal de ${user.full_name}`);
-  button.addEventListener('click', () => resetPassword(user, button));
-  return [button];
+  const passwordLabel = `Contraseña temporal de ${user.full_name}`;
+  const password = createActionButton(user, 'password', 'Contraseña temporal', passwordLabel);
+  password.addEventListener('click', () => resetPassword(user, password));
+
+  const verb = user.is_active ? 'Desactivar' : 'Activar';
+  const status = createActionButton(user, 'status', verb, `${verb} a ${user.full_name}`);
+  status.addEventListener('click', () => changeStatus(user, status));
+
+  return [createNode('div', 'users__actions', password, status)];
 }
 
 /**
@@ -133,27 +155,49 @@ function createCard(user) {
 }
 
 /**
- * Mientras se genera una contraseña o se crea una cuenta desactiva todos los
- * botones, no solo el de esa cuenta: si no, se podrían abrir dos diálogos a la
- * vez. El de crear no se desactiva mientras se crea, porque su diálogo le
+ * Mientras hay un pedido en curso o se crea una cuenta desactiva todos los
+ * botones, no solo el de esa cuenta: se hace una sola acción a la vez. El de crear no se desactiva mientras se crea, porque su diálogo le
  * devuelve el foco.
  */
 function updateActions() {
-  createButton.disabled = pendingUserId !== null;
+  createButton.disabled = pending !== null;
   for (const button of list.querySelectorAll('button')) {
-    button.disabled = pendingUserId !== null || isCreating;
-    button.setAttribute('aria-busy', String(button.dataset.userId === String(pendingUserId)));
+    const { userId, action } = button.dataset;
+    const isPending = userId === String(pending?.userId) && action === pending?.action;
+    button.disabled = pending !== null || isCreating;
+    button.setAttribute('aria-busy', String(isPending));
   }
 }
 
 /**
- * Lleva el foco al botón de una cuenta, en la vista que se ve: tabla o
- * tarjetas. Si la cuenta ya no está, al título.
+ * @param {{userId: number, action: 'password'|'status'}|null} value
+ */
+function setPending(value) {
+  pending = value;
+  updateActions();
+}
+
+/**
+ * Quita el resultado de la acción anterior.
+ */
+function clearActionMessages() {
+  actionError.hidden = true;
+  actionStatus.textContent = '';
+}
+
+/**
+ * Al actualizar, la lista nueva reemplaza el botón que tenía el foco. Lo lleva al
+ * mismo botón de esa cuenta, en la vista que se ve: tabla o tarjetas. Si la cuenta
+ * ya no está, al título. Si la persona ya pasó a otro control, no lo mueve.
  *
  * @param {number} id
+ * @param {'password'|'status'} action
  */
-function focusActions(id) {
-  const buttons = [...list.querySelectorAll(`button[data-user-id="${id}"]`)];
+function restoreFocus(id, action) {
+  if (document.activeElement !== document.body) return;
+
+  const selector = `button[data-user-id="${id}"][data-action="${action}"]`;
+  const buttons = [...list.querySelectorAll(selector)];
   (buttons.find((button) => button.offsetParent !== null) ?? title).focus();
 }
 
@@ -217,12 +261,13 @@ async function retry() {
 
 /**
  * @param {unknown} error
+ * @param {string} fallback Mensaje si el error no viene de la API.
  */
-async function handleResetError(error) {
+async function handleActionError(error, fallback) {
   // Con un 401 la guardia ya va hacia el ingreso.
   if (error instanceof ApiError && error.status === 401) return;
   if (!(error instanceof ApiError)) console.error(error);
-  actionError.textContent = error instanceof ApiError ? error.message : RESET_ERROR_MESSAGE;
+  actionError.textContent = error instanceof ApiError ? error.message : fallback;
   actionError.hidden = false;
   actionError.focus();
   // La cuenta ya no existe: la lista que se ve está desactualizada.
@@ -236,14 +281,12 @@ async function handleResetError(error) {
  * @returns {Promise<string>}
  */
 async function requestPassword(id) {
-  pendingUserId = id;
-  updateActions();
+  setPending({ userId: id, action: 'password' });
 
   try {
     return (await resetUserPassword(id)).temporary_password;
   } finally {
-    pendingUserId = null;
-    updateActions();
+    setPending(null);
   }
 }
 
@@ -255,7 +298,7 @@ async function requestPassword(id) {
  * @param {HTMLButtonElement} button
  */
 async function resetPassword(user, button) {
-  actionError.hidden = true;
+  clearActionMessages();
 
   try {
     await showTemporaryPassword({
@@ -264,13 +307,45 @@ async function resetPassword(user, button) {
       opener: button,
     });
   } catch (error) {
-    await handleResetError(error);
+    await handleActionError(error, RESET_ERROR_MESSAGE);
     return;
   }
 
   await loadUsers();
-  // La lista nueva reemplazó el botón que tenía el foco.
-  if (document.activeElement === document.body) focusActions(user.id);
+  restoreFocus(user.id, 'password');
+}
+
+/**
+ * Activa la cuenta, o la desactiva si la persona lo confirma.
+ *
+ * @param {import('../api/users.js').UserAccount} user
+ * @param {HTMLButtonElement} button
+ */
+async function changeStatus(user, button) {
+  clearActionMessages();
+  const save = () => {
+    setPending({ userId: user.id, action: 'status' });
+    return updateUser(user.id, { is_active: !user.is_active });
+  };
+
+  try {
+    const saved = user.is_active
+      ? await confirmDeactivation({ name: user.full_name, opener: button, onConfirm: save })
+      : await save();
+    if (saved === null) return;
+    // Los botones siguen desactivados: hasta que llegue la lista, el de esta
+    // cuenta todavía ofrece la acción que ya se hizo.
+    await loadUsers();
+  } catch (error) {
+    await handleActionError(error, UPDATE_ERROR_MESSAGE);
+    return;
+  } finally {
+    setPending(null);
+  }
+
+  restoreFocus(user.id, 'status');
+  const result = user.is_active ? 'desactivada' : 'activada';
+  actionStatus.textContent = `Cuenta de ${user.full_name} ${result}.`;
 }
 
 /**
@@ -278,10 +353,7 @@ async function resetPassword(user, button) {
  * la contraseña igual se ve.
  */
 async function createAccount() {
-  // El pedido puede seguir en camino después de cerrar el diálogo.
-  if (isCreating) return;
-
-  actionError.hidden = true;
+  clearActionMessages();
   isCreating = true;
   updateActions();
   const user = await showCreateUser({ opener: createButton });
