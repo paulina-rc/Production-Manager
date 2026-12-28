@@ -10,8 +10,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Users;
 
+use App\Database\Connection;
 use App\Tests\Support\TestDatabase;
 use App\Users\UserService;
+use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 final class LastActiveAdminConcurrencyTest extends UserServiceTestCase
@@ -21,6 +23,9 @@ final class LastActiveAdminConcurrencyTest extends UserServiceTestCase
      * cuánto tarde. Es menor que los 50 s que InnoDB espera por un bloqueo.
      */
     private const MAX_WAIT_SECONDS = 30;
+
+    /** Número de error de MySQL y MariaDB: falta un permiso global. */
+    private const ACCESS_DENIED = 1227;
 
     /** @var resource|null */
     private $process = null;
@@ -113,12 +118,7 @@ final class LastActiveAdminConcurrencyTest extends UserServiceTestCase
         $deadline = time() + self::MAX_WAIT_SECONDS;
 
         while (time() < $deadline) {
-            $waiting = $monitor->fetchOne(
-                "SELECT 1 FROM information_schema.INNODB_TRX WHERE trx_mysql_thread_id = ? AND trx_state = 'LOCK WAIT'",
-                [(int) $connectionId],
-            );
-
-            if ($waiting !== null) {
+            if (self::isWaiting($monitor, (int) $connectionId)) {
                 return;
             }
 
@@ -132,5 +132,38 @@ final class LastActiveAdminConcurrencyTest extends UserServiceTestCase
         }
 
         self::fail('El segundo cambio no terminó ni quedó esperando.');
+    }
+
+    private static function isWaiting(Connection $monitor, int $connectionId): bool
+    {
+        try {
+            return $monitor->fetchOne(
+                "SELECT 1 FROM information_schema.INNODB_TRX WHERE trx_mysql_thread_id = ? AND trx_state = 'LOCK WAIT'",
+                [$connectionId],
+            ) !== null;
+        } catch (PDOException $error) {
+            if (($error->errorInfo[1] ?? null) !== self::ACCESS_DENIED) {
+                throw $error;
+            }
+
+            // Falla y no se salta: sin el permiso, esta regla quedaría sin probar.
+            self::fail(
+                'Esta prueba necesita que el usuario de la base de pruebas tenga el permiso PROCESS. '
+                . 'Con un administrador de la base: ' . self::grantStatement($monitor),
+            );
+        }
+    }
+
+    /**
+     * El comando con el usuario y el host que la base reconoció, que pueden no
+     * ser los de TEST_DB_USER y TEST_DB_HOST.
+     */
+    private static function grantStatement(Connection $monitor): string
+    {
+        $account = $monitor->fetchOne(
+            "SELECT SUBSTRING_INDEX(CURRENT_USER(), '@', 1) AS name, SUBSTRING_INDEX(CURRENT_USER(), '@', -1) AS host",
+        );
+
+        return "GRANT PROCESS ON *.* TO '{$account['name']}'@'{$account['host']}';";
     }
 }
