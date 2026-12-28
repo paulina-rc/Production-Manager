@@ -162,12 +162,6 @@
  * src/components/temporary-password-dialog.js.
  */
 
-/* Un nombre largo sin espacios se saldría de la caja. */
-.temporary-password,
-.deactivate-user {
-  overflow-wrap: anywhere;
-}
-
 /* Un clic la selecciona completa. La letra de ancho fijo ayuda a distinguir
    caracteres parecidos. */
 .temporary-password__value {
@@ -198,12 +192,6 @@
 /*
  * Diálogo para crear una cuenta; lo crea src/components/create-user-dialog.js.
  */
-.create-user__fields {
-  display: grid;
-  gap: 18px;
-  margin-top: 16px;
-}
-
 .create-user__roles {
   min-width: 0;
   margin: 0;

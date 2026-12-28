@@ -2,6 +2,7 @@
 //
 // La contraseña solo está en el texto del diálogo mientras se ve: al cerrarlo
 // se borra. No se guarda en el navegador ni en ningún atributo.
+import { createNode } from '../core/dom.js';
 import { renderIcons } from '../core/icons.js';
 import { openModal } from './modal.js';
 
@@ -11,25 +12,12 @@ const COPIED_MESSAGE = 'La contraseña quedó copiada.';
 const COPY_ERROR_MESSAGE = 'No se pudo copiar. Selecciónela y cópiela a mano.';
 
 /**
- * @param {string} tag
  * @param {string} className
- * @param {string} [text]
- * @returns {HTMLElement}
- */
-function createNode(tag, className, text = '') {
-  const node = document.createElement(tag);
-  node.className = className;
-  node.textContent = text;
-  return node;
-}
-
-/**
- * @param {string} className
- * @param {string} text
+ * @param {...(Node|string)} children
  * @returns {HTMLButtonElement}
  */
-function createButton(className, text) {
-  const button = createNode('button', className, text);
+function createButton(className, ...children) {
+  const button = createNode('button', className, ...children);
   button.type = 'button';
   return button;
 }
@@ -53,22 +41,18 @@ function createDialog(name, password) {
   const error = createNode('p', 'message message--error');
   error.setAttribute('role', 'alert');
   error.hidden = true;
-  const body = createNode('div', 'dialog__body');
-  body.append(instructions, passwordText, status, error);
+  const body = createNode('div', 'dialog__body', instructions, passwordText, status, error);
 
   const copyLabel = createNode('span', '', 'Copiar');
-  const copyButton = createButton('button button--primary', '');
   const icon = document.createElement('span');
   icon.dataset.icon = 'copy';
-  copyButton.append(icon, copyLabel);
+  const copyButton = createButton('button button--primary', icon, copyLabel);
   const closeButton = createButton('button', 'Cerrar');
-  const actions = createNode('div', 'dialog__actions');
-  actions.append(copyButton, closeButton);
+  const actions = createNode('div', 'dialog__actions', copyButton, closeButton);
 
-  const dialog = createNode('div', 'dialog temporary-password');
+  const dialog = createNode('div', 'dialog', title, body, actions);
   dialog.setAttribute('aria-labelledby', title.id);
   dialog.setAttribute('aria-describedby', instructions.id);
-  dialog.append(title, body, actions);
   renderIcons(dialog);
 
   return { dialog, passwordText, status, error, copyButton, copyLabel, closeButton };

@@ -5,6 +5,7 @@ import { listUsers, resetUserPassword, updateUser } from '../api/users.js';
 import { showCreateUser } from '../components/create-user-dialog.js';
 import { confirmDeactivation } from '../components/deactivate-user-dialog.js';
 import { showTemporaryPassword } from '../components/temporary-password-dialog.js';
+import { createNode } from '../core/dom.js';
 import { guardPage } from '../core/guard.js';
 import { renderIcons } from '../core/icons.js';
 import { initLogout } from '../core/logout.js';
@@ -48,19 +49,6 @@ let currentUserId = null;
 // El botón cuyo pedido está en curso: { userId, action }. null si no hay ninguno.
 let pending = null;
 let isCreating = false;
-
-/**
- * @param {string} tag
- * @param {string} className Vacía si no lleva clases.
- * @param {...(Node|string)} children Un texto entra como texto, nunca como HTML.
- * @returns {HTMLElement}
- */
-function createNode(tag, className, ...children) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  node.append(...children);
-  return node;
-}
 
 /**
  * Una cuenta inactiva se muestra así aunque también tenga una contraseña
