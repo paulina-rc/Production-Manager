@@ -1,7 +1,8 @@
-// Página de cuentas: muestra quién entra al sistema, con su rol y su estado, y
-// genera contraseñas temporales.
+// Página de cuentas: muestra quién entra al sistema, con su rol y su estado, crea
+// cuentas y genera contraseñas temporales.
 import { ApiError } from '../api/http.js';
 import { listUsers, resetUserPassword } from '../api/users.js';
+import { showCreateUser } from '../components/create-user-dialog.js';
 import { showTemporaryPassword } from '../components/temporary-password-dialog.js';
 import { guardPage } from '../core/guard.js';
 import { renderIcons } from '../core/icons.js';
@@ -27,6 +28,7 @@ const STATUSES = {
 };
 
 const title = document.querySelector('#users-title');
+const createButton = document.querySelector('#users-create');
 const loading = document.querySelector('#users-loading');
 const errorBox = document.querySelector('#users-error');
 const errorMessage = document.querySelector('#users-error-message');
@@ -42,6 +44,7 @@ const cards = document.querySelector('#users-cards');
 let currentUserId = null;
 // La cuenta cuya contraseña se está generando; null si no hay ninguna.
 let pendingUserId = null;
+let isCreating = false;
 
 /**
  * @param {string} tag
@@ -130,12 +133,15 @@ function createCard(user) {
 }
 
 /**
- * Mientras se genera una contraseña desactiva todos los botones, no solo el de
- * esa cuenta: si no, se podrían abrir dos diálogos a la vez.
+ * Mientras se genera una contraseña o se crea una cuenta desactiva todos los
+ * botones, no solo el de esa cuenta: si no, se podrían abrir dos diálogos a la
+ * vez. El de crear no se desactiva mientras se crea, porque su diálogo le
+ * devuelve el foco.
  */
 function updateActions() {
+  createButton.disabled = pendingUserId !== null;
   for (const button of list.querySelectorAll('button')) {
-    button.disabled = pendingUserId !== null;
+    button.disabled = pendingUserId !== null || isCreating;
     button.setAttribute('aria-busy', String(button.dataset.userId === String(pendingUserId)));
   }
 }
@@ -161,6 +167,8 @@ function showUsers(users, total) {
   empty.hidden = users.length > 0;
   rows.replaceChildren(...users.map(createRow));
   cards.replaceChildren(...users.map(createCard));
+  // Pudo quedar de un intento anterior.
+  errorBox.hidden = true;
   renderIcons(list);
   updateActions();
   list.hidden = users.length === 0;
@@ -265,10 +273,37 @@ async function resetPassword(user, button) {
   if (document.activeElement === document.body) focusActions(user.id);
 }
 
+/**
+ * Crea una cuenta y muestra su contraseña, sin esperar la lista: si esa falla,
+ * la contraseña igual se ve.
+ */
+async function createAccount() {
+  // El pedido puede seguir en camino después de cerrar el diálogo.
+  if (isCreating) return;
+
+  actionError.hidden = true;
+  isCreating = true;
+  updateActions();
+  const user = await showCreateUser({ opener: createButton });
+  isCreating = false;
+  updateActions();
+  if (user === null) return;
+
+  loadUsers();
+  showTemporaryPassword({
+    name: user.full_name,
+    password: user.temporary_password,
+    opener: createButton,
+  });
+}
+
 const currentUser = await guardPage();
 currentUserId = currentUser.id;
+// Solo evita mostrar un botón que no serviría: el permiso lo revisa la API.
+if (currentUser.role !== 'admin') createButton.remove();
 
 renderIcons();
 initLogout();
 retryButton.addEventListener('click', retry);
+createButton.addEventListener('click', createAccount);
 await loadUsers();

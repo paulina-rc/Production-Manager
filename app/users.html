@@ -47,7 +47,13 @@
       </aside>
 
       <main class="layout__content">
-        <h1 id="users-title" tabindex="-1">Cuentas</h1>
+        <div class="users__header">
+          <h1 id="users-title" tabindex="-1">Cuentas</h1>
+          <button type="button" class="button button--primary" id="users-create">
+            <span data-icon="add"></span>
+            Crear cuenta
+          </button>
+        </div>
         <p class="users__subtitle">Quién entra al sistema y qué puede hacer.</p>
 
         <!-- Fuera de la zona con aria-busy: ahí el lector de pantalla no lo
