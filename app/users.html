@@ -59,6 +59,14 @@
           <button type="button" class="button" id="users-retry">Reintentar</button>
         </div>
 
+        <!-- Recibe el foco al mostrarse: la fila puede estar lejos del aviso. -->
+        <p
+          class="message message--error users__action-error"
+          id="users-action-error"
+          tabindex="-1"
+          hidden
+        ></p>
+
         <div class="users" id="users-results" aria-busy="true">
           <p class="message users__notice" id="users-notice" hidden></p>
           <p id="users-empty" hidden>No hay cuentas para mostrar.</p>
@@ -69,7 +77,7 @@
             <!-- Recibe el foco para poder desplazarla con las flechas. -->
             <div class="users__table" role="region" aria-labelledby="users-caption" tabindex="0">
               <table class="table">
-                <caption class="users__caption" id="users-caption">
+                <caption class="users__hidden" id="users-caption">
                   Cuentas del sistema
                 </caption>
                 <thead>
@@ -78,6 +86,7 @@
                     <th scope="col">Correo</th>
                     <th scope="col">Rol</th>
                     <th scope="col">Estado</th>
+                    <th scope="col"><span class="users__hidden">Acciones</span></th>
                   </tr>
                 </thead>
                 <tbody id="users-rows"></tbody>

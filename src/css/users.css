@@ -20,7 +20,8 @@
   margin-top: 24px;
 }
 
-.users__error {
+.users__error,
+.users__action-error {
   margin-top: 24px;
 }
 
@@ -35,8 +36,10 @@
 }
 
 /* Entre 760 px y el ancho que pide la tabla, se desplaza dentro de su caja.
-   También recorta la fila bajo el mouse en las esquinas redondas. */
+   También recorta la fila bajo el mouse en las esquinas redondas. position
+   deja adentro los textos ocultos: sin eso, ensancharían la página. */
 .users__table {
+  position: relative;
   overflow-x: auto;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
@@ -44,7 +47,7 @@
 }
 
 /* Fuera de la vista, pero el lector de pantalla lo lee. */
-.users__caption {
+.users__hidden {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -71,7 +74,7 @@
 /* Un correo largo se parte, pero sin dejar la columna tan angosta que se corten
    también los normales. */
 .users__email {
-  min-width: 220px;
+  min-width: 188px;
   overflow-wrap: anywhere;
 }
 
@@ -89,6 +92,13 @@
   flex: none;
   width: 14px;
   height: 14px;
+}
+
+/* En dos líneas ocupa menos: así la tabla cabe en más pantallas. */
+.users__table .button {
+  padding: 4px 12px;
+  line-height: 1.2;
+  white-space: normal;
 }
 
 .users__cards {
@@ -110,6 +120,58 @@
 .users__card-detail {
   margin: 2px 0 10px;
   color: var(--color-text-secondary);
+}
+
+.users__card .button {
+  width: 100%;
+  margin-top: 14px;
+}
+
+/*
+ * Diálogo de la contraseña temporal; lo crea
+ * src/components/temporary-password-dialog.js.
+ */
+
+/* Un nombre largo sin espacios se saldría de la caja. */
+.temporary-password {
+  overflow-wrap: anywhere;
+}
+
+/* Un clic la selecciona completa. La letra de ancho fijo ayuda a distinguir
+   caracteres parecidos. */
+.temporary-password__value {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background-color: var(--color-tint);
+  color: var(--color-text);
+  font-family: Consolas, Menlo, monospace;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+  user-select: all;
+}
+
+/* Solo para el lector de pantalla: a la vista, lo dice el botón. */
+.temporary-password__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Entre 760 px y 1100 px, para que la tabla quepa con el menú lateral. */
+@media (max-width: 1100px) {
+  .users__table th,
+  .users__table td,
+  .table .users__name {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
 }
 
 @media (max-width: 759px) {

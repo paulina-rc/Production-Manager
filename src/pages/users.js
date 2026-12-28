@@ -1,6 +1,8 @@
-// Página de cuentas: muestra quién entra al sistema, con su rol y su estado.
+// Página de cuentas: muestra quién entra al sistema, con su rol y su estado, y
+// genera contraseñas temporales.
 import { ApiError } from '../api/http.js';
-import { listUsers } from '../api/users.js';
+import { listUsers, resetUserPassword } from '../api/users.js';
+import { showTemporaryPassword } from '../components/temporary-password-dialog.js';
 import { guardPage } from '../core/guard.js';
 import { renderIcons } from '../core/icons.js';
 import { initLogout } from '../core/logout.js';
@@ -10,6 +12,7 @@ const PER_PAGE = 100;
 
 const LOADING_MESSAGE = 'Cargando las cuentas…';
 const UNEXPECTED_MESSAGE = 'No se pudieron cargar las cuentas. Intente de nuevo.';
+const RESET_ERROR_MESSAGE = 'No se pudo generar la contraseña temporal. Intente de nuevo.';
 
 const ROLE_LABELS = {
   admin: 'Admin',
@@ -28,12 +31,17 @@ const loading = document.querySelector('#users-loading');
 const errorBox = document.querySelector('#users-error');
 const errorMessage = document.querySelector('#users-error-message');
 const retryButton = document.querySelector('#users-retry');
+const actionError = document.querySelector('#users-action-error');
 const results = document.querySelector('#users-results');
 const notice = document.querySelector('#users-notice');
 const empty = document.querySelector('#users-empty');
 const list = document.querySelector('#users-list');
 const rows = document.querySelector('#users-rows');
 const cards = document.querySelector('#users-cards');
+
+let currentUserId = null;
+// La cuenta cuya contraseña se está generando; null si no hay ninguna.
+let pendingUserId = null;
 
 /**
  * @param {string} tag
@@ -71,6 +79,24 @@ function createStatus(user) {
 }
 
 /**
+ * La cuenta propia no tiene acciones: su contraseña se cambia en el perfil.
+ *
+ * @param {import('../api/users.js').UserAccount} user
+ * @returns {HTMLButtonElement[]}
+ */
+function createActions(user) {
+  if (user.id === currentUserId) return [];
+
+  const button = createNode('button', 'button', 'Contraseña temporal');
+  button.type = 'button';
+  button.dataset.userId = user.id;
+  // Todos los botones dicen lo mismo: así se sabe de quién es cada uno.
+  button.setAttribute('aria-label', `Contraseña temporal de ${user.full_name}`);
+  button.addEventListener('click', () => resetPassword(user, button));
+  return [button];
+}
+
+/**
  * @param {import('../api/users.js').UserAccount} user
  * @returns {HTMLElement}
  */
@@ -83,7 +109,8 @@ function createRow(user) {
     name,
     createNode('td', 'users__email', user.email),
     createNode('td', '', ROLE_LABELS[user.role]),
-    createNode('td', '', createStatus(user))
+    createNode('td', '', createStatus(user)),
+    createNode('td', '', ...createActions(user))
   );
 }
 
@@ -97,8 +124,31 @@ function createCard(user) {
     'users__card',
     createNode('p', 'users__card-name', user.full_name),
     createNode('p', 'users__card-detail', `${ROLE_LABELS[user.role]}, ${user.email}`),
-    createStatus(user)
+    createStatus(user),
+    ...createActions(user)
   );
+}
+
+/**
+ * Mientras se genera una contraseña desactiva todos los botones, no solo el de
+ * esa cuenta: si no, se podrían abrir dos diálogos a la vez.
+ */
+function updateActions() {
+  for (const button of list.querySelectorAll('button')) {
+    button.disabled = pendingUserId !== null;
+    button.setAttribute('aria-busy', String(button.dataset.userId === String(pendingUserId)));
+  }
+}
+
+/**
+ * Lleva el foco al botón de una cuenta, en la vista que se ve: tabla o
+ * tarjetas. Si la cuenta ya no está, al título.
+ *
+ * @param {number} id
+ */
+function focusActions(id) {
+  const buttons = [...list.querySelectorAll(`button[data-user-id="${id}"]`)];
+  (buttons.find((button) => button.offsetParent !== null) ?? title).focus();
 }
 
 /**
@@ -112,6 +162,7 @@ function showUsers(users, total) {
   rows.replaceChildren(...users.map(createRow));
   cards.replaceChildren(...users.map(createCard));
   renderIcons(list);
+  updateActions();
   list.hidden = users.length === 0;
 }
 
@@ -127,7 +178,8 @@ function showError(message) {
  * @returns {Promise<boolean>} false si no se pudieron cargar.
  */
 async function loadUsers() {
-  loading.textContent = LOADING_MESSAGE;
+  // Al actualizar, la lista anterior sigue a la vista.
+  if (list.hidden) loading.textContent = LOADING_MESSAGE;
   results.setAttribute('aria-busy', 'true');
 
   try {
@@ -155,7 +207,66 @@ async function retry() {
   if (!(await loadUsers())) retryButton.focus();
 }
 
-await guardPage();
+/**
+ * @param {unknown} error
+ */
+async function handleResetError(error) {
+  // Con un 401 la guardia ya va hacia el ingreso.
+  if (error instanceof ApiError && error.status === 401) return;
+  if (!(error instanceof ApiError)) console.error(error);
+  actionError.textContent = error instanceof ApiError ? error.message : RESET_ERROR_MESSAGE;
+  actionError.hidden = false;
+  actionError.focus();
+  // La cuenta ya no existe: la lista que se ve está desactualizada.
+  if (error instanceof ApiError && error.status === 404) await loadUsers();
+}
+
+/**
+ * Genera la contraseña, con los botones desactivados mientras responde la API.
+ *
+ * @param {number} id
+ * @returns {Promise<string>}
+ */
+async function requestPassword(id) {
+  pendingUserId = id;
+  updateActions();
+
+  try {
+    return (await resetUserPassword(id)).temporary_password;
+  } finally {
+    pendingUserId = null;
+    updateActions();
+  }
+}
+
+/**
+ * Genera la contraseña y la muestra. No la deja en una variable: pasa directo al
+ * diálogo, que la borra al cerrarse.
+ *
+ * @param {import('../api/users.js').UserAccount} user
+ * @param {HTMLButtonElement} button
+ */
+async function resetPassword(user, button) {
+  actionError.hidden = true;
+
+  try {
+    await showTemporaryPassword({
+      name: user.full_name,
+      password: await requestPassword(user.id),
+      opener: button,
+    });
+  } catch (error) {
+    await handleResetError(error);
+    return;
+  }
+
+  await loadUsers();
+  // La lista nueva reemplazó el botón que tenía el foco.
+  if (document.activeElement === document.body) focusActions(user.id);
+}
+
+const currentUser = await guardPage();
+currentUserId = currentUser.id;
 
 renderIcons();
 initLogout();
