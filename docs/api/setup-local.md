@@ -85,7 +85,13 @@ La primera vez muestra los archivos que aplicó, uno por línea. Por ejemplo:
 Migraciones aplicadas:
   0001_create_users.sql
   0002_create_login_attempts.sql
+  0003_create_units.sql
+  0004_create_products.sql
+  0005_create_sections.sql
+  0006_insert_initial_units.sql
 ```
+
+La última carga las unidades iniciales: kilogramo, gramo, litro y unidad.
 
 La segunda vez no cambia nada:
 
