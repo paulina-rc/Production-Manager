@@ -54,28 +54,33 @@ Un archivo nuevo se importa en `main.css`, después de `base.css`. Las excepcion
 | `paths.js`   | `paths`, `afterLogin` | Da la ruta de cada página y la de después de ingresar    |
 | `guard.js`   | `guardPage`           | Muestra una página interna solo si hay sesión            |
 | `logout.js`  | `initLogout`          | Activa los botones de cerrar sesión                      |
+| `dom.js`     | `createNode`          | Crea un elemento con sus clases y su contenido           |
 | `sidebar.js` | `initSidebar`         | Pliega y despliega el menú lateral, y guarda la elección |
 
 ### `src/api/`
 
-| Archivo    | Exporta                                                                 | Qué hace                                                               |
-| ---------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `http.js`  | `api`, `ApiError`, `setCsrfToken`, `clearCsrfToken`                     | Hace los pedidos a la API y convierte las fallas en `ApiError`         |
-| `auth.js`  | `login`, `current`, `changePassword`, `logout`                          | Inicia y cierra la sesión, da el usuario actual y cambia la contraseña |
-| `users.js` | `listUsers`, `createUser`, `getUser`, `updateUser`, `resetUserPassword` | Lista, crea y edita cuentas, y genera contraseñas temporales           |
+| Archivo       | Exporta                                                                            | Qué hace                                                               |
+| ------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `http.js`     | `api`, `ApiError`, `setCsrfToken`, `clearCsrfToken`                                | Hace los pedidos a la API y convierte las fallas en `ApiError`         |
+| `auth.js`     | `login`, `current`, `changePassword`, `logout`                                     | Inicia y cierra la sesión, da el usuario actual y cambia la contraseña |
+| `users.js`    | `listUsers`, `createUser`, `getUser`, `updateUser`, `resetUserPassword`            | Lista, crea y edita cuentas, y genera contraseñas temporales           |
+| `catalogs.js` | `listUnits`, `createUnit`, `updateUnit` y las mismas tres de `Product` y `Section` | Lista, crea y edita unidades, productos y secciones                    |
+| `query.js`    | `buildQuery`                                                                       | Arma la consulta de una lista, sin los filtros vacíos                  |
 
 Solo los archivos de `src/api/` llaman a la API, y siempre por `http.js`.
 
 ### `src/components/`
 
-| Archivo                        | Exporta                 | Qué hace                                                 |
-| ------------------------------ | ----------------------- | -------------------------------------------------------- |
-| `password-toggle.js`           | `addPasswordToggle`     | Agrega el botón para ver u ocultar una contraseña        |
-| `password-form.js`             | `initPasswordForm`      | Activa el formulario para cambiar la contraseña propia   |
-| `modal.js`                     | `openModal`             | Abre un diálogo, mantiene el foco adentro y lo cierra    |
-| `create-user-dialog.js`        | `showCreateUser`        | Diálogo para crear una cuenta                            |
-| `temporary-password-dialog.js` | `showTemporaryPassword` | Diálogo que muestra una contraseña temporal una sola vez |
-| `deactivate-user-dialog.js`    | `confirmDeactivation`   | Diálogo para confirmar que se desactiva una cuenta       |
+| Archivo                        | Exporta                         | Qué hace                                                 |
+| ------------------------------ | ------------------------------- | -------------------------------------------------------- |
+| `password-toggle.js`           | `addPasswordToggle`             | Agrega el botón para ver u ocultar una contraseña        |
+| `password-form.js`             | `initPasswordForm`              | Activa el formulario para cambiar la contraseña propia   |
+| `modal.js`                     | `openModal`                     | Abre un diálogo, mantiene el foco adentro y lo cierra    |
+| `form-dialog.js`               | `openFormDialog`, `createField` | Diálogo con un formulario, para crear o editar           |
+| `confirm-dialog.js`            | `openConfirmDialog`             | Diálogo para confirmar una acción delicada               |
+| `create-user-dialog.js`        | `showCreateUser`                | Diálogo para crear una cuenta                            |
+| `temporary-password-dialog.js` | `showTemporaryPassword`         | Diálogo que muestra una contraseña temporal una sola vez |
+| `deactivate-user-dialog.js`    | `confirmDeactivation`           | Diálogo para confirmar que se desactiva una cuenta       |
 
 ### `src/pages/`
 
@@ -177,6 +182,7 @@ La letra es **Schibsted Grotesk** variable, sin cursiva. Va instalada en el proy
 ### Reglas comunes
 
 - **Foco:** `base.css` dibuja un contorno de 3 px en todo lo que recibe foco con el teclado. No se quita ni se reemplaza. Una zona oscura nueva define `--focus-color: var(--color-focus-on-dark)` en su contenedor.
+- **Crear elementos:** `createNode(tag, className, ...children)`, en `src/core/dom.js`. Un texto entra como texto, nunca como HTML.
 - **Movimiento:** `base.css` apaga animaciones y transiciones si la persona pidió menos movimiento en su equipo.
 - **Área de toque:** los controles nuevos miden al menos 44 px de alto y de ancho.
 - **Contraste:** el mínimo es 4.5 para texto, y 3 para el foco y los bordes de los controles. Los valores de esta guía están calculados con los colores de los estilos.
@@ -294,6 +300,7 @@ La página de cuentas usa las mismas clases con otro texto y un ícono:
 | `dialog`          | Caja de hasta 480 px de ancho                 |
 | `dialog__title`   | Título                                        |
 | `dialog__body`    | Texto o campos                                |
+| `dialog__fields`  | Se suma a `dialog__body` y separa los campos  |
 | `dialog__actions` | Botones, alineados a la derecha               |
 
 ```html
@@ -312,7 +319,7 @@ La página de cuentas usa las mismas clases con otro texto y un ícono:
 ```
 
 - El diálogo se ve mientras está en la página. [`modal.js`](#abrir-un-diálogo-modaljs) lo pone, lo quita y maneja el foco: no se escribe en el HTML de la página.
-- Un texto largo se desplaza dentro del diálogo.
+- Un texto largo se desplaza dentro del diálogo, y un nombre largo sin espacios se parte.
 
 ### Abrir un diálogo: `modal.js`
 
@@ -340,9 +347,78 @@ cancelButton.addEventListener('click', close);
 - **`canClose`:** mientras dé `false`, nada lo cierra, tampoco la función que devuelve. Sirve para esperar un pedido en curso.
 - **`closeOnOutsideClick`:** ningún diálogo la usa todavía; así, un clic de más no borra lo escrito ni la contraseña.
 
+### Diálogo con formulario: `form-dialog.js`
+
+`openFormDialog` abre un formulario para crear o editar, sobre `openModal`. Cada diálogo pone sus campos y cómo se guarda:
+
+```js
+import { updateSection } from '../api/catalogs.js';
+import { createField, openFormDialog } from '../components/form-dialog.js';
+
+const name = createField('Sección', 'input', { name: 'name', value: section.name });
+
+const saved = await openFormDialog({
+  title: 'Editar sección',
+  fields: [name],
+  submitText: 'Guardar',
+  busyText: 'Guardando…',
+  errorText: 'No se pudo guardar la sección. Intente de nuevo.',
+  requiredMessages: { name: 'Escriba el nivel y el número, como 10-3.' },
+  readData: (elements) => ({ name: elements.name.value.trim() }),
+  save: (data) => updateSection(section.id, data),
+  opener: button,
+});
+if (saved === null) return;
+```
+
+Todas las opciones son obligatorias:
+
+| Opción                   | Qué es                                                                                             |
+| ------------------------ | -------------------------------------------------------------------------------------------------- |
+| `title`                  | Título del diálogo                                                                                 |
+| `fields`                 | Los campos, en el orden en que se ven. El primero recibe el foco al abrir                          |
+| `submitText`, `busyText` | Texto del botón que guarda, y el mismo mientras responde la API                                    |
+| `errorText`              | Mensaje si algo falla sin respuesta de la API                                                      |
+| `requiredMessages`       | Mensaje de cada campo que no puede ir vacío, con el mismo texto de la API. Lo demás lo revisa ella |
+| `readData`               | Recibe `form.elements` y da los datos con los nombres de la API; uno sin llenar queda en `''`      |
+| `save`                   | Recibe los datos, hace el pedido y da lo guardado                                                  |
+| `opener`                 | Control que recibe el foco al cerrar                                                               |
+
+- La promesa da lo que dio `save`, o `null` si se canceló.
+- `createField(label, tag, properties)` arma un `input` de texto o un `select` obligatorio, con su etiqueta. Las opciones del `select` se agregan después en `control`.
+- Una casilla o un grupo de radios los arma cada diálogo, con la misma forma: `{ name, container, control }`. `container` recibe el mensaje de error y `control`, que lleva `id`, lo anuncia; en un grupo de radios, `control` es el `<fieldset>`.
+
+| Caso                                | Qué ve la persona                                                  |
+| ----------------------------------- | ------------------------------------------------------------------ |
+| Falta un dato obligatorio           | El error debajo del campo, sin llamar a la API                     |
+| Error de validación de la API (422) | El mensaje de la API debajo de cada campo, y el foco en el primero |
+| Otra falla                          | El mensaje dentro del diálogo, sin perder lo escrito               |
+
+### Diálogo de confirmar: `confirm-dialog.js`
+
+`openConfirmDialog` pide confirmar una acción delicada. El foco empieza en «Cancelar»:
+
+```js
+import { updateProduct } from '../api/catalogs.js';
+import { openConfirmDialog } from '../components/confirm-dialog.js';
+
+const saved = await openConfirmDialog({
+  title: `Desactivar ${product.name}`,
+  warning: 'No se podrá elegir en un registro nuevo.',
+  confirmText: 'Desactivar',
+  busyText: 'Desactivando…',
+  opener: button,
+  onConfirm: () => updateProduct(product.id, { is_active: false }),
+});
+```
+
+- Todas las opciones son obligatorias.
+- La promesa da lo que dio `onConfirm`, también si es un error, o `null` si se canceló.
+- Se cierra también cuando el pedido falla: el error lo muestra la página.
+
 ### Diálogos de cuentas
 
-Los tres usan `openModal`, los abre la [página de cuentas](#cuentas-pagesusersjs) y devuelven una promesa que termina al cerrarse:
+`showCreateUser` usa [`openFormDialog`](#diálogo-con-formulario-form-dialogjs); `confirmDeactivation`, [`openConfirmDialog`](#diálogo-de-confirmar-confirm-dialogjs), y `showTemporaryPassword`, `openModal`. Los abre la [página de cuentas](#cuentas-pagesusersjs) y devuelven una promesa que termina al cerrarse:
 
 | Función                                             | Para qué                                                             | Foco inicial      | Qué da la promesa                                                      |
 | --------------------------------------------------- | -------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------- |
@@ -357,17 +433,10 @@ Reglas que cumplen:
 - **Una acción a la vez.** Con un pedido en curso, el botón que lo envió queda desactivado con `aria-busy="true"` y el diálogo no se puede cerrar. «Cancelar» lleva `aria-disabled="true"`: no hace nada, pero conserva el foco.
 - **Un clic fuera no los cierra.**
 
-Al crear una cuenta:
-
-| Caso                                | Qué ve la persona                                                         |
-| ----------------------------------- | ------------------------------------------------------------------------- |
-| Falta el nombre o el correo         | El error debajo del campo, sin llamar a la API                            |
-| Error de validación de la API (422) | El mensaje de la API debajo de cada campo, también si el correo se repite |
-| Otra falla                          | El mensaje dentro del diálogo, sin perder lo escrito                      |
+Además:
 
 - El rol se elige con `<input type="radio">` que se ven como botones, así que funcionan las flechas del teclado. Debajo se describe el rol elegido; esos textos deben coincidir con los [permisos por rol](permisos.md).
 - Si el navegador no deja copiar la contraseña, el diálogo lo dice y la deja seleccionada.
-- `confirmDeactivation` se cierra también cuando el pedido falla: el error lo muestra la página.
 
 ### Mensajes
 
@@ -739,6 +808,18 @@ Las páginas no tienen que manejarlo: `auth.js` lo guarda con `setCsrfToken(toke
 
 El token vive solo en memoria y se pierde al recargar o cambiar de página. Por eso cada página con sesión lo recupera al cargar, antes de su primer `POST` o `PATCH`: lo hace [`guardPage`](#guardia-guardjs), que llama a `current()`.
 
+### Filtros: `query.js`
+
+`buildQuery(filters)` arma la consulta de una lista. La usan los módulos de `src/api/`, no las páginas:
+
+```js
+import { buildQuery } from './query.js';
+
+buildQuery({ role: '', is_active: false, page: 2 }); // '?is_active=false&page=2'
+```
+
+Los filtros vacíos no se mandan; `false` sí, porque pide lo inactivo. Sin filtros da un texto vacío.
+
 ### Sesión: `auth.js`
 
 `src/api/auth.js` tiene una función por cada ruta de [Sesión](api/sesion.md):
@@ -785,6 +866,26 @@ await updateUser(4, { is_active: false });
 - Solo `listUsers` devuelve también `meta`. Las demás dan directo lo que venía en `data`.
 - `updateUser` recibe solo los campos que cambian. Si no quedaría un administrador activo, falla con `last_admin` (409).
 - La API da la contraseña temporal una sola vez, y no se debe guardar en el navegador.
+
+### Catálogos: `catalogs.js`
+
+`src/api/catalogs.js` tiene las funciones de [Catálogos](api/catalogos.md). Los tres roles listan; crear y editar es solo para Admin:
+
+| Función                                         | Qué hace                              | Devuelve                |
+| ----------------------------------------------- | ------------------------------------- | ----------------------- |
+| `listUnits(filters)`                            | Da una página de unidades             | `{ data, meta }`        |
+| `createUnit({ name, symbol, allows_decimals })` | Crea una unidad activa                | La unidad               |
+| `updateUnit(id, changes)`                       | Edita, activa o desactiva una unidad  | La unidad ya cambiada   |
+| `listProducts(filters)`                         | Da una página de productos            | `{ data, meta }`        |
+| `createProduct({ name, default_unit_id })`      | Crea un producto activo               | El producto             |
+| `updateProduct(id, changes)`                    | Edita, activa o desactiva un producto | El producto ya cambiado |
+| `listSections(filters)`                         | Da una página de secciones            | `{ data, meta }`        |
+| `createSection({ name, school_year })`          | Crea una sección activa               | La sección              |
+| `updateSection(id, changes)`                    | Edita, activa o desactiva una sección | La sección ya cambiada  |
+
+- Las tres listas aceptan `is_active`, `page` y `per_page`. Los productos, además, `q`; las secciones, `school_year`.
+- `updateUnit` falla con `unit_in_use` (409) si se desactiva una unidad que usa algún producto activo.
+- `updateProduct` falla con `unit_inactive` (409) si se activa un producto con la unidad inactiva.
 
 ## 8. Sesión en las páginas
 
