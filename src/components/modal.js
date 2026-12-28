@@ -43,9 +43,20 @@ function trapFocus(event, dialog) {
  *     quitar el diálogo.
  * @param {boolean} [options.closeOnOutsideClick] Con true, un clic en el fondo
  *     también lo cierra. Por defecto no, para no perder lo que muestra.
- * @returns {() => void} Cierra el diálogo.
+ * @param {() => boolean} [options.canClose] Se consulta cada vez que algo
+ *     intenta cerrarlo. Mientras dé false, nada lo cierra, tampoco la función
+ *     que se devuelve: sirve para esperar un pedido en curso. Por defecto,
+ *     siempre se puede cerrar.
+ * @returns {() => void} Cierra el diálogo, si canClose lo permite.
  */
-export function openModal({ dialog, initialFocus, opener, onClose, closeOnOutsideClick = false }) {
+export function openModal({
+  dialog,
+  initialFocus,
+  opener,
+  onClose,
+  closeOnOutsideClick = false,
+  canClose = () => true,
+}) {
   const overlay = document.createElement('div');
   overlay.className = 'dialog-overlay';
   overlay.append(dialog);
@@ -56,6 +67,8 @@ export function openModal({ dialog, initialFocus, opener, onClose, closeOnOutsid
   dialog.tabIndex = -1;
 
   function close() {
+    if (!canClose()) return;
+
     document.removeEventListener('keydown', handleKeydown);
     onClose?.();
     overlay.remove();

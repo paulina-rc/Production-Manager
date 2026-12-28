@@ -211,13 +211,15 @@ function clearErrors({ fields, formError }) {
 }
 
 /**
- * @param {HTMLButtonElement} submitButton
+ * @param {ReturnType<typeof createDialog>} parts
  * @param {boolean} isBusy
  */
-function setBusy(submitButton, isBusy) {
+function setBusy({ submitButton, cancelButton }, isBusy) {
   submitButton.disabled = isBusy;
   submitButton.setAttribute('aria-busy', String(isBusy));
   submitButton.textContent = isBusy ? 'Creando…' : 'Crear cuenta';
+  // Con disabled perdería el foco si lo tiene; no cerrar lo asegura canClose.
+  cancelButton.setAttribute('aria-disabled', String(isBusy));
 }
 
 /**
@@ -238,8 +240,8 @@ function handleError(parts, error) {
  * Abre el diálogo y crea la cuenta. Se cierra con «Cancelar» o con Escape; un
  * clic fuera no lo cierra, para no perder lo escrito.
  *
- * Si se cierra con el pedido en camino, espera la respuesta: la cuenta puede
- * quedar creada, y sin su contraseña temporal no serviría.
+ * Con el pedido en camino no se puede cerrar: se perdería el aviso si falla, o la
+ * contraseña temporal si la cuenta se crea.
  *
  * Quien lo llama no debe guardar la contraseña.
  *
@@ -254,15 +256,15 @@ export function showCreateUser({ opener }) {
   const { dialog, form, fields, submitButton, cancelButton } = parts;
 
   return new Promise((resolve) => {
-    let isOpen = true;
+    let user = null;
     const close = openModal({
       dialog,
       initialFocus: fields.full_name.control,
       opener,
       onClose() {
-        isOpen = false;
-        if (!submitButton.disabled) resolve(null);
+        resolve(user);
       },
+      canClose: () => !submitButton.disabled,
     });
 
     async function handleSubmit(event) {
@@ -276,16 +278,17 @@ export function showCreateUser({ opener }) {
       const messages = missing.map((key) => [key, REQUIRED_MESSAGES[key]]);
       if (showFieldErrors(parts, Object.fromEntries(messages))) return;
 
-      setBusy(submitButton, true);
+      setBusy(parts, true);
       try {
-        const user = await createUser(data);
-        if (isOpen) close();
-        resolve(user);
+        user = await createUser(data);
       } catch (error) {
-        setBusy(submitButton, false);
-        if (isOpen) handleError(parts, error);
-        else resolve(null);
+        setBusy(parts, false);
+        handleError(parts, error);
+        return;
       }
+
+      setBusy(parts, false);
+      close();
     }
 
     form.addEventListener('submit', handleSubmit);
