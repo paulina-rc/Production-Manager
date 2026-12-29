@@ -1,28 +1,28 @@
-## Qué cambia
+## What changes
 
-<!-- De 1 a 3 líneas. -->
+<!-- 1 to 3 lines. -->
 
-## Por qué
+## Why
 
-## Cómo se probó
+## How it was tested
 
-En la raíz:
+In the project root:
 
 - [ ] `npm run format:check`
 - [ ] `npm run lint`
 - [ ] `npm run build`
 
-En `backend/`:
+In `backend/`:
 
 - [ ] `composer cs:check`
 - [ ] `composer test`
 
-## Revisión manual
+## Manual review
 
-- [ ] Probado con Admin, Profesor y Administración (o no aplica)
-- [ ] Probado en celular y solo con teclado (o no aplica)
-- [ ] Documentación actualizada (o no aplica)
+- [ ] Tested as Admin, Profesor and Administración (or not applicable)
+- [ ] Tested on mobile and with the keyboard only (or not applicable)
+- [ ] Documentation updated (or not applicable)
 
-## Seguridad
+## Security
 
-- [ ] No incluye contraseñas, claves ni datos personales
+- [ ] Contains no passwords, keys or personal data
