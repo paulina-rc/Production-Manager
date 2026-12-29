@@ -44,7 +44,9 @@
         <p class="access__school">Agroindustria, Colegio de Aguas Zarcas</p>
       </div>
 
-      <form class="access__form" id="login-form" novalidate>
+      <!-- Con post, si se envía antes de que cargue el JavaScript, la contraseña no queda
+           en la dirección ni en el historial. -->
+      <form class="access__form" id="login-form" method="post" novalidate>
         <h1 class="access__title">Ingresar</h1>
 
         <div class="field">
