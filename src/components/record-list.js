@@ -51,6 +51,8 @@ const PER_PAGE = 100;
  *     abre un diálogo.
  * @property {(isBusy: boolean) => void} setBusy Con true, desactiva los botones y
  *     marca este. Al terminar la acción se activan solos.
+ * @property {(message: string) => void} showError Muestra un mensaje propio de la
+ *     página, si algo impide seguir. Después, run da null.
  */
 
 /**
@@ -177,9 +179,12 @@ export class RecordList {
   }
 
   /**
-   * Desactiva los botones de la lista mientras se crea un elemento. El de crear no,
-   * porque su diálogo le devuelve el foco. Después no recarga la lista: eso lo
-   * decide la página.
+   * Abre el diálogo de crear cuando la página decide qué pasa después, como Cuentas
+   * con la contraseña temporal: no recarga la lista ni anuncia nada. Si solo hay que
+   * recargar y anunciar, se usa add().
+   *
+   * Mientras tanto desactiva los botones de la lista. El de crear no, porque su
+   * diálogo le devuelve el foco.
    *
    * @template T
    * @param {() => Promise<T>} openDialog
@@ -196,6 +201,19 @@ export class RecordList {
       this.#isCreating = false;
       this.#updateButtons();
     }
+  }
+
+  /**
+   * Agrega un elemento cuando después solo hay que recargar la lista y anunciar el
+   * resultado. Sigue las mismas reglas que las acciones de una fila, también con los
+   * botones ocupados y los errores. Si la página decide qué pasa después, se usa
+   * create().
+   *
+   * @param {Pick<ListAction, 'errorText'|'run'>} action
+   * @returns {Promise<void>}
+   */
+  async add({ errorText, run }) {
+    await this.#runAction(null, { key: 'create', errorText, run }, this.#createButton);
   }
 
   /**
@@ -301,18 +319,19 @@ export class RecordList {
    * siguen desactivados hasta que llega la lista: el de este elemento todavía
    * ofrece lo que ya se hizo.
    *
-   * @param {number} id
-   * @param {ListAction} action
+   * @param {number|null} id null si no es de un elemento.
+   * @param {Pick<ListAction, 'key'|'errorText'|'run'>} action
    * @param {HTMLButtonElement} button
    */
   async #runAction(id, action, button) {
     const view = this.#view;
     const setBusy = (isBusy) => this.#setPending(isBusy ? { view, id, key: action.key } : null);
+    const showError = (message) => this.#showActionError(message);
     let result;
     this.#clearActionMessages();
 
     try {
-      result = await action.run({ button, setBusy });
+      result = await action.run({ button, setBusy, showError });
       if (result === null) return;
       await this.reload();
     } catch (error) {
@@ -328,14 +347,21 @@ export class RecordList {
   }
 
   /**
+   * @param {string} message
+   */
+  #showActionError(message) {
+    this.#actionError.textContent = message;
+    this.#actionError.hidden = false;
+    this.#actionError.focus();
+  }
+
+  /**
    * @param {unknown} error
    * @param {string} fallback Mensaje si el error no viene de la API.
    */
   async #handleActionError(error, fallback) {
     if (isSessionOver(error)) return;
-    this.#actionError.textContent = getErrorMessage(error, fallback);
-    this.#actionError.hidden = false;
-    this.#actionError.focus();
+    this.#showActionError(getErrorMessage(error, fallback));
     // El elemento ya no existe: la lista que se ve está desactualizada.
     if (error instanceof ApiError && error.status === 404) await this.reload();
   }
