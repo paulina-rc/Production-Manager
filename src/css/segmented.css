@@ -2,13 +2,27 @@
  * Botones juntos para elegir una opción entre pocas, como la vista de una lista.
  * Uso: segmented en el grupo, con role="group" y aria-label; segmented__option en
  * cada botón, con aria-pressed="true" en el elegido y "false" en los demás.
+ * segmented--scroll se suma si las opciones pueden llegar a no caber.
  */
 .segmented {
   display: inline-flex;
   max-width: 100%;
 }
 
+/* Desplaza el grupo dentro de su caja, sin ensanchar la página. La caja recorta lo
+   que sobresale: el relleno le deja lugar al contorno de foco, y el margen negativo
+   mantiene los botones alineados con el resto. */
+.segmented--scroll {
+  display: flex;
+  width: fit-content;
+  max-width: calc(100% + 10px);
+  margin: -5px;
+  padding: 5px;
+  overflow-x: auto;
+}
+
 .segmented__option {
+  flex: none;
   min-height: 44px;
   padding: 0 18px;
   border: 1.5px solid var(--color-field-border);

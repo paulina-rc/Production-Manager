@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es" data-auth="pending">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Secciones — Control de Producciones</title>
+    <link rel="stylesheet" href="/src/css/main.css" />
+    <link rel="stylesheet" href="/src/css/sections.css" />
+    <script type="module" src="/src/pages/sections.js"></script>
+  </head>
+  <body>
+    <header class="mobile-topbar">Control de Producciones</header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar__brand">
+          <!-- Cuando llegue el logo, la imagen va aquí, antes del nombre. -->
+          <span class="sidebar__name">Control de Producciones</span>
+        </div>
+        <nav class="sidebar__nav" aria-label="Principal">
+          <ul>
+            <li data-admin-only>
+              <a class="sidebar__link" href="/app/products.html">
+                <i data-icon="products"></i>
+                <span>Productos</span>
+              </a>
+            </li>
+            <li data-admin-only>
+              <a
+                class="sidebar__link sidebar__link--active"
+                href="/app/sections.html"
+                aria-current="page"
+              >
+                <i data-icon="sections"></i>
+                <span>Secciones</span>
+              </a>
+            </li>
+            <li data-admin-only>
+              <a class="sidebar__link" href="/app/users.html">
+                <i data-icon="users"></i>
+                <span>Cuentas</span>
+              </a>
+            </li>
+            <li>
+              <a class="sidebar__link" href="/app/profile.html">
+                <i data-icon="profile"></i>
+                <span>Perfil</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <div class="sidebar__footer">
+          <button type="button" class="sidebar__link" data-logout>
+            <i data-icon="logout"></i>
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="layout__content">
+        <div class="record-list__header">
+          <h1 id="list-title" tabindex="-1">Secciones</h1>
+          <button type="button" class="button button--primary" id="list-create" data-admin-only>
+            <span data-icon="add"></span>
+            Agregar sección
+          </button>
+        </div>
+        <p class="record-list__subtitle">Cada curso lectivo tiene las suyas.</p>
+
+        <!-- Los años los pone src/pages/sections.js. -->
+        <div
+          class="segmented segmented--scroll sections__years"
+          id="sections-years"
+          role="group"
+          aria-label="Curso lectivo"
+        ></div>
+
+        <!-- Los textos de la lista, sus columnas y sus datos los pone
+             src/components/record-list.js. -->
+
+        <!-- Fuera de la zona con aria-busy: ahí el lector de pantalla no lo
+             anunciaría hasta terminar. -->
+        <p class="record-list__loading" id="list-loading" role="status"></p>
+
+        <div class="record-list__error" id="list-error" hidden>
+          <p class="message message--error" id="list-error-message" role="alert"></p>
+          <button type="button" class="button" id="list-retry">Reintentar</button>
+        </div>
+
+        <!-- Recibe el foco al mostrarse: la fila puede estar lejos del aviso. -->
+        <p
+          class="message message--error record-list__action-error"
+          id="list-action-error"
+          tabindex="-1"
+          hidden
+        ></p>
+
+        <!-- Solo para el lector de pantalla: a la vista, lo dice el estado. -->
+        <p class="record-list__hidden" id="list-action-status" role="status"></p>
+
+        <div class="record-list" id="list-results" aria-busy="true">
+          <p class="message record-list__notice" id="list-notice" hidden></p>
+          <p id="list-empty" hidden></p>
+
+          <!-- La misma lista dos veces: los estilos muestran la tabla donde cabe
+               completa y las tarjetas donde no. -->
+          <div id="list-content" hidden>
+            <!-- Recibe el foco para poder desplazarla con las flechas. -->
+            <div
+              class="record-list__table"
+              role="region"
+              aria-labelledby="list-caption"
+              tabindex="0"
+            >
+              <table class="table">
+                <caption class="record-list__hidden" id="list-caption"></caption>
+                <thead>
+                  <tr id="list-columns"></tr>
+                </thead>
+                <tbody id="list-rows"></tbody>
+              </table>
+            </div>
+            <ul class="record-list__cards" id="list-cards"></ul>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <nav class="mobile-nav" aria-label="Principal">
+      <a class="mobile-nav__link" href="/app/products.html" data-admin-only>
+        <i data-icon="products"></i>
+        <span>Productos</span>
+      </a>
+      <a
+        class="mobile-nav__link mobile-nav__link--active"
+        href="/app/sections.html"
+        aria-current="page"
+        data-admin-only
+      >
+        <i data-icon="sections"></i>
+        <span>Secciones</span>
+      </a>
+      <a class="mobile-nav__link" href="/app/users.html" data-admin-only>
+        <i data-icon="users"></i>
+        <span>Cuentas</span>
+      </a>
+      <a class="mobile-nav__link" href="/app/profile.html">
+        <i data-icon="profile"></i>
+        <span>Perfil</span>
+      </a>
+      <button type="button" class="mobile-nav__link" data-logout>
+        <i data-icon="logout"></i>
+        <span>Cerrar sesión</span>
+      </button>
+    </nav>
+  </body>
+</html>
