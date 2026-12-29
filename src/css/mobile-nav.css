@@ -148,8 +148,9 @@
   }
 }
 
-/* Con el relleno normal, los cinco ítems no caben y «Más» se sale. */
-@media (max-width: 359px) {
+/* Con el relleno normal, los cinco ítems no caben: «Cerrar sesión» baja a dos
+   líneas y se sale de la barra. */
+@media (max-width: 389px) {
   .mobile-nav__link {
     min-width: 44px;
     padding-right: 4px;
