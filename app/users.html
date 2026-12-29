@@ -26,7 +26,13 @@
                 <span>Productos</span>
               </a>
             </li>
-            <li>
+            <li data-admin-only>
+              <a class="sidebar__link" href="/app/sections.html">
+                <i data-icon="sections"></i>
+                <span>Secciones</span>
+              </a>
+            </li>
+            <li data-admin-only>
               <a
                 class="sidebar__link sidebar__link--active"
                 href="/app/users.html"
@@ -118,10 +124,15 @@
         <i data-icon="products"></i>
         <span>Productos</span>
       </a>
+      <a class="mobile-nav__link" href="/app/sections.html" data-admin-only>
+        <i data-icon="sections"></i>
+        <span>Secciones</span>
+      </a>
       <a
         class="mobile-nav__link mobile-nav__link--active"
         href="/app/users.html"
         aria-current="page"
+        data-admin-only
       >
         <i data-icon="users"></i>
         <span>Cuentas</span>
