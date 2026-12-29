@@ -14,7 +14,7 @@ use DateTimeImmutable;
 final readonly class Section
 {
     /**
-     * @param string $name Nivel y número, como 10-3.
+     * @param string $name Nombre libre, como 10-3 o 7-A.
      * @param DateTimeImmutable $createdAt En UTC.
      */
     public function __construct(

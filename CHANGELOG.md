@@ -26,7 +26,7 @@ Las versiones llevan solo números, por ejemplo 2.0.0.
 - Comando para crear el primer administrador y para recuperar el acceso desde el servidor.
 - Página de cuentas, solo para Admin: crearlas, activarlas o desactivarlas y generar contraseñas temporales, que vencen a las 72 horas. Siempre queda al menos un administrador activo.
 - Página de productos y unidades: cada unidad indica si acepta decimales, y no se puede desactivar mientras la use un producto activo. Empieza con kilogramo, gramo, litro y unidad.
-- Página de secciones por curso lectivo: la 10-1 de un año y la del siguiente son dos secciones distintas.
+- Página de secciones por curso lectivo: la 10-1 de un año y la del siguiente son dos secciones distintas. El nombre se escribe libremente, hasta 20 caracteres.
 
 ### Cambiado
 
@@ -36,6 +36,10 @@ Las versiones llevan solo números, por ejemplo 2.0.0.
 
 - Aplicación de la versión 1, con sus dependencias de PHP, sus scripts de base de datos y su configuración de Docker. El código sigue disponible en la etiqueta `v1.0.0`.
 - Documentos de contexto de la versión 1, que estaban desactualizados.
+
+### Corregido
+
+- La contraseña ya no queda en la dirección ni en el historial si un formulario se envía antes de que la página termine de cargar.
 
 ## [1.0.0] - 2026-09-01
 
