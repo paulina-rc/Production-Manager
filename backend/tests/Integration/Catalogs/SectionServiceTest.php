@@ -105,13 +105,32 @@ final class SectionServiceTest extends TestCase
         return ['active' => [true], 'inactive' => [false]];
     }
 
+    public function testRepeatedSectionIgnoresCase(): void
+    {
+        self::$tables->insertSection(['name' => '7-A']);
+
+        self::assertInvalid(
+            self::NAME_TAKEN,
+            static fn () => self::service()->create(['name' => '7-a', 'school_year' => 2027]),
+        );
+        self::assertSame(1, self::countSections());
+    }
+
+    public function testLeadingZeroIsAnotherSection(): void
+    {
+        self::$tables->insertSection(['name' => '10-3']);
+
+        self::assertSame('10-03', self::service()->create(['name' => '10-03', 'school_year' => 2027])->name);
+        self::assertSame(2, self::countSections());
+    }
+
     public function testErrorsGoTogether(): void
     {
         self::$tables->insertSection();
         $id = self::$tables->insertSection(['name' => '10-2']);
 
         self::assertInvalid(
-            ['name' => 'Escriba el nivel y el número, como 10-3.', 'school_year' => 'Escriba el curso lectivo.'],
+            ['name' => 'Escriba la sección.', 'school_year' => 'Escriba el curso lectivo.'],
             static fn () => self::service()->create([]),
         );
         self::assertInvalid(
@@ -257,6 +276,19 @@ final class SectionServiceTest extends TestCase
             'last page' => [[], '2', '3', ['2026 10-1'], 4],
             'after last page' => [[], '3', '3', [], 4],
         ];
+    }
+
+    public function testListOrdersNumbersBeforeWords(): void
+    {
+        // Van desordenadas, para que el orden no salga bien por casualidad.
+        foreach (['Taller', '10-10', '7-1', '11-C', '7-B', '9 A', '10-2', '7-A'] as $name) {
+            self::$tables->insertSection(['name' => $name]);
+        }
+
+        self::assertSame(
+            ['7-A', '7-B', '7-1', '9 A', '10-2', '10-10', '11-C', 'Taller'],
+            array_map(static fn (Section $section): string => $section->name, self::service()->list()['sections']),
+        );
     }
 
     #[DataProvider('invalidYears')]
