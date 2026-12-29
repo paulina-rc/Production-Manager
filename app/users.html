@@ -20,6 +20,12 @@
         </div>
         <nav class="sidebar__nav" aria-label="Principal">
           <ul>
+            <li data-admin-only>
+              <a class="sidebar__link" href="/app/products.html">
+                <i data-icon="products"></i>
+                <span>Productos</span>
+              </a>
+            </li>
             <li>
               <a
                 class="sidebar__link sidebar__link--active"
@@ -108,6 +114,10 @@
     </div>
 
     <nav class="mobile-nav" aria-label="Principal">
+      <a class="mobile-nav__link" href="/app/products.html" data-admin-only>
+        <i data-icon="products"></i>
+        <span>Productos</span>
+      </a>
       <a
         class="mobile-nav__link mobile-nav__link--active"
         href="/app/users.html"
