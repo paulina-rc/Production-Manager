@@ -399,10 +399,10 @@ La lista está dos veces en la página, como tabla y como tarjetas, con los mism
 | Cuentas   | 920 px                 | `users.css`    |
 | Productos | 670 px                 | `products.css` |
 | Unidades  | 920 px                 | `products.css` |
-| Secciones | 625 px                 | `sections.css` |
+| Secciones | 510 px                 | `sections.css` |
 
 ```css
-@container record-list (width < 625px) {
+@container record-list (width < 510px) {
   /* Oculta la tabla y muestra las tarjetas. */
 }
 ```
@@ -481,7 +481,7 @@ const saved = await openFormDialog({
   submitText: 'Guardar',
   busyText: 'Guardando…',
   errorText: 'No se pudo guardar la sección. Intente de nuevo.',
-  requiredMessages: { name: 'Escriba el nivel y el número, como 10-3.' },
+  requiredMessages: { name: 'Escriba la sección.' },
   readData: (elements) => ({ name: elements.name.value.trim() }),
   save: (data) => updateSection(section.id, data),
   opener: button,
@@ -1164,7 +1164,7 @@ Tiene dos tarjetas:
 
 ### Secciones: `pages/sections.js`
 
-`src/pages/sections.js` es el código de `app/sections.html`. Muestra las secciones de un curso lectivo, que se elige con [botones](#botones-para-elegir-una-opción): desde 2026 hasta el año siguiente al actual.
+`src/pages/sections.js` es el código de `app/sections.html`. Muestra las secciones de un curso lectivo, que se elige con [botones](#botones-para-elegir-una-opción): desde 2026 hasta el año siguiente al actual. De cada una se ven el nombre, que es texto libre de hasta 20 caracteres, y el estado.
 
 ### Qué tienen igual los catálogos
 

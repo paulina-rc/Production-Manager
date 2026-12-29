@@ -8,15 +8,19 @@
   margin-top: 15px;
 }
 
+/* En la tarjeta, el estado va justo debajo del nombre: sin esto quedan pegados. */
+.record-list__card-name {
+  margin-bottom: 8px;
+}
+
 /*
  * Las tarjetas reemplazan a la tabla cuando no cabe sin desplazarse.
  *
- * La tabla pide hasta 609 px, medidos con el nivel y el estado más anchos: 150 de
- * sección, 115 de nivel, 120 de estado, 222 de los dos botones y 2 de borde. 625
- * deja un margen por las diferencias entre navegadores. Si cambia una columna o un
- * botón, se mide de nuevo.
+ * La tabla pide hasta 494 px, medidos con el estado más ancho: 150 de sección, 120
+ * de estado, 222 de los dos botones y 2 de borde. 510 deja un margen por las
+ * diferencias entre navegadores. Si cambia una columna o un botón, se mide de nuevo.
  */
-@container record-list (width < 625px) {
+@container record-list (width < 510px) {
   .record-list__table {
     display: none;
   }
