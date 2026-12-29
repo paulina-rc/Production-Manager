@@ -7,9 +7,9 @@ declare(strict_types=1);
 namespace App\Users;
 
 use App\Auth\User;
+use App\Http\ApiTime;
 use App\Http\Request;
 use App\Http\Response;
-use DateTimeImmutable;
 
 /**
  * El contrato está en docs/api/cuentas.md y las reglas, en UserService.
@@ -79,7 +79,7 @@ final class UserController
 
         return Response::data([
             'temporary_password' => $issued->temporaryPassword,
-            'temporary_password_expires_at' => self::time($issued->user->temporaryPasswordExpiresAt),
+            'temporary_password_expires_at' => ApiTime::format($issued->user->temporaryPasswordExpiresAt),
         ]);
     }
 
@@ -97,17 +97,9 @@ final class UserController
             'role' => $user->role->value,
             'is_active' => $user->isActive,
             'must_change_password' => $user->mustChangePassword,
-            'temporary_password_expires_at' => self::time($user->temporaryPasswordExpiresAt),
-            'last_login_at' => self::time($user->lastLoginAt),
-            'created_at' => self::time($user->createdAt),
+            'temporary_password_expires_at' => ApiTime::format($user->temporaryPasswordExpiresAt),
+            'last_login_at' => ApiTime::format($user->lastLoginAt),
+            'created_at' => ApiTime::format($user->createdAt),
         ];
-    }
-
-    /**
-     * Las horas de UserAccount ya van en UTC: por eso la Z es fija.
-     */
-    private static function time(?DateTimeImmutable $time): ?string
-    {
-        return $time?->format('Y-m-d\TH:i:s\Z');
     }
 }

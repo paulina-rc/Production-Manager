@@ -20,7 +20,19 @@
         </div>
         <nav class="sidebar__nav" aria-label="Principal">
           <ul>
-            <li>
+            <li data-admin-only>
+              <a class="sidebar__link" href="/app/products.html">
+                <i data-icon="products"></i>
+                <span>Productos</span>
+              </a>
+            </li>
+            <li data-admin-only>
+              <a class="sidebar__link" href="/app/sections.html">
+                <i data-icon="sections"></i>
+                <span>Secciones</span>
+              </a>
+            </li>
+            <li data-admin-only>
               <a
                 class="sidebar__link sidebar__link--active"
                 href="/app/users.html"
@@ -47,71 +59,80 @@
       </aside>
 
       <main class="layout__content">
-        <div class="users__header">
-          <h1 id="users-title" tabindex="-1">Cuentas</h1>
-          <button type="button" class="button button--primary" id="users-create">
+        <div class="record-list__header">
+          <h1 id="list-title" tabindex="-1">Cuentas</h1>
+          <button type="button" class="button button--primary" id="list-create">
             <span data-icon="add"></span>
             Crear cuenta
           </button>
         </div>
-        <p class="users__subtitle">Quién entra al sistema y qué puede hacer.</p>
+        <p class="record-list__subtitle">Quién entra al sistema y qué puede hacer.</p>
+
+        <!-- Los textos de la lista, sus columnas y sus datos los pone
+             src/components/record-list.js. -->
 
         <!-- Fuera de la zona con aria-busy: ahí el lector de pantalla no lo
              anunciaría hasta terminar. -->
-        <p class="users__loading" id="users-loading" role="status"></p>
+        <p class="record-list__loading" id="list-loading" role="status"></p>
 
-        <div class="users__error" id="users-error" hidden>
-          <p class="message message--error" id="users-error-message" role="alert"></p>
-          <button type="button" class="button" id="users-retry">Reintentar</button>
+        <div class="record-list__error" id="list-error" hidden>
+          <p class="message message--error" id="list-error-message" role="alert"></p>
+          <button type="button" class="button" id="list-retry">Reintentar</button>
         </div>
 
         <!-- Recibe el foco al mostrarse: la fila puede estar lejos del aviso. -->
         <p
-          class="message message--error users__action-error"
-          id="users-action-error"
+          class="message message--error record-list__action-error"
+          id="list-action-error"
           tabindex="-1"
           hidden
         ></p>
 
         <!-- Solo para el lector de pantalla: a la vista, lo dice el estado. -->
-        <p class="users__hidden" id="users-action-status" role="status"></p>
+        <p class="record-list__hidden" id="list-action-status" role="status"></p>
 
-        <div class="users" id="users-results" aria-busy="true">
-          <p class="message users__notice" id="users-notice" hidden></p>
-          <p id="users-empty" hidden>No hay cuentas para mostrar.</p>
+        <div class="record-list" id="list-results" aria-busy="true">
+          <p class="message record-list__notice" id="list-notice" hidden></p>
+          <p id="list-empty" hidden></p>
 
           <!-- La misma lista dos veces: los estilos muestran la tabla donde cabe
                completa y las tarjetas donde no. -->
-          <div id="users-list" hidden>
+          <div id="list-content" hidden>
             <!-- Recibe el foco para poder desplazarla con las flechas. -->
-            <div class="users__table" role="region" aria-labelledby="users-caption" tabindex="0">
+            <div
+              class="record-list__table"
+              role="region"
+              aria-labelledby="list-caption"
+              tabindex="0"
+            >
               <table class="table">
-                <caption class="users__hidden" id="users-caption">
-                  Cuentas del sistema
-                </caption>
+                <caption class="record-list__hidden" id="list-caption"></caption>
                 <thead>
-                  <tr>
-                    <th scope="col">Nombre</th>
-                    <th scope="col">Correo</th>
-                    <th scope="col">Rol</th>
-                    <th scope="col">Estado</th>
-                    <th scope="col"><span class="users__hidden">Acciones</span></th>
-                  </tr>
+                  <tr id="list-columns"></tr>
                 </thead>
-                <tbody id="users-rows"></tbody>
+                <tbody id="list-rows"></tbody>
               </table>
             </div>
-            <ul class="users__cards" id="users-cards" aria-label="Cuentas del sistema"></ul>
+            <ul class="record-list__cards" id="list-cards"></ul>
           </div>
         </div>
       </main>
     </div>
 
     <nav class="mobile-nav" aria-label="Principal">
+      <a class="mobile-nav__link" href="/app/products.html" data-admin-only>
+        <i data-icon="products"></i>
+        <span>Productos</span>
+      </a>
+      <a class="mobile-nav__link" href="/app/sections.html" data-admin-only>
+        <i data-icon="sections"></i>
+        <span>Secciones</span>
+      </a>
       <a
         class="mobile-nav__link mobile-nav__link--active"
         href="/app/users.html"
         aria-current="page"
+        data-admin-only
       >
         <i data-icon="users"></i>
         <span>Cuentas</span>

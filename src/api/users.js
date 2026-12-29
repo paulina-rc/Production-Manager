@@ -5,6 +5,7 @@
 // temporary_password_expired, password_change_required y forbidden; las que
 // cambian datos, también csrf_invalid.
 import { api } from './http.js';
+import { buildQuery } from './query.js';
 
 /**
  * @typedef {object} UserAccount
@@ -36,18 +37,6 @@ import { api } from './http.js';
  */
 function userEndpoint(id) {
   return `/users/${encodeURIComponent(id)}`;
-}
-
-/**
- * Arma la consulta sin los filtros vacíos. Un false sí es un valor: pide las
- * cuentas inactivas.
- *
- * @param {Record<string, string|number|boolean|null|undefined>} filters
- * @returns {string} Con el ? inicial, o vacía si no hay filtros.
- */
-function buildQuery(filters) {
-  const used = Object.entries(filters).filter(([, value]) => (value ?? '') !== '');
-  return used.length > 0 ? `?${new URLSearchParams(used)}` : '';
 }
 
 /**

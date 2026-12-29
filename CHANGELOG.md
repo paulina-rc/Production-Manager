@@ -12,9 +12,21 @@ Las versiones llevan solo números, por ejemplo 2.0.0.
 - Base del frontend con Vite, preparada para varias páginas.
 - Base de `backend/`: carga de clases sin Composer, hora en UTC y pruebas con PHPUnit.
 - Reglas de formato y de código con Prettier, ESLint, PHP-CS-Fixer y EditorConfig, y configuración compartida de VS Code.
-- Revisión automática de cada pull request hacia `main`: formato, errores de código, compilación y pruebas de PHP.
+- Revisión automática de cada pull request hacia `main`: formato, errores de código, compilación, migraciones y pruebas de PHP con una base MariaDB.
 - Plantilla de pull request, formularios para reportar errores y proponer mejoras, y responsable del código.
 - Guía de contribución y política de seguridad, con un medio privado para reportar vulnerabilidades.
+- API en PHP sin framework, con respuestas y errores en JSON de forma fija y mensajes en español.
+- Migraciones numeradas: un comando crea las tablas y aplica solo las que faltan.
+- Guías para levantar la API en una computadora y para construir páginas, y la documentación de cada ruta en `docs/api/`.
+- Diseño «Oliva y maíz», con letra e íconos instalados en el proyecto, sin servicios externos.
+- Menú lateral en computadora y menú abajo en celular; cada persona ve solo los enlaces de su rol.
+- Páginas de ingreso, de contraseña nueva y de perfil, donde cada persona cambia su contraseña.
+- Protección del ingreso: límite de intentos fallidos, cierre de la sesión a los 30 minutos sin uso y token CSRF en cada cambio.
+- Contraseñas de 10 caracteres o más, con letras y números. Cambiarla cierra las otras sesiones de esa cuenta.
+- Comando para crear el primer administrador y para recuperar el acceso desde el servidor.
+- Página de cuentas, solo para Admin: crearlas, activarlas o desactivarlas y generar contraseñas temporales, que vencen a las 72 horas. Siempre queda al menos un administrador activo.
+- Página de productos y unidades: cada unidad indica si acepta decimales, y no se puede desactivar mientras la use un producto activo. Empieza con kilogramo, gramo, litro y unidad.
+- Página de secciones por curso lectivo: la 10-1 de un año y la del siguiente son dos secciones distintas.
 
 ### Cambiado
 

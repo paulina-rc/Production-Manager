@@ -78,6 +78,10 @@ async function loadUser() {
  * Revisa la sesión y muestra la página. Se llama una vez, al cargar, y antes de
  * pedir otros datos. La página de ingreso no la usa.
  *
+ * Antes de mostrarla, si la persona no es Admin, quita los elementos con
+ * data-admin-only, como los enlaces del menú que no le servirían. Es solo una
+ * ayuda: el permiso lo revisa la API.
+ *
  * Solo termina si la persona puede ver la página. Si no puede, redirige; si no
  * se pudo revisar, muestra un aviso con un botón para reintentar.
  *
@@ -100,6 +104,10 @@ export async function guardPage({ allowPendingPassword = false } = {}) {
 
   const user = await loadUser();
   if (user.must_change_password && !allowPendingPassword) return redirect(paths.newPassword());
+
+  if (user.role !== 'admin') {
+    for (const node of document.querySelectorAll('[data-admin-only]')) node.remove();
+  }
 
   document.documentElement.dataset.auth = 'ready';
   return user;

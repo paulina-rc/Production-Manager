@@ -9,6 +9,7 @@ namespace App\Users;
 use App\Auth\DatabaseAccountRepository;
 use App\Auth\Role;
 use App\Database\Connection;
+use App\Database\LikePattern;
 use DateTimeImmutable;
 use DateTimeZone;
 
@@ -203,8 +204,7 @@ final class UserRepository
 
         if ($filters->search !== null) {
             $conditions[] = "(full_name LIKE ? ESCAPE '!' OR email LIKE ? ESCAPE '!')";
-            // Se escapan para que % y _ se busquen como texto.
-            $pattern = '%' . strtr($filters->search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+            $pattern = LikePattern::contains($filters->search);
             array_push($params, $pattern, $pattern);
         }
 

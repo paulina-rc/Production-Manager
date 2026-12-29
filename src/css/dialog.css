@@ -1,7 +1,8 @@
 /*
  * Diálogo modal, para confirmar una acción o pedir un dato.
  * Uso: dialog-overlay cubre la página y contiene un dialog con
- * dialog__title, dialog__body y dialog__actions.
+ * dialog__title, dialog__body y dialog__actions. Con un formulario, dialog__body
+ * lleva además dialog__fields, que separa los campos.
  */
 .dialog-overlay {
   position: fixed;
@@ -14,7 +15,8 @@
   background-color: rgba(0, 0, 0, 0.45);
 }
 
-/* La altura máxima deja desplazar un texto largo sin perder los botones. */
+/* La altura máxima deja desplazar un texto largo sin perder los botones. Un
+   nombre largo sin espacios se parte: si no, se saldría de la caja. */
 .dialog {
   width: 100%;
   max-width: 480px;
@@ -25,6 +27,7 @@
   background-color: #fff;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
   animation: dialog-enter var(--transition-duration) ease-out;
+  overflow-wrap: anywhere;
 }
 
 .dialog__title {
@@ -39,6 +42,12 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-base);
   line-height: var(--line-height-base);
+}
+
+.dialog__fields {
+  display: grid;
+  gap: 18px;
+  margin-top: 16px;
 }
 
 .dialog__actions {

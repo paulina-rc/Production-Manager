@@ -1,7 +1,10 @@
 /*
  * Campos de formulario.
  * Uso: class="field" en el contenedor del label y su campo. Con error se
- * suma field--error y, debajo del campo, el mensaje con field__error.
+ * suma field--error y, debajo del campo, el mensaje con field__error. Una ayuda
+ * va también debajo, con field__help.
+ * Una casilla va en checkbox en vez de field, dentro de checkbox__label; usa los
+ * mismos field--error, field__error y field__help.
  */
 .field label {
   display: block;
@@ -74,4 +77,41 @@
   margin-top: 4px;
   color: var(--color-error);
   font-size: 13px;
+}
+
+.field__help {
+  margin-top: 4px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+/* El texto también marca la casilla: juntos forman el área de toque. */
+.checkbox__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.checkbox__label input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+/* La etiqueta ya deja espacio debajo del texto. */
+.checkbox .field__help {
+  margin-top: 0;
+}
+
+/* El navegador no deja pintar el borde de una casilla: el rojo va alrededor. Con
+   box-shadow, el contorno de foco se sigue viendo por fuera. */
+.checkbox.field--error input {
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--color-error);
 }

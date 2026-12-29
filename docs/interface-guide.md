@@ -26,56 +26,71 @@ Todas las páginas enlazan `main.css`:
 <link rel="stylesheet" href="/src/css/main.css" />
 ```
 
-| Archivo          | Qué hace                                                                       |
-| ---------------- | ------------------------------------------------------------------------------ |
-| `main.css`       | Entrada de estilos: importa los demás en orden                                 |
-| `base.css`       | Reinicio, texto, enlaces, foco y movimiento reducido; trae la letra y `tokens` |
-| `fonts.css`      | Carga la letra, instalada en el proyecto                                       |
-| `tokens.css`     | Variables de diseño: colores, letra, medidas y capas                           |
-| `buttons.css`    | Botones                                                                        |
-| `fields.css`     | Campos de formulario                                                           |
-| `table.css`      | Tablas y etiquetas de estado                                                   |
-| `dialog.css`     | Diálogo modal                                                                  |
-| `message.css`    | Mensajes dentro de la página y toast                                           |
-| `sidebar.css`    | Estructura de las páginas internas y menú lateral                              |
-| `mobile-nav.css` | Barra de arriba, menú de celular y panel de «Más»                              |
-| `guard.css`      | Oculta las páginas internas mientras se revisa la sesión                       |
-| `access.css`     | Pantallas de acceso, y campos y requisitos de contraseña                       |
-| `profile.css`    | Tarjetas de la página de perfil                                                |
-| `users.css`      | Lista de la página de cuentas y sus diálogos                                   |
+| Archivo           | Qué hace                                                                       |
+| ----------------- | ------------------------------------------------------------------------------ |
+| `main.css`        | Entrada de estilos: importa los demás en orden                                 |
+| `base.css`        | Reinicio, texto, enlaces, foco y movimiento reducido; trae la letra y `tokens` |
+| `fonts.css`       | Carga la letra, instalada en el proyecto                                       |
+| `tokens.css`      | Variables de diseño: colores, letra, medidas y capas                           |
+| `buttons.css`     | Botones                                                                        |
+| `segmented.css`   | Botones juntos para elegir una opción                                          |
+| `fields.css`      | Campos de formulario y casillas                                                |
+| `table.css`       | Tablas y etiquetas de estado                                                   |
+| `record-list.css` | Lista de una página, en tabla o en tarjetas                                    |
+| `dialog.css`      | Diálogo modal                                                                  |
+| `message.css`     | Mensajes dentro de la página y toast                                           |
+| `sidebar.css`     | Estructura de las páginas internas y menú lateral                              |
+| `mobile-nav.css`  | Barra de arriba, menú de celular y panel de «Más»                              |
+| `guard.css`       | Oculta las páginas internas mientras se revisa la sesión                       |
+| `access.css`      | Pantallas de acceso, y campos y requisitos de contraseña                       |
+| `profile.css`     | Tarjetas de la página de perfil                                                |
+| `users.css`       | Lo propio de la lista de cuentas y sus diálogos                                |
+| `products.css`    | Lo propio de las listas de productos y de unidades                             |
+| `sections.css`    | Lo propio de la lista de secciones                                             |
 
-Un archivo nuevo se importa en `main.css`, después de `base.css`. Las excepciones son `profile.css` y `users.css`, que solo sirven para una página: `app/profile.html` y `app/users.html` los enlazan después de `main.css`.
+Un archivo nuevo se importa en `main.css`, después de `base.css`. Las excepciones son `profile.css`, `users.css`, `products.css` y `sections.css`, que solo sirven para una página: cada una enlaza el suyo después de `main.css`.
 
 ### `src/core/`
 
-| Archivo      | Exporta               | Qué hace                                                 |
-| ------------ | --------------------- | -------------------------------------------------------- |
-| `icons.js`   | `renderIcons`         | Cambia cada elemento con `data-icon` por su SVG          |
-| `paths.js`   | `paths`, `afterLogin` | Da la ruta de cada página y la de después de ingresar    |
-| `guard.js`   | `guardPage`           | Muestra una página interna solo si hay sesión            |
-| `logout.js`  | `initLogout`          | Activa los botones de cerrar sesión                      |
-| `sidebar.js` | `initSidebar`         | Pliega y despliega el menú lateral, y guarda la elección |
+| Archivo      | Exporta               | Qué hace                                                                |
+| ------------ | --------------------- | ----------------------------------------------------------------------- |
+| `icons.js`   | `renderIcons`         | Cambia cada elemento con `data-icon` por su SVG                         |
+| `paths.js`   | `paths`, `afterLogin` | Da la ruta de cada página y la de después de ingresar                   |
+| `guard.js`   | `guardPage`           | Muestra una página interna solo si hay sesión                           |
+| `logout.js`  | `initLogout`          | Activa los botones de cerrar sesión                                     |
+| `dom.js`     | `createNode`          | Crea un elemento con sus clases y su contenido                          |
+| `dates.js`   | `getCostaRicaYear`    | Da el año actual en Costa Rica, sin importar la zona horaria del equipo |
+| `sidebar.js` | `initSidebar`         | Pliega y despliega el menú lateral, y guarda la elección                |
 
 ### `src/api/`
 
-| Archivo    | Exporta                                                                 | Qué hace                                                               |
-| ---------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `http.js`  | `api`, `ApiError`, `setCsrfToken`, `clearCsrfToken`                     | Hace los pedidos a la API y convierte las fallas en `ApiError`         |
-| `auth.js`  | `login`, `current`, `changePassword`, `logout`                          | Inicia y cierra la sesión, da el usuario actual y cambia la contraseña |
-| `users.js` | `listUsers`, `createUser`, `getUser`, `updateUser`, `resetUserPassword` | Lista, crea y edita cuentas, y genera contraseñas temporales           |
+| Archivo       | Exporta                                                                            | Qué hace                                                               |
+| ------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `http.js`     | `api`, `ApiError`, `setCsrfToken`, `clearCsrfToken`                                | Hace los pedidos a la API y convierte las fallas en `ApiError`         |
+| `auth.js`     | `login`, `current`, `changePassword`, `logout`                                     | Inicia y cierra la sesión, da el usuario actual y cambia la contraseña |
+| `users.js`    | `listUsers`, `createUser`, `getUser`, `updateUser`, `resetUserPassword`            | Lista, crea y edita cuentas, y genera contraseñas temporales           |
+| `catalogs.js` | `listUnits`, `createUnit`, `updateUnit` y las mismas tres de `Product` y `Section` | Lista, crea y edita unidades, productos y secciones                    |
+| `query.js`    | `buildQuery`                                                                       | Arma la consulta de una lista, sin los filtros vacíos                  |
 
 Solo los archivos de `src/api/` llaman a la API, y siempre por `http.js`.
 
 ### `src/components/`
 
-| Archivo                        | Exporta                 | Qué hace                                                 |
-| ------------------------------ | ----------------------- | -------------------------------------------------------- |
-| `password-toggle.js`           | `addPasswordToggle`     | Agrega el botón para ver u ocultar una contraseña        |
-| `password-form.js`             | `initPasswordForm`      | Activa el formulario para cambiar la contraseña propia   |
-| `modal.js`                     | `openModal`             | Abre un diálogo, mantiene el foco adentro y lo cierra    |
-| `create-user-dialog.js`        | `showCreateUser`        | Diálogo para crear una cuenta                            |
-| `temporary-password-dialog.js` | `showTemporaryPassword` | Diálogo que muestra una contraseña temporal una sola vez |
-| `deactivate-user-dialog.js`    | `confirmDeactivation`   | Diálogo para confirmar que se desactiva una cuenta       |
+| Archivo                        | Exporta                               | Qué hace                                                      |
+| ------------------------------ | ------------------------------------- | ------------------------------------------------------------- |
+| `password-toggle.js`           | `addPasswordToggle`                   | Agrega el botón para ver u ocultar una contraseña             |
+| `password-form.js`             | `initPasswordForm`                    | Activa el formulario para cambiar la contraseña propia        |
+| `modal.js`                     | `openModal`                           | Abre un diálogo, mantiene el foco adentro y lo cierra         |
+| `form-dialog.js`               | `openFormDialog`, `createField`       | Diálogo con un formulario, para crear o editar                |
+| `confirm-dialog.js`            | `openConfirmDialog`                   | Diálogo para confirmar una acción delicada                    |
+| `record-list.js`               | `RecordList`, `createStatus`          | Lista de una página: la carga, la muestra y hace sus acciones |
+| `catalog-actions.js`           | `createActions`, `createActiveStatus` | Las acciones y el estado de cada fila en los catálogos        |
+| `product-dialog.js`            | `showProductDialog`                   | Diálogo para agregar o editar un producto                     |
+| `unit-dialog.js`               | `showUnitDialog`                      | Diálogo para agregar o editar una unidad                      |
+| `section-dialog.js`            | `showSectionDialog`                   | Diálogo para agregar o editar una sección                     |
+| `create-user-dialog.js`        | `showCreateUser`                      | Diálogo para crear una cuenta                                 |
+| `temporary-password-dialog.js` | `showTemporaryPassword`               | Diálogo que muestra una contraseña temporal una sola vez      |
+| `deactivate-user-dialog.js`    | `confirmDeactivation`                 | Diálogo para confirmar que se desactiva una cuenta            |
 
 ### `src/pages/`
 
@@ -85,6 +100,8 @@ Solo los archivos de `src/api/` llaman a la API, y siempre por `http.js`.
 | `new-password.js` | `app/new-password.html` | Cambia la contraseña temporal                                                   |
 | `profile.js`      | `app/profile.html`      | Muestra los datos de la persona y cambia su contraseña                          |
 | `users.js`        | `app/users.html`        | Lista las cuentas, las crea, las activa o desactiva y da contraseñas temporales |
+| `products.js`     | `app/products.html`     | Lista los productos y las unidades, los agrega, edita, activa y desactiva       |
+| `sections.js`     | `app/sections.html`     | Lista las secciones de un curso lectivo, las agrega, edita, activa y desactiva  |
 
 ## 2. Variables de diseño
 
@@ -124,16 +141,16 @@ Están en `src/css/tokens.css`. Se usan con `var(--nombre)`. Si un color o una m
 
 ### Medidas y movimiento
 
-| Variable                    | Valor    | Uso                                                          |
-| --------------------------- | -------- | ------------------------------------------------------------ |
-| `--radius-sm`               | `6px`    | Esquinas de los ítems del menú de celular                    |
-| `--radius-md`               | `8px`    | Esquinas de botones, campos, mensajes y enlaces de menú      |
-| `--radius-lg`               | `12px`   | Esquinas del toast, de las tarjetas y de la tabla de cuentas |
-| `--radius-xl`               | `14px`   | Esquinas del diálogo y del panel de «Más»                    |
-| `--transition-duration`     | `0.15s`  | Duración de los cambios de color y de ancho                  |
-| `--sidebar-width`           | `232px`  | Ancho del menú lateral abierto                               |
-| `--sidebar-width-collapsed` | `68px`   | Ancho del menú lateral plegado                               |
-| `--content-max-width`       | `1400px` | Ancho máximo del contenido, con su relleno                   |
+| Variable                    | Valor    | Uso                                                            |
+| --------------------------- | -------- | -------------------------------------------------------------- |
+| `--radius-sm`               | `6px`    | Esquinas de los ítems del menú de celular                      |
+| `--radius-md`               | `8px`    | Esquinas de botones, campos, mensajes y enlaces de menú        |
+| `--radius-lg`               | `12px`   | Esquinas del toast, de las tarjetas y de la tabla de una lista |
+| `--radius-xl`               | `14px`   | Esquinas del diálogo y del panel de «Más»                      |
+| `--transition-duration`     | `0.15s`  | Duración de los cambios de color y de ancho                    |
+| `--sidebar-width`           | `232px`  | Ancho del menú lateral abierto                                 |
+| `--sidebar-width-collapsed` | `68px`   | Ancho del menú lateral plegado                                 |
+| `--content-max-width`       | `1400px` | Ancho máximo del contenido, con su relleno                     |
 
 ### Capas
 
@@ -149,7 +166,7 @@ De abajo hacia arriba:
 
 ### Pantallas angostas
 
-Los componentes cambian a su versión de celular con `@media (max-width: 759px)`. CSS no acepta variables ahí, así que el número se repite en cada archivo. Las excepciones son el tamaño de `h1` en `tokens.css` y las pantallas de acceso, que cambian en `760px`, y la [lista de cuentas](#de-tabla-a-tarjetas), que cambia según el espacio que tiene y no según la pantalla.
+Los componentes cambian a su versión de celular con `@media (max-width: 759px)`. CSS no acepta variables ahí, así que el número se repite en cada archivo. Las excepciones son el tamaño de `h1` en `tokens.css` y las pantallas de acceso, que cambian en `760px`, y las [listas](#de-tabla-a-tarjetas), que cambian según el espacio que tiene y no según la pantalla.
 
 ## 3. Tipografía
 
@@ -162,7 +179,7 @@ La letra es **Schibsted Grotesk** variable, sin cursiva. Va instalada en el proy
 | Texto normal                        | 15.5 px                    | 400                          |
 | Enlaces y botones                   | El del texto que los rodea | 600                          |
 | Etiqueta de un campo                | 14 px                      | 500                          |
-| Error de un campo                   | 13 px                      | 400                          |
+| Error o ayuda de un campo           | 13 px                      | 400                          |
 | Requisito de la contraseña          | 14 px                      | 400                          |
 | Encabezado de tabla, en mayúsculas  | 13 px                      | 600                          |
 | Etiqueta de estado                  | 12.5 px                    | 600                          |
@@ -177,6 +194,7 @@ La letra es **Schibsted Grotesk** variable, sin cursiva. Va instalada en el proy
 ### Reglas comunes
 
 - **Foco:** `base.css` dibuja un contorno de 3 px en todo lo que recibe foco con el teclado. No se quita ni se reemplaza. Una zona oscura nueva define `--focus-color: var(--color-focus-on-dark)` en su contenedor.
+- **Crear elementos:** `createNode(tag, className, ...children)`, en `src/core/dom.js`. Un texto entra como texto, nunca como HTML.
 - **Movimiento:** `base.css` apaga animaciones y transiciones si la persona pidió menos movimiento en su equipo.
 - **Área de toque:** los controles nuevos miden al menos 44 px de alto y de ancho.
 - **Contraste:** el mínimo es 4.5 para texto, y 3 para el foco y los bordes de los controles. Los valores de esta guía están calculados con los colores de los estilos.
@@ -207,13 +225,16 @@ La letra es **Schibsted Grotesk** variable, sin cursiva. Va instalada en el proy
 
 ### Campos
 
-| Clase          | Uso                                         |
-| -------------- | ------------------------------------------- |
-| `field`        | Contenedor de una etiqueta y su campo       |
-| `field--error` | Se suma a `field` y pinta el borde de error |
-| `field__error` | Mensaje de error, debajo del campo          |
+| Clase             | Uso                                             |
+| ----------------- | ----------------------------------------------- |
+| `field`           | Contenedor de una etiqueta y su campo           |
+| `field--error`    | Se suma a `field` y pinta el borde de error     |
+| `field__error`    | Mensaje de error, debajo del campo              |
+| `field__help`     | Ayuda, debajo del campo                         |
+| `checkbox`        | Contenedor de una casilla; va en vez de `field` |
+| `checkbox__label` | Etiqueta de la casilla, que la contiene         |
 
-Sirve para `<input>` de texto, `<select>` y `<textarea>`. No hay estilos comunes para casillas ni botones de opción; los del rol, en el [diálogo de crear cuenta](#diálogos-de-cuentas), son solo de ese diálogo.
+`field` sirve para `<input>` de texto, `<select>` y `<textarea>`. No hay estilos comunes para botones de opción; los del rol, en el [diálogo de crear cuenta](#diálogos-de-cuentas), son solo de ese diálogo.
 
 ```html
 <div class="field field--error">
@@ -232,7 +253,43 @@ Sirve para `<input>` de texto, `<select>` y `<textarea>`. No hay estilos comunes
 
 - Cada campo lleva un `<label>` con `for`. El `placeholder` no lo reemplaza.
 - Con error, el campo lleva `aria-invalid="true"` y `aria-describedby` con el `id` del mensaje. Al corregirlo se quitan los dos, junto con `field--error`.
+- La ayuda también se une al campo con `aria-describedby`. Si hay ayuda y error, lleva los dos `id`.
 - Contraste sobre blanco: 7.32 en el texto de error y 3.26 en el borde del campo.
+
+Una casilla usa los mismos `field--error`, `field__error` y `field__help`. Su texto va dentro de la etiqueta, así que también la marca:
+
+```html
+<div class="checkbox">
+  <label class="checkbox__label">
+    <input type="checkbox" name="allows_decimals" aria-describedby="decimals-help" />
+    Acepta decimales
+  </label>
+  <p class="field__help" id="decimals-help">
+    Marque esta opción si se puede registrar, por ejemplo, 2,5.
+  </p>
+</div>
+```
+
+### Botones para elegir una opción
+
+Son botones juntos para elegir una opción entre pocas, como la vista de una lista o el curso lectivo.
+
+| Clase               | Uso                                                   |
+| ------------------- | ----------------------------------------------------- |
+| `segmented`         | Grupo de botones                                      |
+| `segmented__option` | Cada botón                                            |
+| `segmented--scroll` | Se suma a `segmented` si las opciones pueden no caber |
+
+```html
+<div class="segmented" role="group" aria-label="Catálogo">
+  <button type="button" class="segmented__option" aria-pressed="true">Productos</button>
+  <button type="button" class="segmented__option" aria-pressed="false">Unidades</button>
+</div>
+```
+
+- El grupo lleva `role="group"` y un `aria-label` que dice qué se elige.
+- `aria-pressed` marca el elegido, también para los estilos. Lo actualiza la página.
+- `segmented--scroll` desplaza el grupo sin ensanchar la página. Quien lo use deja a la vista el botón elegido.
 
 ### Tabla
 
@@ -260,7 +317,7 @@ La única clase es `table`, en el elemento `<table>`.
 
 - Los encabezados llevan `scope="col"`, y la tabla, un `<caption>` o un `aria-label` que diga qué contiene. `<caption>` no tiene estilos propios todavía.
 - La fila cambia de color bajo el mouse, pero eso no la hace un control. Para abrir un registro, la fila necesita un enlace o un botón.
-- `table` no tiene una versión de celular. La página que la use la cambia por tarjetas donde no cabe, como la [lista de cuentas](#de-tabla-a-tarjetas), o la pone en un contenedor que se desplace.
+- `table` no tiene una versión de celular. La página que la use la cambia por tarjetas donde no cabe, como hacen las [listas](#de-tabla-a-tarjetas), o la pone en un contenedor que se desplace.
 
 ### Etiquetas de estado
 
@@ -278,13 +335,80 @@ Siempre van junto a `status`:
 
 El texto siempre dice el estado; el color solo ayuda. Las reglas de cada estado están en el [modelo de datos](modelo-de-datos.md).
 
-La página de cuentas usa las mismas clases con otro texto y un ícono:
+Las listas usan las mismas clases con otro texto y un ícono:
 
-| Estado de la cuenta | Clase                | Ícono              |
-| ------------------- | -------------------- | ------------------ |
-| Activa              | `status--registered` | `status-active`    |
-| Clave temporal      | `status--edited`     | `status-temporary` |
-| Inactiva            | `status--voided`     | `status-inactive`  |
+| Estado             | Clase                | Ícono              | Dónde               |
+| ------------------ | -------------------- | ------------------ | ------------------- |
+| Activo, activa     | `status--registered` | `status-active`    | Cuentas y catálogos |
+| Clave temporal     | `status--edited`     | `status-temporary` | Cuentas             |
+| Inactivo, inactiva | `status--voided`     | `status-inactive`  | Cuentas y catálogos |
+
+Se crean con `createStatus`, de `record-list.js`; los catálogos usan `createActiveStatus`, de `catalog-actions.js`.
+
+### Lista de una página: `record-list.js`
+
+`RecordList` es la lista de Cuentas, Productos y Secciones. La página le entrega una vista, con sus textos, columnas, datos y acciones, y la clase hace lo demás:
+
+```js
+import { RecordList } from '../components/record-list.js';
+
+const list = new RecordList();
+await list.show(view);
+```
+
+Las opciones de una vista y de una acción están en los tipos `ListView` y `ListAction` del archivo.
+
+| Método                    | Qué hace                                                                                                    |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `show(view)`              | Muestra una vista y la carga; sirve también para cambiar de una a otra                                      |
+| `reload()`                | Vuelve a pedir la lista; la anterior sigue a la vista mientras tanto                                        |
+| `add({ errorText, run })` | Crea un elemento, recarga la lista y anuncia el resultado. Lo usan los catálogos                            |
+| `create(openDialog)`      | Solo abre el diálogo: lo que sigue lo decide la página. Lo usa Cuentas, para mostrar la contraseña temporal |
+
+La clase busca sus elementos por `id`, siempre con `list-` al inicio. Se copian de `app/sections.html`, desde `list-loading` hasta `list-cards`. `list-create`, el botón de crear, es opcional.
+
+Reglas que cumple:
+
+- **Una acción a la vez:** con un pedido en curso se desactivan todos los botones de la lista y el de crear.
+- **Resultado:** después de cada cambio, la lista se vuelve a cargar y el foco queda en el botón que se usó. Se anuncia en `list-action-status`, solo para el lector de pantalla.
+- **Error de una acción:** sale arriba de la lista y recibe el foco, porque la fila puede estar lejos. Con un 404 también se recarga la lista. La página puede mostrar ahí un mensaje propio con `showError`.
+- **Error al cargar:** se muestra con un botón «Reintentar».
+- **Cantidad:** pide hasta 100 elementos, el máximo de la API en un pedido; si hay más, lo avisa arriba de la lista.
+
+Las clases empiezan con `record-list`:
+
+| Clase                                                | Uso                                                            |
+| ---------------------------------------------------- | -------------------------------------------------------------- |
+| `record-list__header`, `record-list__subtitle`       | Título con el botón de crear, y texto debajo                   |
+| `record-list`                                        | Contenedor de la lista; su ancho decide entre tabla y tarjetas |
+| `record-list__table`                                 | Caja de la tabla                                               |
+| `record-list__name`                                  | Nombre del elemento, en la tabla                               |
+| `record-list__cards`, `record-list__card`            | Lista de tarjetas y cada una                                   |
+| `record-list__card-name`, `record-list__card-detail` | Nombre y datos, en la tarjeta                                  |
+| `record-list__actions`                               | Botones de un elemento                                         |
+| `record-list__loading`, `record-list__notice`        | Aviso de carga, y aviso de que hay más elementos               |
+| `record-list__error`, `record-list__action-error`    | Error al cargar, y error de una acción                         |
+| `record-list__hidden`                                | Texto solo para el lector de pantalla                          |
+
+#### De tabla a tarjetas
+
+La lista está dos veces en la página, como tabla y como tarjetas, con los mismos datos y botones. El CSS muestra una sola, según el ancho de `record-list`. El corte lo pone cada página en su archivo, porque depende de sus columnas:
+
+| Lista     | Tarjetas por debajo de | Archivo        |
+| --------- | ---------------------- | -------------- |
+| Cuentas   | 920 px                 | `users.css`    |
+| Productos | 670 px                 | `products.css` |
+| Unidades  | 920 px                 | `products.css` |
+| Secciones | 625 px                 | `sections.css` |
+
+```css
+@container record-list (width < 625px) {
+  /* Oculta la tabla y muestra las tarjetas. */
+}
+```
+
+- Es una consulta de contenedor y no `@media`, porque el menú lateral plegado deja más espacio que el abierto.
+- Cada corte es el ancho que pide la tabla con los textos más anchos, más un margen por las diferencias entre navegadores. Si cambia una columna o un botón, se mide de nuevo. El detalle está al final de cada archivo.
 
 ### Diálogo
 
@@ -294,6 +418,7 @@ La página de cuentas usa las mismas clases con otro texto y un ícono:
 | `dialog`          | Caja de hasta 480 px de ancho                 |
 | `dialog__title`   | Título                                        |
 | `dialog__body`    | Texto o campos                                |
+| `dialog__fields`  | Se suma a `dialog__body` y separa los campos  |
 | `dialog__actions` | Botones, alineados a la derecha               |
 
 ```html
@@ -312,7 +437,7 @@ La página de cuentas usa las mismas clases con otro texto y un ícono:
 ```
 
 - El diálogo se ve mientras está en la página. [`modal.js`](#abrir-un-diálogo-modaljs) lo pone, lo quita y maneja el foco: no se escribe en el HTML de la página.
-- Un texto largo se desplaza dentro del diálogo.
+- Un texto largo se desplaza dentro del diálogo, y un nombre largo sin espacios se parte.
 
 ### Abrir un diálogo: `modal.js`
 
@@ -340,9 +465,78 @@ cancelButton.addEventListener('click', close);
 - **`canClose`:** mientras dé `false`, nada lo cierra, tampoco la función que devuelve. Sirve para esperar un pedido en curso.
 - **`closeOnOutsideClick`:** ningún diálogo la usa todavía; así, un clic de más no borra lo escrito ni la contraseña.
 
+### Diálogo con formulario: `form-dialog.js`
+
+`openFormDialog` abre un formulario para crear o editar, sobre `openModal`. Cada diálogo pone sus campos y cómo se guarda:
+
+```js
+import { updateSection } from '../api/catalogs.js';
+import { createField, openFormDialog } from '../components/form-dialog.js';
+
+const name = createField('Sección', 'input', { name: 'name', value: section.name });
+
+const saved = await openFormDialog({
+  title: 'Editar sección',
+  fields: [name],
+  submitText: 'Guardar',
+  busyText: 'Guardando…',
+  errorText: 'No se pudo guardar la sección. Intente de nuevo.',
+  requiredMessages: { name: 'Escriba el nivel y el número, como 10-3.' },
+  readData: (elements) => ({ name: elements.name.value.trim() }),
+  save: (data) => updateSection(section.id, data),
+  opener: button,
+});
+if (saved === null) return;
+```
+
+Todas las opciones son obligatorias:
+
+| Opción                   | Qué es                                                                                             |
+| ------------------------ | -------------------------------------------------------------------------------------------------- |
+| `title`                  | Título del diálogo                                                                                 |
+| `fields`                 | Los campos, en el orden en que se ven. El primero recibe el foco al abrir                          |
+| `submitText`, `busyText` | Texto del botón que guarda, y el mismo mientras responde la API                                    |
+| `errorText`              | Mensaje si algo falla sin respuesta de la API                                                      |
+| `requiredMessages`       | Mensaje de cada campo que no puede ir vacío, con el mismo texto de la API. Lo demás lo revisa ella |
+| `readData`               | Recibe `form.elements` y da los datos con los nombres de la API; uno sin llenar queda en `''`      |
+| `save`                   | Recibe los datos, hace el pedido y da lo guardado                                                  |
+| `opener`                 | Control que recibe el foco al cerrar                                                               |
+
+- La promesa da lo que dio `save`, o `null` si se canceló. `save` también puede dar `null`, sin hacer el pedido, si al editar no cambió nada.
+- `createField(label, tag, properties)` arma un `input` de texto o un `select` obligatorio, con su etiqueta. Las opciones del `select` se agregan después en `control`.
+- Una casilla o un grupo de radios los arma cada diálogo, con la misma forma: `{ name, container, control }`. `container` recibe el mensaje de error y `control`, que lleva `id`, lo anuncia; en un grupo de radios, `control` es el `<fieldset>`.
+
+| Caso                                | Qué ve la persona                                                  |
+| ----------------------------------- | ------------------------------------------------------------------ |
+| Falta un dato obligatorio           | El error debajo del campo, sin llamar a la API                     |
+| Error de validación de la API (422) | El mensaje de la API debajo de cada campo, y el foco en el primero |
+| Otra falla                          | El mensaje dentro del diálogo, sin perder lo escrito               |
+
+### Diálogo de confirmar: `confirm-dialog.js`
+
+`openConfirmDialog` pide confirmar una acción delicada. El foco empieza en «Cancelar»:
+
+```js
+import { updateUser } from '../api/users.js';
+import { openConfirmDialog } from '../components/confirm-dialog.js';
+
+const saved = await openConfirmDialog({
+  title: `Desactivar a ${user.full_name}`,
+  warning: 'No podrá entrar al sistema.',
+  confirmText: 'Desactivar',
+  busyText: 'Desactivando…',
+  opener: button,
+  onConfirm: () => updateUser(user.id, { is_active: false }),
+});
+```
+
+- Todas las opciones son obligatorias.
+- La promesa da lo que dio `onConfirm`, también si es un error, o `null` si se canceló.
+- Se cierra también cuando el pedido falla: el error lo muestra la página.
+
 ### Diálogos de cuentas
 
-Los tres usan `openModal`, los abre la [página de cuentas](#cuentas-pagesusersjs) y devuelven una promesa que termina al cerrarse:
+`showCreateUser` usa [`openFormDialog`](#diálogo-con-formulario-form-dialogjs); `confirmDeactivation`, [`openConfirmDialog`](#diálogo-de-confirmar-confirm-dialogjs), y `showTemporaryPassword`, `openModal`. Los abre la [página de cuentas](#cuentas-pagesusersjs) y devuelven una promesa que termina al cerrarse:
 
 | Función                                             | Para qué                                                             | Foco inicial      | Qué da la promesa                                                      |
 | --------------------------------------------------- | -------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------- |
@@ -357,17 +551,24 @@ Reglas que cumplen:
 - **Una acción a la vez.** Con un pedido en curso, el botón que lo envió queda desactivado con `aria-busy="true"` y el diálogo no se puede cerrar. «Cancelar» lleva `aria-disabled="true"`: no hace nada, pero conserva el foco.
 - **Un clic fuera no los cierra.**
 
-Al crear una cuenta:
-
-| Caso                                | Qué ve la persona                                                         |
-| ----------------------------------- | ------------------------------------------------------------------------- |
-| Falta el nombre o el correo         | El error debajo del campo, sin llamar a la API                            |
-| Error de validación de la API (422) | El mensaje de la API debajo de cada campo, también si el correo se repite |
-| Otra falla                          | El mensaje dentro del diálogo, sin perder lo escrito                      |
+Además:
 
 - El rol se elige con `<input type="radio">` que se ven como botones, así que funcionan las flechas del teclado. Debajo se describe el rol elegido; esos textos deben coincidir con los [permisos por rol](permisos.md).
 - Si el navegador no deja copiar la contraseña, el diálogo lo dice y la deja seleccionada.
-- `confirmDeactivation` se cierra también cuando el pedido falla: el error lo muestra la página.
+
+### Diálogos de catálogos
+
+Los tres usan [`openFormDialog`](#diálogo-con-formulario-form-dialogjs) y sirven para agregar y para editar: sin el elemento, agregan.
+
+| Función                                              | Campos                                 | Además recibe                                                    |
+| ---------------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------- |
+| `showProductDialog({ product, units, opener })`      | Nombre y unidad                        | `units`, las unidades activas, que la página pide antes de abrir |
+| `showUnitDialog({ unit, opener })`                   | Nombre, abreviatura y acepta decimales |                                                                  |
+| `showSectionDialog({ section, schoolYear, opener })` | Sección                                | `schoolYear`, el curso lectivo, que se ve en el título           |
+
+- La promesa da el elemento guardado, o `null` si se canceló o no cambió nada.
+- Al editar se manda solo lo que cambió. Si no cambió nada, el diálogo se cierra sin hacer el pedido.
+- Al editar un producto con la unidad inactiva, esa unidad aparece marcada como «(inactiva)», para no cambiarla sin querer.
 
 ### Mensajes
 
@@ -474,7 +675,7 @@ Reemplaza al menú lateral cuando la pantalla mide menos de 760 px.
 | `mobile-sheet__link`         | Enlace del panel                              |
 | `mobile-sheet__link--active` | Enlace de la página actual                    |
 
-La barra lleva cinco ítems: Inicio, Producciones, Registrar, Reportes y Más. El ejemplo muestra el primero y el último:
+En el diseño, la barra lleva cinco ítems: Inicio, Producciones, Registrar, Reportes y Más. El ejemplo muestra el primero y el último:
 
 ```html
 <nav class="mobile-nav" aria-label="Principal">
@@ -496,7 +697,7 @@ La barra lleva cinco ítems: Inicio, Producciones, Registrar, Reportes y Más. E
 ```
 
 - `mobile-topbar` va antes de `layout`. No es fija: se desplaza con la página.
-- Por ahora, `app/profile.html` y `app/users.html` llevan en la barra de abajo solo Cuentas, Perfil y el botón de cerrar sesión.
+- Por ahora no se usa «Más»: las cuatro páginas con menú llevan en la barra de abajo Productos, Secciones, Cuentas, Perfil y el botón de cerrar sesión. Los tres primeros son [solo para Admin](#elementos-solo-para-admin).
 - El panel solo tiene estilos. Falta el código que ponga y quite `mobile-sheet--open`, actualice `aria-expanded`, cierre con `Escape` y maneje el foco.
 - `layout__content` deja 80 px abajo en celular, para que el menú no tape el final de la página.
 - Contraste sobre blanco: 6.09 en la página actual y 6.39 en los demás ítems.
@@ -675,7 +876,7 @@ link.href = paths.production(5); // '/app/production.html?id=5'
 
 - `paths.production` recibe el `id` del registro, no su código `PM-`.
 - `afterLogin` es la ruta a la que se va después de ingresar. Por ahora es la del perfil; cambiará a la de inicio cuando exista esa página.
-- De `app/` ya están `profile.html`, `new-password.html` y `users.html`. Al crear las demás se usan estos nombres.
+- De `app/` ya están `products.html`, `sections.html`, `users.html`, `profile.html` y `new-password.html`. Al crear las demás se usan estos nombres.
 - Las rutas empiezan en `/`: el sistema se publica en la raíz de un dominio o subdominio, no en una subcarpeta.
 - Los ejemplos de HTML de esta guía escriben la ruta para que se lean solos. Si el enlace se crea con JavaScript, se usa `paths`.
 
@@ -739,6 +940,18 @@ Las páginas no tienen que manejarlo: `auth.js` lo guarda con `setCsrfToken(toke
 
 El token vive solo en memoria y se pierde al recargar o cambiar de página. Por eso cada página con sesión lo recupera al cargar, antes de su primer `POST` o `PATCH`: lo hace [`guardPage`](#guardia-guardjs), que llama a `current()`.
 
+### Filtros: `query.js`
+
+`buildQuery(filters)` arma la consulta de una lista. La usan los módulos de `src/api/`, no las páginas:
+
+```js
+import { buildQuery } from './query.js';
+
+buildQuery({ role: '', is_active: false, page: 2 }); // '?is_active=false&page=2'
+```
+
+Los filtros vacíos no se mandan; `false` sí, porque pide lo inactivo. Sin filtros da un texto vacío.
+
 ### Sesión: `auth.js`
 
 `src/api/auth.js` tiene una función por cada ruta de [Sesión](api/sesion.md):
@@ -786,6 +999,26 @@ await updateUser(4, { is_active: false });
 - `updateUser` recibe solo los campos que cambian. Si no quedaría un administrador activo, falla con `last_admin` (409).
 - La API da la contraseña temporal una sola vez, y no se debe guardar en el navegador.
 
+### Catálogos: `catalogs.js`
+
+`src/api/catalogs.js` tiene las funciones de [Catálogos](api/catalogos.md). Los tres roles listan; crear y editar es solo para Admin:
+
+| Función                                         | Qué hace                              | Devuelve                |
+| ----------------------------------------------- | ------------------------------------- | ----------------------- |
+| `listUnits(filters)`                            | Da una página de unidades             | `{ data, meta }`        |
+| `createUnit({ name, symbol, allows_decimals })` | Crea una unidad activa                | La unidad               |
+| `updateUnit(id, changes)`                       | Edita, activa o desactiva una unidad  | La unidad ya cambiada   |
+| `listProducts(filters)`                         | Da una página de productos            | `{ data, meta }`        |
+| `createProduct({ name, default_unit_id })`      | Crea un producto activo               | El producto             |
+| `updateProduct(id, changes)`                    | Edita, activa o desactiva un producto | El producto ya cambiado |
+| `listSections(filters)`                         | Da una página de secciones            | `{ data, meta }`        |
+| `createSection({ name, school_year })`          | Crea una sección activa               | La sección              |
+| `updateSection(id, changes)`                    | Edita, activa o desactiva una sección | La sección ya cambiada  |
+
+- Las tres listas aceptan `is_active`, `page` y `per_page`. Los productos, además, `q`; las secciones, `school_year`.
+- `updateUnit` falla con `unit_in_use` (409) si se desactiva una unidad que usa algún producto activo.
+- `updateProduct` falla con `unit_inactive` (409) si se activa un producto con la unidad inactiva.
+
 ## 8. Sesión en las páginas
 
 ### Guardia: `guard.js`
@@ -815,6 +1048,22 @@ const user = await guardPage();
 - `guardPage({ allowPendingPassword: true })` también muestra la página si falta cambiar la contraseña temporal.
 - La página de ingreso no la usa.
 - Es una ayuda para la persona, no la protección: la API revisa la sesión en cada pedido.
+
+#### Elementos solo para Admin
+
+`guardPage` quita los elementos con `data-admin-only` antes de mostrar la página, si la persona no es Admin. Sirve para los enlaces del menú y para un botón como el de crear:
+
+```html
+<li data-admin-only>
+  <a class="sidebar__link" href="/app/users.html">
+    <i data-icon="users"></i>
+    <span>Cuentas</span>
+  </a>
+</li>
+```
+
+- También lo lleva el enlace de la página actual, porque alguien puede llegar escribiendo la dirección.
+- El código que busca uno de esos elementos lo hace después de `guardPage` y cuenta con que puede faltar.
 
 ### Cerrar sesión: `logout.js`
 
@@ -897,11 +1146,10 @@ Tiene dos tarjetas:
 
 - Al cambiar la contraseña, la persona sigue en el perfil y ve arriba del formulario «La contraseña quedó cambiada. Se cerraron sus otras sesiones.».
 - El aviso recibe el foco, para que quede a la vista y lo lea el lector de pantalla. Se quita al enviar de nuevo.
-- Los enlaces a Cuentas llevan `data-admin-only`, y `profile.js` los quita si la persona no es Admin. Solo evita mostrar un enlace que no serviría: el permiso lo revisa la API.
 
 ### Cuentas: `pages/users.js`
 
-`src/pages/users.js` es el código de `app/users.html`, donde Admin ve quién entra al sistema. Llama a `guardPage()` sin opciones y carga hasta 100 cuentas, el máximo de la API en un pedido; si hay más, lo avisa arriba de la lista. A los demás roles la API les responde 403, y la página muestra ese mensaje.
+`src/pages/users.js` es el código de `app/users.html`, donde Admin ve quién entra al sistema. Usa la [lista](#lista-de-una-página-record-listjs) y los [diálogos de cuentas](#diálogos-de-cuentas). A los demás roles la API les responde 403, y la página muestra ese mensaje.
 
 | Acción              | Dónde                                  | Qué hace                                                                                                   |
 | ------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -910,41 +1158,27 @@ Tiene dos tarjetas:
 | Desactivar          | En cada cuenta activa, menos la propia | Abre `confirmDeactivation` y después hace el pedido                                                        |
 | Activar             | En cada cuenta inactiva                | Hace el pedido, sin confirmar                                                                              |
 
-Las [reglas de los diálogos](#diálogos-de-cuentas) valen también aquí:
+### Productos: `pages/products.js`
 
-- **Una acción a la vez:** con un pedido en curso se desactivan todos los botones de la lista y el de crear.
-- **Resultado:** después de cada cambio se vuelve a cargar la lista y el foco queda en el mismo botón de esa cuenta o, al crear, en «Crear cuenta». Activar y desactivar se anuncian además en `users-action-status`, solo para el lector de pantalla.
-- **Errores de una acción:** salen arriba de la lista y reciben el foco, porque la fila puede estar lejos. Con un 404 también se recarga la lista.
-- **Error al cargar la lista:** se muestra con un botón «Reintentar».
+`src/pages/products.js` es el código de `app/products.html`. Tiene dos vistas, productos y unidades, que se eligen con [botones](#botones-para-elegir-una-opción).
 
-| Clase                 | Uso                                                            |
-| --------------------- | -------------------------------------------------------------- |
-| `users__header`       | Título y botón de crear                                        |
-| `users`               | Contenedor de la lista; su ancho decide entre tabla y tarjetas |
-| `users__table`        | Caja de la tabla                                               |
-| `users__cards`        | Lista de tarjetas                                              |
-| `users__card`         | Una cuenta en tarjeta                                          |
-| `users__actions`      | Botones de una cuenta                                          |
-| `users__action-error` | Error de una acción; se suma a `message` y `message--error`    |
-| `users__hidden`       | Texto solo para el lector de pantalla                          |
+### Secciones: `pages/sections.js`
 
-#### De tabla a tarjetas
+`src/pages/sections.js` es el código de `app/sections.html`. Muestra las secciones de un curso lectivo, que se elige con [botones](#botones-para-elegir-una-opción): desde 2026 hasta el año siguiente al actual.
 
-La lista está dos veces en la página, como tabla y como tarjetas, con los mismos datos y botones. El CSS muestra una sola: las tarjetas si `users` mide menos de 920 px y la tabla desde ahí.
+### Qué tienen igual los catálogos
 
-```css
-.users {
-  container: users / inline-size;
-}
+Productos, unidades y secciones usan la [lista](#lista-de-una-página-record-listjs) y los [diálogos de catálogos](#diálogos-de-catálogos). Los tres roles las ven, y solo Admin tiene botones:
 
-@container users (width < 920px) {
-  /* Oculta la tabla y muestra las tarjetas. */
-}
-```
+| Acción              | Dónde                   | Qué hace                                               |
+| ------------------- | ----------------------- | ------------------------------------------------------ |
+| Agregar             | Arriba, junto al título | Abre el diálogo vacío                                  |
+| Editar              | En cada fila            | Abre el diálogo con los datos                          |
+| Activar, desactivar | En cada fila            | Hace el pedido sin confirmar, porque se puede deshacer |
 
-- Es una consulta de contenedor y no `@media`, porque el menú lateral plegado deja más espacio que el abierto: en una ventana de 1100 px se ven tarjetas con el menú abierto y la tabla con el menú plegado.
-- La tabla pide hasta 906 px, con el nombre, el correo, el rol y el estado más anchos. Los 920 dejan un margen por las diferencias entre navegadores.
-- Los nombres y correos largos se parten, así que no cambian esa medida. Si cambia una columna o un botón, se mide de nuevo. El detalle está al final de `users.css`.
+- **La elección va en la dirección,** para conservarla al recargar: `?view=units` en Productos y `?year=2027` en Secciones. Con un valor que no existe se ven los productos o el año actual. El botón de atrás sale de la página en vez de recorrer las elecciones.
+- **Unidades antes que productos:** agregar o editar un producto pide primero las unidades activas. Para agregar tiene que haber al menos una.
+- **Los 409 de la API,** como el de una unidad en uso, se ven como cualquier error de una acción.
 
 ## 9. Decisiones de diseño
 

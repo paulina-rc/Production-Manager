@@ -1,0 +1,54 @@
+/*
+ * Página de productos: lo propio de sus dos vistas, productos y unidades. Lo que
+ * toda lista tiene igual está en record-list.css.
+ *
+ * src/pages/products.js pone en la lista data-view con la vista elegida.
+ */
+.products__views {
+  margin-top: 20px;
+}
+
+/* Una unidad larga se parte, pero sin dejar la columna tan angosta que se corten
+   también las normales. */
+.products__unit {
+  min-width: 160px;
+  overflow-wrap: anywhere;
+}
+
+/* Los números se comparan mejor alineados a la derecha. El encabezado es la cuarta
+   columna de las unidades: lo crea record-list.js, sin clase propia. */
+.products__count,
+[data-view='units'] thead th:nth-child(4) {
+  text-align: right;
+}
+
+/*
+ * Las tarjetas reemplazan a la tabla cuando no cabe sin desplazarse. Los anchos
+ * están medidos con los textos más anchos de cada columna, y el corte deja un
+ * margen por las diferencias entre navegadores. Si cambia una columna o un botón,
+ * se mide de nuevo.
+ *
+ * Productos pide hasta 655 px: 150 de nombre, 160 de unidad, 121 de estado, 222 de
+ * los dos botones y 2 de borde.
+ */
+@container record-list (width < 670px) {
+  [data-view='products'] .record-list__table {
+    display: none;
+  }
+
+  [data-view='products'] .record-list__cards {
+    display: grid;
+  }
+}
+
+/* Unidades pide hasta 906 px: 150 de nombre, 181 de abreviatura, 113 de decimales,
+   118 de productos, 120 de estado, 222 de los dos botones y 2 de borde. */
+@container record-list (width < 920px) {
+  [data-view='units'] .record-list__table {
+    display: none;
+  }
+
+  [data-view='units'] .record-list__cards {
+    display: grid;
+  }
+}

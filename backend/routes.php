@@ -13,6 +13,12 @@ use App\Auth\RateLimiter;
 use App\Auth\Role;
 use App\Auth\Session;
 use App\Auth\User;
+use App\Catalogs\ProductController;
+use App\Catalogs\ProductService;
+use App\Catalogs\SectionController;
+use App\Catalogs\SectionService;
+use App\Catalogs\UnitController;
+use App\Catalogs\UnitService;
 use App\Config;
 use App\Database\Connection;
 use App\Http\Request;
@@ -77,4 +83,26 @@ return static function (Router $router, Connection $database, Config $config, Se
     $router->get('/api/users/{id}', $users->show(...), $onlyAdmin);
     $router->patch('/api/users/{id}', $users->update(...), $onlyAdmin);
     $router->post('/api/users/{id}/password', $users->resetPassword(...), $onlyAdmin);
+
+    // Catálogos: docs/api/catalogos.md. Los tres roles los leen porque los
+    // necesitan para registrar producciones.
+    $everyRole = Access::authenticated();
+
+    $units = new UnitController(new UnitService($database));
+    $router->get('/api/units', $units->list(...), $everyRole);
+    $router->post('/api/units', $units->create(...), $onlyAdmin);
+    $router->get('/api/units/{id}', $units->show(...), $everyRole);
+    $router->patch('/api/units/{id}', $units->update(...), $onlyAdmin);
+
+    $products = new ProductController(new ProductService($database));
+    $router->get('/api/products', $products->list(...), $everyRole);
+    $router->post('/api/products', $products->create(...), $onlyAdmin);
+    $router->get('/api/products/{id}', $products->show(...), $everyRole);
+    $router->patch('/api/products/{id}', $products->update(...), $onlyAdmin);
+
+    $sections = new SectionController(new SectionService($database));
+    $router->get('/api/sections', $sections->list(...), $everyRole);
+    $router->post('/api/sections', $sections->create(...), $onlyAdmin);
+    $router->get('/api/sections/{id}', $sections->show(...), $everyRole);
+    $router->patch('/api/sections/{id}', $sections->update(...), $onlyAdmin);
 };
