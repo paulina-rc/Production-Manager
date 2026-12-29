@@ -5,6 +5,7 @@
 @import './base.css';
 @import './guard.css';
 @import './buttons.css';
+@import './segmented.css';
 @import './fields.css';
 @import './table.css';
 @import './dialog.css';

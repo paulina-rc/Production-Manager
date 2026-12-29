@@ -20,7 +20,7 @@
         </div>
         <nav class="sidebar__nav" aria-label="Principal">
           <ul>
-            <li>
+            <li data-admin-only>
               <a
                 class="sidebar__link sidebar__link--active"
                 href="/app/products.html"
@@ -55,10 +55,19 @@
       <main class="layout__content">
         <div class="record-list__header">
           <h1 id="list-title" tabindex="-1">Productos</h1>
+          <button type="button" class="button button--primary" id="list-create" data-admin-only>
+            <span data-icon="add"></span>
+            <span id="products-create-text"></span>
+          </button>
         </div>
-        <p class="record-list__subtitle">
-          Lo que se puede elegir al registrar. Un producto inactivo conserva sus registros.
-        </p>
+        <!-- El subtítulo, el texto del botón de crear y cuál vista está elegida los
+             pone src/pages/products.js. -->
+        <p class="record-list__subtitle" id="products-subtitle"></p>
+
+        <div class="segmented products__views" role="group" aria-label="Catálogo">
+          <button type="button" class="segmented__option" data-view="products">Productos</button>
+          <button type="button" class="segmented__option" data-view="units">Unidades</button>
+        </div>
 
         <!-- Los textos de la lista, sus columnas y sus datos los pone
              src/components/record-list.js. -->
@@ -116,6 +125,7 @@
         class="mobile-nav__link mobile-nav__link--active"
         href="/app/products.html"
         aria-current="page"
+        data-admin-only
       >
         <i data-icon="products"></i>
         <span>Productos</span>

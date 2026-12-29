@@ -1,0 +1,55 @@
+/*
+ * Botones juntos para elegir una opción entre pocas, como la vista de una lista.
+ * Uso: segmented en el grupo, con role="group" y aria-label; segmented__option en
+ * cada botón, con aria-pressed="true" en el elegido y "false" en los demás.
+ */
+.segmented {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.segmented__option {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid var(--color-field-border);
+  background-color: #fff;
+  color: var(--color-text);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-duration),
+    border-color var(--transition-duration);
+}
+
+/* Los bordes de dos vecinos se montan para verse como una sola línea. */
+.segmented__option + .segmented__option {
+  margin-left: -1.5px;
+}
+
+.segmented__option:first-child {
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+
+.segmented__option:last-child {
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+.segmented__option:hover {
+  background-color: var(--color-tint);
+}
+
+.segmented__option[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent);
+  color: #fff;
+}
+
+/* Sobre el vecino: si no, taparía parte del borde o del contorno de foco. */
+.segmented__option[aria-pressed='true'],
+.segmented__option:focus-visible {
+  position: relative;
+}
+
+.segmented__option:focus-visible {
+  z-index: 1;
+}
