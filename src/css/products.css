@@ -1,0 +1,29 @@
+/*
+ * Página de productos: lo propio de su lista. Lo que toda lista tiene igual está
+ * en record-list.css.
+ */
+
+/* Una unidad larga se parte, pero sin dejar la columna tan angosta que se corten
+   también las normales. */
+.products__unit {
+  min-width: 160px;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * Las tarjetas reemplazan a la tabla cuando no cabe sin desplazarse.
+ *
+ * La tabla pide hasta 577 px, medidos con el nombre, la unidad y el estado más
+ * anchos: 150 de nombre, 160 de unidad, 121 de estado, 144 del botón y 2 de
+ * borde. 590 deja un margen por las diferencias entre navegadores. Si cambia una
+ * columna o el botón, se mide de nuevo.
+ */
+@container record-list (width < 590px) {
+  .record-list__table {
+    display: none;
+  }
+
+  .record-list__cards {
+    display: grid;
+  }
+}
