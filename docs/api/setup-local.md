@@ -150,11 +150,11 @@ Como el de migraciones, este comando solo funciona en la línea de comandos y te
 
 ## 6. Servidor de desarrollo
 
-Desde la raíz del proyecto, no desde `backend/`:
-
 ```bash
-php -S 127.0.0.1:8000 -t backend/public backend/public/router.php
+npm run dev:api
 ```
+
+Levanta el servidor incluido en PHP, `php -S`, en el puerto 8000.
 
 Para verificar que responde, en otra terminal:
 
@@ -175,7 +175,7 @@ Se necesitan dos terminales, las dos en la raíz del proyecto.
 En la primera, la API:
 
 ```bash
-php -S 127.0.0.1:8000 -t backend/public backend/public/router.php
+npm run dev:api
 ```
 
 En la segunda, el frontend:
@@ -185,6 +185,13 @@ npm run dev
 ```
 
 Vite muestra la dirección que hay que abrir, normalmente `http://localhost:5173`. Los pedidos a `/api/*` los reenvía al servidor de PHP, así que las páginas y la API comparten origen y no hace falta CORS. El reenvío está en [`vite.config.js`](../../vite.config.js); si la API usa otro puerto, hay que cambiarlo ahí.
+
+Si al ingresar sale uno de estos mensajes, el problema está en la API y no en el correo ni en la contraseña:
+
+| Mensaje                                                       | Causa                                | Qué revisar                                                                               |
+| ------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------- |
+| «El servidor dio una respuesta inesperada. Intente de nuevo.» | PHP no está corriendo                | Que `npm run dev:api` siga abierto en su terminal                                         |
+| «Ocurrió un error en el servidor. Intente de nuevo.»          | Falla la base o `backend/config.php` | Que la base esté encendida, los datos de `config.php` y las [migraciones](#4-migraciones) |
 
 ## 8. Producción con Apache
 

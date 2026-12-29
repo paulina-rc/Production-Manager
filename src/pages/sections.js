@@ -13,18 +13,8 @@ import { initLogout } from '../core/logout.js';
 // El primero que acepta la API; el último es el año siguiente al actual.
 const FIRST_YEAR = 2026;
 
-const LEVELS = { 10: 'Décimo', 11: 'Undécimo', 12: 'Duodécimo' };
-
 const yearGroup = document.querySelector('#sections-years');
 const thisYear = getCostaRicaYear();
-
-/**
- * @param {import('../api/catalogs.js').Section} section
- * @returns {string} El nivel en palabras: el de 10-3 es Décimo.
- */
-function getLevel({ name }) {
-  return LEVELS[name.split('-')[0]];
-}
 
 /**
  * @param {import('../api/catalogs.js').Section} section
@@ -70,21 +60,15 @@ function getSectionActions(section) {
 function createYearView(year, isAdmin) {
   return {
     caption: `Secciones de ${year}`,
-    columns: ['Sección', 'Nivel', 'Estado'],
+    columns: ['Sección', 'Estado'],
     loadingText: 'Cargando las secciones…',
     emptyText: `Todavía no hay secciones de ${year}.`,
     errorText: 'No se pudieron cargar las secciones. Intente de nuevo.',
     getNoticeText: (shown, total) => `Se muestran las primeras ${shown} secciones de ${total}.`,
     load: (perPage) => listSections({ school_year: year, per_page: perPage }),
     getName: (section) => section.name,
-    createCells: (section) => [
-      createNode('td', '', getLevel(section)),
-      createNode('td', '', createSectionStatus(section)),
-    ],
-    createCardDetails: (section) => [
-      createNode('p', 'record-list__card-detail', getLevel(section)),
-      createSectionStatus(section),
-    ],
+    createCells: (section) => [createNode('td', '', createSectionStatus(section))],
+    createCardDetails: (section) => [createSectionStatus(section)],
     getActions: isAdmin ? getSectionActions : undefined,
   };
 }

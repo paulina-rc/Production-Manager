@@ -1,5 +1,5 @@
-// Diálogo para agregar o editar una sección: pide el nivel y el número. La página
-// decide qué pasa después.
+// Diálogo para agregar o editar una sección: pide el nombre. La página decide
+// qué pasa después.
 import { createSection, updateSection } from '../api/catalogs.js';
 import { createNode } from '../core/dom.js';
 import { createField, openFormDialog } from './form-dialog.js';
@@ -7,7 +7,7 @@ import { createField, openFormDialog } from './form-dialog.js';
 const RENAME_HELP = 'El cambio también se ve en los registros anteriores.';
 
 // El mismo texto que responde la API si falta el dato.
-const REQUIRED_MESSAGES = { name: 'Escriba el nivel y el número, como 10-3.' };
+const REQUIRED_MESSAGES = { name: 'Escriba la sección.' };
 
 /**
  * @param {import('../api/catalogs.js').Section|null} section
@@ -16,7 +16,8 @@ const REQUIRED_MESSAGES = { name: 'Escriba el nivel y el número, como 10-3.' };
 function createNameField(section) {
   const field = createField('Sección', 'input', {
     name: 'name',
-    placeholder: 'Ej.: 10-3',
+    placeholder: 'Ej.: 10-3 o 7-A',
+    maxLength: 20,
     value: section?.name ?? '',
   });
   if (section === null) return field;

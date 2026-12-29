@@ -16,7 +16,8 @@ final class SectionInputTest extends TestCase
     /** 2027-01-15 08:00:00 UTC: el último curso lectivo que se acepta es 2028. */
     private const NOW = 1_800_000_000;
 
-    private const BAD_NAME = ['name' => 'Escriba el nivel y el número, como 10-3.'];
+    private const NO_NAME = ['name' => 'Escriba la sección.'];
+    private const LONG_NAME = ['name' => 'La sección es muy larga. Use hasta 20 caracteres.'];
     private const NO_YEAR = ['school_year' => 'Escriba el curso lectivo.'];
     private const BAD_YEAR = ['school_year' => 'Use un año desde 2026 hasta el año siguiente al actual.'];
     private const NO_ACTIVE = ['is_active' => 'Indique si la sección está activa.'];
@@ -39,46 +40,51 @@ final class SectionInputTest extends TestCase
     public static function validNames(): array
     {
         return [
-            'first' => ['10-1', '10-1'],
-            'last' => ['12-99', '12-99'],
+            'two numbers' => ['10-3', '10-3'],
+            'letter' => ['7-A', '7-A'],
+            'letter in another level' => ['11-C', '11-C'],
+            'with a space' => ['9 A', '9 A'],
+            'word' => ['Taller', 'Taller'],
+            // Es otro nombre: no se convierte en 10-3.
+            'leading zero' => ['10-03', '10-03'],
+            // Con tildes, para comprobar que no se cuentan bytes.
+            '20 characters' => [str_repeat('á', 20), str_repeat('á', 20)],
             'spaces around' => [' 10-3 ', '10-3'],
-            // Se quita como cualquier espacio: nunca llega a guardarse.
-            'line break at the end' => ["10-3\n", '10-3'],
+            'spaces inside' => ['9   A', '9 A'],
+            'line break and tab' => ["9\n\tA\n", '9 A'],
+            '20 characters without the extra spaces' => [
+                '  ' . str_repeat('á', 10) . '   ' . str_repeat('é', 9),
+                str_repeat('á', 10) . ' ' . str_repeat('é', 9),
+            ],
         ];
     }
 
+    /**
+     * @param array<string, string> $errors
+     */
     #[DataProvider('invalidNames')]
-    public function testInvalidNames(mixed $name): void
+    public function testInvalidNames(mixed $name, array $errors): void
     {
         $onCreate = SectionInput::forCreate(['name' => $name, 'school_year' => 2027], self::NOW);
         $onUpdate = SectionInput::forUpdate(['name' => $name]);
 
-        self::assertSame(self::BAD_NAME, $onCreate->errors);
+        self::assertSame($errors, $onCreate->errors);
         self::assertSame(['school_year' => 2027], $onCreate->values);
-        self::assertSame(self::BAD_NAME, $onUpdate->errors);
+        self::assertSame($errors, $onUpdate->errors);
         self::assertSame([], $onUpdate->values);
     }
 
     /**
-     * @return array<string, array{mixed}>
+     * @return array<string, array{mixed, array<string, string>}>
      */
     public static function invalidNames(): array
     {
         return [
-            'level below' => ['9-1'],
-            'level above' => ['13-1'],
-            'number 0' => ['10-0'],
-            'leading zero' => ['10-03'],
-            'number of three digits' => ['10-100'],
-            'only level' => ['10'],
-            'without number' => ['10-'],
-            'spaces inside' => ['10 - 3'],
-            'letter at the end' => ['10-3a'],
-            'line break inside' => ["10-\n3"],
-            'two lines' => ["10-3\n10-4"],
-            'number' => [103],
-            'empty' => [''],
-            'null' => [null],
+            'empty' => ['', self::NO_NAME],
+            'only spaces' => [" \n ", self::NO_NAME],
+            'null' => [null, self::NO_NAME],
+            'number' => [103, self::NO_NAME],
+            '21 characters' => [str_repeat('á', 21), self::LONG_NAME],
         ];
     }
 

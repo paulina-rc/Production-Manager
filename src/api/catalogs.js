@@ -33,7 +33,7 @@ import { buildQuery } from './query.js';
 /**
  * @typedef {object} Section
  * @property {number} id
- * @property {string} name Nivel y número, como 10-3.
+ * @property {string} name Nombre libre, como 10-3 o 7-A.
  * @property {number} school_year Curso lectivo.
  * @property {boolean} is_active Si se puede elegir en un registro nuevo.
  * @property {string} created_at En UTC.
@@ -149,7 +149,8 @@ export async function updateProduct(id, changes) {
 
 /**
  * Da una página de secciones, activas e inactivas: primero el curso lectivo más
- * nuevo y, en cada uno, por nivel y número.
+ * nuevo. En cada uno van antes las que empiezan con número, por ese número y luego
+ * por el que sigue al guion; después las demás, por nombre.
  *
  * @param {object} [filters] Los vacíos no se mandan.
  * @param {number|string} [filters.school_year]

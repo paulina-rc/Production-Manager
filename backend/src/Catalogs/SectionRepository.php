@@ -14,10 +14,15 @@ final class SectionRepository
 {
     private const SELECT = 'SELECT id, name, school_year, is_active, created_at FROM sections';
 
-    /** Como texto, 10-10 iría antes que 10-2. */
+    /**
+     * Primero las que empiezan con número. Se comparan como números porque, como
+     * texto, 10-10 iría antes que 10-2.
+     */
     private const ORDER = "ORDER BY school_year DESC,
-            CAST(SUBSTRING_INDEX(name, '-', 1) AS UNSIGNED),
+            name NOT REGEXP '^[0-9]',
+            CAST(name AS UNSIGNED),
             CAST(SUBSTRING_INDEX(name, '-', -1) AS UNSIGNED),
+            name,
             id";
 
     public function __construct(private readonly Connection $connection)

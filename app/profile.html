@@ -83,7 +83,9 @@
               tabindex="-1"
               hidden
             ></p>
-            <form class="profile__form" id="password-form" novalidate>
+            <!-- Con post, si se envía antes de que cargue el JavaScript, la contraseña no queda
+                 en la dirección ni en el historial. -->
+            <form class="profile__form" id="password-form" method="post" novalidate>
               <div class="field">
                 <label for="current-password">Contraseña actual</label>
                 <div class="access__control access__control--password">

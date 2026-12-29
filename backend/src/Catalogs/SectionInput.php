@@ -18,8 +18,8 @@ use DateTimeZone;
  */
 final readonly class SectionInput
 {
-    private const MIN_LEVEL = 10;
-    private const MAX_LEVEL = 12;
+    /** Lo que cabe en sections.name. */
+    private const NAME_LENGTH = 20;
 
     /** El primer curso lectivo que se registra en el sistema. */
     private const FIRST_SCHOOL_YEAR = 2026;
@@ -88,11 +88,11 @@ final readonly class SectionInput
 
             if ($name === 'name') {
                 // Un valor que no es texto se trata como si faltara.
-                $value = is_string($value) ? trim($value) : '';
+                $value = is_string($value) ? self::cleanName($value) : '';
             }
 
             $error = match ($name) {
-                'name' => self::isName($value) ? null : 'Escriba el nivel y el número, como 10-3.',
+                'name' => self::checkName($value),
                 'school_year' => self::checkSchoolYear($value, $lastSchoolYear),
                 'is_active' => is_bool($value) ? null : 'Indique si la sección está activa.',
             };
@@ -108,15 +108,21 @@ final readonly class SectionInput
     }
 
     /**
-     * El número va sin cero a la izquierda para que 10-3 y 10-03 no sean dos
-     * secciones.
+     * Deja un solo espacio donde hay varios: en pantalla se ven igual, y «9 A»
+     * podría quedar dos veces.
      */
-    private static function isName(string $name): bool
+    private static function cleanName(string $name): string
     {
-        // Con D, $ no acepta un salto de línea al final.
-        return preg_match('/^([1-9][0-9]*)-[1-9][0-9]?$/D', $name, $matches) === 1
-            && (int) $matches[1] >= self::MIN_LEVEL
-            && (int) $matches[1] <= self::MAX_LEVEL;
+        return trim((string) preg_replace('/\s+/u', ' ', $name));
+    }
+
+    private static function checkName(string $name): ?string
+    {
+        return match (true) {
+            $name === '' => 'Escriba la sección.',
+            mb_strlen($name, 'UTF-8') > self::NAME_LENGTH => 'La sección es muy larga. Use hasta 20 caracteres.',
+            default => null,
+        };
     }
 
     private static function checkSchoolYear(mixed $year, int $last): ?string
