@@ -1,8 +1,9 @@
 // Página de productos, con dos vistas: los productos y las unidades en que se
 // miden. Todos las ven; Admin además agrega, edita, activa y desactiva.
 import { listProducts, listUnits, updateProduct, updateUnit } from '../api/catalogs.js';
+import { createActions, createActiveStatus } from '../components/catalog-actions.js';
 import { showProductDialog } from '../components/product-dialog.js';
-import { createStatus, RecordList } from '../components/record-list.js';
+import { RecordList } from '../components/record-list.js';
 import { showUnitDialog } from '../components/unit-dialog.js';
 import { createNode } from '../core/dom.js';
 import { guardPage } from '../core/guard.js';
@@ -19,39 +20,6 @@ const viewButtons = document.querySelectorAll('.segmented__option');
 // Cuántas veces se cambió de vista. Si sube mientras llega una respuesta, lo que se
 // iba a abrir ya no corresponde a lo que se ve.
 let viewChanges = 0;
-
-/**
- * @param {boolean} isActive
- * @param {string} text
- * @returns {HTMLElement}
- */
-function createActiveStatus(isActive, text) {
-  return createStatus({
-    text,
-    className: isActive ? 'status--registered' : 'status--voided',
-    icon: isActive ? 'status-active' : 'status-inactive',
-  });
-}
-
-/**
- * Las acciones de una fila, iguales en las dos vistas. Cambiar el estado no pide
- * confirmar: se revierte con un clic y no afecta los registros.
- *
- * @param {import('../api/catalogs.js').Product|import('../api/catalogs.js').Unit} item
- * @param {object} options
- * @param {Pick<import('../components/record-list.js').ListAction, 'errorText'|'run'>}
- *     options.edit
- * @param {Pick<import('../components/record-list.js').ListAction, 'errorText'|'run'>}
- *     options.changeStatus
- * @returns {import('../components/record-list.js').ListAction[]}
- */
-function createActions(item, { edit, changeStatus }) {
-  const verb = item.is_active ? 'Desactivar' : 'Activar';
-  return [
-    { key: 'edit', text: 'Editar', label: `Editar ${item.name}`, ...edit },
-    { key: 'status', text: verb, label: `${verb} ${item.name}`, ...changeStatus },
-  ];
-}
 
 // --- Productos ---
 
