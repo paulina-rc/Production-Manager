@@ -49,7 +49,9 @@ Todos los filtros son opcionales y se combinan. Uno vacío es igual a no mandarl
 **Orden:**
 
 - Unidades y productos: por nombre y luego por `id`.
-- Secciones: por curso lectivo, del más nuevo al más viejo, y después por nivel y número. Se ordenan como números: 10-2 va antes que 10-10.
+- Secciones: por curso lectivo, del más nuevo al más viejo, y dentro del año:
+  1. Las que empiezan con un número, por ese número y luego por el que sigue al guion. Se ordenan como números: 10-2 va antes que 10-10. Si después del guion no hay un número, van primero: 7-A y 7-B, antes que 7-1.
+  2. Las demás, como «Taller», por nombre.
 
 ## Unidades
 
@@ -186,7 +188,7 @@ No se puede, salvo que el mismo pedido le ponga una unidad activa en `default_un
 | Campo         | Tipo         | Qué dice                                |
 | ------------- | ------------ | --------------------------------------- |
 | `id`          | Número       | Id de la sección                        |
-| `name`        | Texto        | Nivel y número, como 10-3               |
+| `name`        | Texto        | Nombre, como 10-3 o 7-A                 |
 | `school_year` | Número       | Curso lectivo                           |
 | `is_active`   | Sí o no      | Si se puede elegir en un registro nuevo |
 | `created_at`  | Fecha y hora | Cuándo se creó                          |
@@ -207,13 +209,15 @@ No se puede, salvo que el mismo pedido le ponga una unidad activa en `default_un
 
 Al crear son obligatorios `name` y `school_year`.
 
-- `name` lleva el nivel, de 10 a 12, un guion y un número de 1 a 99 sin cero a la izquierda. Se rechaza 10-03 para que no exista dos veces la misma sección.
+- `name` es texto libre, de 1 a 20 caracteres, porque el colegio cambia la forma de nombrar las secciones: sirven 10-3, 7-A, «9 A» o «Taller». Varios espacios seguidos quedan en uno, y los caracteres se cuentan después.
+- 10-3 y 10-03 son dos nombres distintos: la API no los toma como la misma sección. En cambio, 7-a y 7-A sí se repiten, por las [reglas comunes](#reglas-comunes).
 - `school_year` es un número entero, desde 2026 hasta el año siguiente al actual en hora de Costa Rica.
 - `name` y `school_year` son únicos juntos: la 10-3 puede existir una vez en cada curso lectivo.
 
 | Campo         | Caso                                   | Mensaje                                                   |
 | ------------- | -------------------------------------- | --------------------------------------------------------- |
-| `name`        | Falta o no tiene la forma indicada     | «Escriba el nivel y el número, como 10-3.»                |
+| `name`        | Falta, está vacío o no es texto        | «Escriba la sección.»                                     |
+| `name`        | Pasa de 20 caracteres                  | «La sección es muy larga. Use hasta 20 caracteres.»       |
 | `name`        | Ya existe en ese curso lectivo         | «Ya existe esa sección en ese curso lectivo.»             |
 | `school_year` | Falta o está vacío                     | «Escriba el curso lectivo.»                               |
 | `school_year` | No es un entero o está fuera del rango | «Use un año desde 2026 hasta el año siguiente al actual.» |
