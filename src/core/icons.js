@@ -3,6 +3,7 @@
 // Se importan uno por uno para que Vite deje fuera del sitio los que no se
 // usan: el paquete trae más de mil.
 import {
+  ArrowLeft,
   Ban,
   ChartColumn,
   Check,
@@ -49,10 +50,12 @@ const ICONS = {
   filters: SlidersHorizontal,
   previous: ChevronLeft,
   next: ChevronRight,
+  back: ArrowLeft,
   menu: Menu,
   close: X,
   copy: Copy,
   add: Plus,
+  edit: Pencil,
   logout: LogOut,
   more: Ellipsis,
   email: Mail,

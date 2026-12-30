@@ -3,7 +3,7 @@
 import { ApiError } from '../api/http.js';
 import { listProductions } from '../api/productions.js';
 import { createNode } from '../core/dom.js';
-import { formatQuantity } from '../core/quantity.js';
+import { formatAmount } from '../core/quantity.js';
 
 const SHOWN = 4;
 
@@ -67,8 +67,8 @@ export class RecentProductions {
    * @returns {HTMLElement}
    */
   #createItem(production) {
-    const { product, section, quantity, unit } = production;
-    const detail = `Sección ${section.name} · ${formatQuantity(quantity)} ${unit.symbol}`;
+    const { product, section } = production;
+    const detail = `Sección ${section.name} · ${formatAmount(production)}`;
     const button = createNode(
       'button',
       'recent-productions__button',

@@ -188,17 +188,38 @@ class SectionField {
       this.#help.textContent = OLD_YEAR_HELP;
       return;
     }
-    this.#showOptions('Cargando las secciones…', []);
+    // La que ya tiene el registro se puede conservar sin esperar la lista, o sin ella.
+    const kept = this.#hasInitialYear() ? [this.#initial] : [];
+    this.#showSelectable('Cargando las secciones…', kept);
 
     try {
       const sections = await listAllPages(listSections, { school_year: year, is_active: true });
       if (!isOld()) this.#showSections(sections);
     } catch (error) {
       if (isOld() || isSessionOver(error)) return;
-      this.#showOptions('Elija una sección', []);
+      this.#showSelectable('Elija una sección', kept);
       this.#help.textContent = getErrorMessage(error, SECTIONS_ERROR);
       this.#retryButton.hidden = false;
     }
+  }
+
+  /**
+   * @returns {boolean} true si la sección que ya tiene el registro es del año elegido.
+   */
+  #hasInitialYear() {
+    return String(this.#initial?.school_year) === this.#year;
+  }
+
+  /**
+   * @param {string} emptyText
+   * @param {{id: number, name: string}[]} sections
+   */
+  #showSelectable(emptyText, sections) {
+    this.#showOptions(
+      emptyText,
+      sections.map(({ id, name }) => new Option(name, id))
+    );
+    selectOption(this.field.control, this.#wantedId);
   }
 
   /**
@@ -207,8 +228,7 @@ class SectionField {
   #showSections(sections) {
     const options = sections.map(({ id, name }) => new Option(name, id));
     const initial = this.#initial;
-    const isMissing =
-      String(initial?.school_year) === this.#year && !sections.some(({ id }) => id === initial.id);
+    const isMissing = this.#hasInitialYear() && !sections.some(({ id }) => id === initial.id);
     if (isMissing) options.push(new Option(`${initial.name} (inactiva)`, initial.id));
 
     this.#showOptions('Elija una sección', options);
@@ -246,6 +266,7 @@ export class ProductionForm {
   #errorText;
   #save;
   #onSaved;
+  #onCancel;
 
   #product;
   #quantity;
@@ -258,6 +279,8 @@ export class ProductionForm {
   #fields;
   #formError = createNode('p', 'message message--error');
   #submitButton;
+  /** @type {HTMLButtonElement|null} */
+  #cancelButton = null;
 
   /**
    * @param {object} options
@@ -269,8 +292,12 @@ export class ProductionForm {
    * @param {string} options.submitText Botón que guarda, como «Guardar».
    * @param {string} options.busyText El mismo botón mientras responde la API.
    * @param {string} options.errorText Mensaje si algo falla sin respuesta de la API.
-   * @param {(data: ProductionData) => Promise<Production>} options.save Hace el pedido.
-   * @param {(production: Production) => void} options.onSaved Recibe lo que dio save.
+   * @param {(data: ProductionData) => Promise<Production|null>} options.save Hace el
+   *     pedido. Puede dar null si no había nada que guardar.
+   * @param {(production: Production|null) => void} options.onSaved Recibe lo que dio
+   *     save.
+   * @param {() => void} [options.onCancel] Con ella hay un botón «Cancelar», que la
+   *     llama.
    */
   constructor({
     user,
@@ -282,6 +309,7 @@ export class ProductionForm {
     errorText,
     save,
     onSaved,
+    onCancel,
   }) {
     this.#products = products;
     this.#initial = production;
@@ -290,6 +318,7 @@ export class ProductionForm {
     this.#errorText = errorText;
     this.#save = save;
     this.#onSaved = onSaved;
+    this.#onCancel = onCancel;
 
     const isAdmin = user.role === 'admin';
     this.#product = this.#createProductField(isAdmin);
@@ -353,6 +382,13 @@ export class ProductionForm {
   clearForNext() {
     this.#quantity.control.value = '';
     this.#rawMaterials.control.value = '';
+  }
+
+  /**
+   * Lleva el foco al primer campo. El formulario ya debe estar a la vista.
+   */
+  focusFirst() {
+    this.#fields[0].control.focus();
   }
 
   focusQuantity() {
@@ -434,16 +470,13 @@ export class ProductionForm {
   #createForm() {
     this.#formError.setAttribute('role', 'alert');
     this.#formError.hidden = true;
-    this.#submitButton = createNode('button', 'button button--primary', this.#submitText);
-    this.#submitButton.type = 'submit';
-
     const containers = this.#fields.map((field) => field.container);
     const form = createNode(
       'form',
       'production-form',
       ...containers,
       this.#formError,
-      this.#submitButton
+      this.#createButtons()
     );
     // Los mensajes los da la API, no el navegador.
     form.noValidate = true;
@@ -452,6 +485,22 @@ export class ProductionForm {
       field.container.addEventListener('input', () => clearFieldError(field));
     }
     return form;
+  }
+
+  /**
+   * @returns {HTMLElement}
+   */
+  #createButtons() {
+    this.#submitButton = createNode('button', 'button button--primary', this.#submitText);
+    this.#submitButton.type = 'submit';
+    const buttons = createNode('div', 'production-form__buttons', this.#submitButton);
+    if (!this.#onCancel) return buttons;
+
+    this.#cancelButton = createNode('button', 'button', 'Cancelar');
+    this.#cancelButton.type = 'button';
+    this.#cancelButton.addEventListener('click', () => this.#onCancel());
+    buttons.append(this.#cancelButton);
+    return buttons;
   }
 
   /**
@@ -530,6 +579,8 @@ export class ProductionForm {
     this.#submitButton.disabled = isBusy;
     this.#submitButton.setAttribute('aria-busy', String(isBusy));
     this.#submitButton.textContent = isBusy ? this.#busyText : this.#submitText;
+    // Con el pedido en camino, cancelar no evitaría que se guarde.
+    if (this.#cancelButton) this.#cancelButton.disabled = isBusy;
   }
 
   /**

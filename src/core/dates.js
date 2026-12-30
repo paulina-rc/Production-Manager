@@ -67,6 +67,13 @@ const DAY_FORMAT = new Intl.DateTimeFormat('es-CR', {
   month: 'short',
 });
 
+const LONG_DAY_FORMAT = new Intl.DateTimeFormat('es-CR', {
+  timeZone: 'UTC',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
 /**
  * Convierte un día en una hora con la que se puede calcular. Siempre en UTC: con la
  * hora de Costa Rica, un día escrito en YYYY-MM-DD daría el anterior.
@@ -142,6 +149,16 @@ export function formatDay(day) {
  */
 export function formatShortDay(day) {
   return day.split('-').reverse().join('/');
+}
+
+/**
+ * Escribe un día completo, como «18 de diciembre de 2026».
+ *
+ * @param {string} day En YYYY-MM-DD.
+ * @returns {string}
+ */
+export function formatLongDay(day) {
+  return LONG_DAY_FORMAT.format(parseDay(day));
 }
 
 /**
