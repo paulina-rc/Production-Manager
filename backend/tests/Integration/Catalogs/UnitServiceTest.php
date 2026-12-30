@@ -1,6 +1,6 @@
 <?php
 
-// Comprueba las reglas de las unidades: repetidos, desactivación y lista.
+// Comprueba las reglas de las unidades: repetidos, desactivación, decimales y lista.
 //
 // Necesita una base de pruebas: ver tests/Support/TestDatabase.php.
 
@@ -12,7 +12,9 @@ use App\Catalogs\Unit;
 use App\Catalogs\UnitService;
 use App\Database\Connection;
 use App\Http\ApiError;
+use App\Tests\Support\AuthTables;
 use App\Tests\Support\CatalogTables;
+use App\Tests\Support\ProductionTables;
 use App\Tests\Support\TestDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -31,21 +33,30 @@ final class UnitServiceTest extends TestCase
 
     private static Connection $connection;
     private static CatalogTables $tables;
+    private static AuthTables $users;
+    private static ProductionTables $productions;
 
     public static function setUpBeforeClass(): void
     {
         self::$connection = TestDatabase::connect();
         self::$tables = new CatalogTables(self::$connection);
+        self::$users = new AuthTables(self::$connection);
+        self::$productions = new ProductionTables(self::$connection);
     }
 
     protected function setUp(): void
     {
+        // productions apunta a las demás.
+        self::$users->create();
         self::$tables->create();
+        self::$productions->create();
     }
 
     protected function tearDown(): void
     {
+        self::$productions->drop();
         self::$tables->drop();
+        self::$users->drop();
     }
 
     public function testCreate(): void
@@ -259,6 +270,77 @@ final class UnitServiceTest extends TestCase
         self::assertFalse(self::service()->update($id, ['is_active' => false])->isActive);
     }
 
+    public function testCannotLoseDecimalsInUse(): void
+    {
+        $id = self::$tables->insertUnit();
+        // Entre las demás, basta con una.
+        self::insertProductions($id, ['12.00', '12.50', '3.00']);
+        $before = self::$tables->unit($id);
+
+        // El nombre tampoco se guarda.
+        $error = self::assertApiError(
+            409,
+            'unit_has_decimals',
+            [],
+            static fn () => self::service()->update($id, ['name' => 'Kilo', 'allows_decimals' => false]),
+        );
+
+        self::assertSame(
+            'Hay producciones con decimales en esta unidad. Para usar solo enteros, cree otra unidad.',
+            $error->getMessage(),
+        );
+        self::assertSame($before, self::$tables->unit($id));
+    }
+
+    /**
+     * testUpdateSavesOnlyWhatArrived() los quita sin que haya producciones.
+     */
+    public function testLosesDecimalsNotInUse(): void
+    {
+        $id = self::$tables->insertUnit();
+        self::insertProductions($id, ['12.00']);
+        // Las de otra unidad no lo impiden.
+        self::insertProductions(self::$tables->insertUnit(['name' => 'Gramo', 'symbol' => 'g']), ['12.50']);
+
+        self::assertFalse(self::service()->update($id, ['allows_decimals' => false])->allowsDecimals);
+    }
+
+    public function testCanEditWithDecimalsInUse(): void
+    {
+        $id = self::$tables->insertUnit();
+        self::insertProductions($id, ['12.50']);
+
+        $unit = self::service()->update($id, ['name' => 'Kilo', 'allows_decimals' => true]);
+
+        self::assertSame('Kilo', $unit->name);
+        self::assertTrue($unit->allowsDecimals);
+    }
+
+    public function testUnitAlreadyWithoutDecimalsHasNothingToLose(): void
+    {
+        $id = self::$tables->insertUnit(['allows_decimals' => false]);
+        // No debería pasar, pero muestra que solo cuenta el paso de sí a no.
+        self::insertProductions($id, ['12.50']);
+
+        self::assertFalse(self::service()->update($id, ['allows_decimals' => false])->allowsDecimals);
+    }
+
+    public function testUnitInUseGoesBeforeDecimals(): void
+    {
+        $id = self::$tables->insertUnit();
+        // También crea un producto activo.
+        self::insertProductions($id, ['12.50']);
+        $before = self::$tables->unit($id);
+
+        self::assertApiError(
+            409,
+            'unit_in_use',
+            [],
+            static fn () => self::service()->update($id, ['allows_decimals' => false, 'is_active' => false]),
+        );
+        self::assertSame($before, self::$tables->unit($id));
+    }
+
     public function testInvalidDataGoesBeforeConflict(): void
     {
         $id = self::$tables->insertUnit();
@@ -267,6 +349,13 @@ final class UnitServiceTest extends TestCase
         self::assertInvalid(
             ['name' => 'Escriba el nombre.'],
             static fn () => self::service()->update($id, ['name' => '', 'is_active' => false]),
+        );
+
+        self::insertProductions($id, ['12.50']);
+
+        self::assertInvalid(
+            ['name' => 'Escriba el nombre.'],
+            static fn () => self::service()->update($id, ['name' => '', 'allows_decimals' => false]),
         );
     }
 
@@ -400,6 +489,27 @@ final class UnitServiceTest extends TestCase
         self::$tables->insertProduct($gram, ['name' => 'Uno']);
         self::$tables->insertProduct($gram, ['name' => 'Dos', 'is_active' => false]);
         self::$tables->insertProduct($kilogram, ['name' => 'Tres']);
+    }
+
+    /**
+     * Crea una producción por cantidad, con un producto activo de esa unidad.
+     *
+     * @param list<string> $quantities
+     */
+    private static function insertProductions(int $unitId, array $quantities): void
+    {
+        $userId = self::$users->insertUser(['email' => "unidad{$unitId}@example.com"]);
+        $references = [
+            'product_id' => self::$tables->insertProduct($unitId, ['name' => "Producto de la unidad {$unitId}"]),
+            'section_id' => self::$tables->insertSection(['name' => "10-{$unitId}"]),
+            'unit_id' => $unitId,
+            'registered_by' => $userId,
+            'processed_by' => $userId,
+        ];
+
+        foreach ($quantities as $quantity) {
+            self::$productions->insertProduction([...$references, 'quantity' => $quantity]);
+        }
     }
 
     private static function countUnits(): int

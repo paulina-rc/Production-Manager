@@ -14,6 +14,8 @@ use App\Database\Connection;
  */
 final class ProductionTables
 {
+    public const CREATED_AT = '2027-01-15 08:00:00';
+
     /** change_log va después porque apunta a productions. */
     private const MIGRATIONS = [
         __DIR__ . '/../../migrations/0007_create_productions.sql',
@@ -44,6 +46,43 @@ final class ProductionTables
     }
 
     /**
+     * Crea una producción de 12.50 del viernes 15 de enero de 2027, sin
+     * historial.
+     *
+     * @param array<string, int|string> $values product_id, section_id, unit_id,
+     *     registered_by y processed_by, más las columnas que deben ser distintas.
+     */
+    public function insertProduction(array $values): int
+    {
+        return $this->insert('productions', [
+            'production_date' => '2027-01-15',
+            'quantity' => '12.50',
+            'raw_materials' => 'Materia prima de ejemplo',
+            'created_at' => self::CREATED_AT,
+            'updated_at' => self::CREATED_AT,
+            ...$values,
+        ]);
+    }
+
+    /**
+     * Agrega una fila al historial, sin cambiar la producción.
+     *
+     * @param string $action create, update o void.
+     */
+    public function insertChange(int $productionId, int $userId, string $action): int
+    {
+        return $this->insert('change_log', [
+            'production_id' => $productionId,
+            'user_id' => $userId,
+            'user_name' => 'Ana Mora',
+            'user_role' => 'professor',
+            'action' => $action,
+            'changes' => '[]',
+            'created_at' => self::CREATED_AT,
+        ]);
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     public function productions(): array
@@ -57,5 +96,18 @@ final class ProductionTables
     public function changeLog(): array
     {
         return $this->connection->fetchAll('SELECT * FROM change_log ORDER BY id');
+    }
+
+    /**
+     * @param array<string, int|string> $row
+     */
+    private function insert(string $table, array $row): int
+    {
+        $columns = implode(', ', array_keys($row));
+        $marks = implode(', ', array_fill(0, count($row), '?'));
+
+        $this->connection->execute("INSERT INTO {$table} ({$columns}) VALUES ({$marks})", array_values($row));
+
+        return $this->connection->lastInsertId();
     }
 }
