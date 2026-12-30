@@ -6,11 +6,13 @@ import { createProduction, listPeople } from '../api/productions.js';
 import { ProductionForm } from '../components/production-form.js';
 import { RecentProductions } from '../components/recent-productions.js';
 import { getErrorMessage, isSessionOver } from '../components/record-list.js';
+import { createNode } from '../core/dom.js';
 import { guardPage } from '../core/guard.js';
 import { renderIcons } from '../core/icons.js';
 import { initLogout } from '../core/logout.js';
 import { initMobileMenu } from '../core/mobile-menu.js';
-import { formatQuantity } from '../core/quantity.js';
+import { paths } from '../core/paths.js';
+import { formatAmount } from '../core/quantity.js';
 
 const LOAD_ERROR = 'No se pudieron cargar los datos del formulario. Intente de nuevo.';
 
@@ -33,14 +35,14 @@ function hideNotice() {
 /**
  * Lleva el foco al aviso: queda a la vista aunque el formulario sea largo.
  *
- * @param {string} text
  * @param {boolean} isSuccess
+ * @param {...(Node|string)} content
  */
-function showNotice(text, isSuccess) {
+function showNotice(isSuccess, ...content) {
   notice.classList.toggle('message--success', isSuccess);
   notice.classList.toggle('register__notice--info', !isSuccess);
   notice.hidden = false;
-  notice.textContent = text;
+  notice.replaceChildren(...content);
   notice.focus();
 }
 
@@ -48,9 +50,19 @@ function showNotice(text, isSuccess) {
  * @param {Production} production
  * @returns {string}
  */
-function getSavedText({ code, product, quantity, unit, section }) {
-  const amount = `${formatQuantity(quantity)} ${unit.symbol}`;
+function getSavedText(production) {
+  const { code, product, section } = production;
+  const amount = formatAmount(production);
   return `Guardada con el código ${code}: ${product.name}, ${amount}, sección ${section.name}.`;
+}
+
+/**
+ * @param {Production} production
+ */
+function showSaved(production) {
+  const link = createNode('a', 'register__notice-link', 'Ver el registro');
+  link.href = paths.production(production.id);
+  showNotice(true, getSavedText(production), ' ', link);
 }
 
 /**
@@ -89,7 +101,7 @@ function showContent(user, products, people) {
     },
     onSaved(production) {
       form.clearForNext();
-      showNotice(getSavedText(production), true);
+      showSaved(production);
       recent.load();
     },
   });
@@ -101,7 +113,7 @@ function showContent(user, products, people) {
     async onSelect(production) {
       hideNotice();
       const missing = await form.fill(production);
-      if (missing.length > 0) showNotice(getMissingText(missing), false);
+      if (missing.length > 0) showNotice(false, getMissingText(missing));
       else form.focusQuantity();
     },
   });

@@ -47,8 +47,10 @@ const OPEN_KEY = 'open';
  *     nombre es un botón y se puede tocar toda la fila o la tarjeta. Recibe también
  *     ese botón, por si abre un diálogo. La página dice cuál está abierto con
  *     setOpen().
+ * @property {(item: T) => string} [getHref] Con ella, el nombre es un enlace a esa
+ *     dirección y se puede tocar toda la fila o la tarjeta. No se combina con onOpen.
  * @property {(item: T) => Node[]} [createName] Lo que se ve en lugar del nombre
- *     solo. Puede quedar dentro de un botón: lleva <span>, no <p> ni <div>.
+ *     solo. Puede quedar dentro de un botón o de un enlace: lleva <span>, no <p> ni <div>.
  */
 
 /** @typedef {import('../api/catalogs.js').ListMeta} ListMeta */
@@ -305,6 +307,7 @@ export class RecordList {
     const row = createNode('tr', '', name, ...this.#view.createCells(item));
     if (this.#view.getActions) row.append(createNode('td', '', ...this.#createActions(item)));
     this.#makeOpenable(row, item);
+    this.#makeLinked(row);
     return row;
   }
 
@@ -321,15 +324,22 @@ export class RecordList {
       ...this.#createActions(item)
     );
     this.#makeOpenable(card, item);
+    this.#makeLinked(card);
     return card;
   }
 
   /**
    * @param {object} item
-   * @returns {(Node|string)[]} Dentro de un botón, si el elemento se puede abrir.
+   * @returns {(Node|string)[]} Dentro de un botón, si el elemento se puede abrir, o de
+   *     un enlace, si tiene su propia página.
    */
   #createName(item) {
     const content = this.#view.createName?.(item) ?? [this.#view.getName(item)];
+    if (this.#view.getHref) {
+      const link = createNode('a', 'record-list__link', ...content);
+      link.href = this.#view.getHref(item);
+      return [link];
+    }
     if (!this.#view.onOpen) return content;
 
     const button = createNode('button', 'record-list__open', ...content);
@@ -358,6 +368,26 @@ export class RecordList {
       if (button !== openButton || openButton.disabled) return;
       this.#clearActionMessages();
       onOpen(item, openButton);
+    });
+  }
+
+  /**
+   * Sigue el enlace del nombre al tocar cualquier parte de su fila o su tarjeta.
+   *
+   * @param {HTMLElement} node
+   */
+  #makeLinked(node) {
+    if (!this.#view.getHref) return;
+
+    const link = node.querySelector('.record-list__link');
+    node.classList.add('record-list__item');
+    node.addEventListener('click', (event) => {
+      // El enlace y los botones hacen lo suyo; aquí llega también el clic de abajo.
+      if (event.target.closest('a, button')) return;
+      // Soltar el mouse después de seleccionar un texto también es un clic.
+      if (!getSelection().isCollapsed) return;
+      // Copia las teclas: con Ctrl, el navegador lo abre en otra pestaña.
+      link.dispatchEvent(new MouseEvent('click', event));
     });
   }
 

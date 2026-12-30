@@ -1,5 +1,6 @@
 /*
- * Página para registrar una producción: el formulario y, al lado, las recientes.
+ * Página para registrar una producción: el formulario y, al lado, las recientes. La
+ * página de una producción también la enlaza, por los estilos del formulario.
  * Uso: register contiene register__notice y register__columns, con register__main y
  * recent-productions. El formulario lo crea src/components/production-form.js; el
  * campo de la fecha, src/components/date-choice.js.
@@ -32,6 +33,15 @@
 .register__notice--info {
   border-color: var(--color-line);
   background-color: var(--color-tint);
+}
+
+/* En su propia línea, para que sea fácil de tocar. */
+.register__notice-link {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  text-decoration: underline;
 }
 
 .register__columns {
@@ -93,6 +103,17 @@
 /* Sin un producto elegido no hay unidad, y su separación se vería como un hueco. */
 .production-form__unit:empty {
   display: none;
+}
+
+.production-form__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Solo o con «Cancelar» al lado, ocupa el ancho que queda. */
+.production-form__buttons .button--primary {
+  flex: 1;
 }
 
 .production-form__retry {

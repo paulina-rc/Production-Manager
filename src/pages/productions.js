@@ -3,21 +3,18 @@
 import { listProductions } from '../api/productions.js';
 import { Pagination } from '../components/pagination.js';
 import { FILTER_NAMES, ProductionFilters, readFilters } from '../components/production-filters.js';
-import { createStatus, RecordList } from '../components/record-list.js';
+import { createProductionStatus } from '../components/production-status.js';
+import { RecordList } from '../components/record-list.js';
 import { formatShortDay } from '../core/dates.js';
 import { createNode } from '../core/dom.js';
 import { guardPage } from '../core/guard.js';
 import { renderIcons } from '../core/icons.js';
 import { initLogout } from '../core/logout.js';
 import { initMobileMenu } from '../core/mobile-menu.js';
-import { formatQuantity } from '../core/quantity.js';
+import { paths } from '../core/paths.js';
+import { formatAmount } from '../core/quantity.js';
 
 const PER_PAGE = 20;
-
-const STATUSES = {
-  registered: { text: 'Registrado', className: 'status--registered', icon: 'status-registered' },
-  edited: { text: 'Editado', className: 'status--edited', icon: 'status-edited' },
-};
 
 /** @typedef {import('../api/productions.js').Production} Production */
 
@@ -26,14 +23,6 @@ const totalText = document.querySelector('#productions-total');
 const clearButton = document.querySelector('#productions-clear');
 
 // --- Cada producción ---
-
-/**
- * @param {Production} production
- * @returns {string}
- */
-function getQuantityText({ quantity, unit }) {
-  return `${formatQuantity(quantity)} ${unit.symbol}`;
-}
 
 /**
  * @param {Production} production
@@ -62,10 +51,10 @@ function createCells(production) {
   return [
     createNode('td', 'productions__date', formatShortDay(day)),
     createNode('td', 'productions__section', section.name),
-    createNode('td', 'productions__quantity', getQuantityText(production)),
+    createNode('td', 'productions__quantity', formatAmount(production)),
     createNode('td', 'productions__person', author.full_name),
     createNode('td', 'productions__person', processor.full_name),
-    createNode('td', '', createStatus(STATUSES[production.status])),
+    createNode('td', '', createProductionStatus(production)),
   ];
 }
 
@@ -74,7 +63,7 @@ function createCells(production) {
  * @returns {HTMLElement[]}
  */
 function createCardDetails(production) {
-  const { code, production_date: day, section, processed_by: processor, status } = production;
+  const { code, production_date: day, section, processed_by: processor } = production;
   return [
     createNode('p', 'productions__card-detail', `${code} · ${formatShortDay(day)}`),
     createNode('p', 'productions__card-detail', `Sección ${section.name}`),
@@ -82,8 +71,8 @@ function createCardDetails(production) {
     createNode(
       'div',
       'productions__card-footer',
-      createNode('p', 'productions__card-quantity', getQuantityText(production)),
-      createStatus(STATUSES[status])
+      createNode('p', 'productions__card-quantity', formatAmount(production)),
+      createProductionStatus(production)
     ),
   ];
 }
@@ -208,6 +197,7 @@ await list.show({
   onLoad: showMeta,
   onLoadError: showLoadError,
   getName: ({ product }) => product.name,
+  getHref: ({ id }) => paths.production(id),
   createName,
   createCells,
   createCardDetails,
