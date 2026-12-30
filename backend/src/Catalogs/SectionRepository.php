@@ -12,7 +12,10 @@ use DateTimeZone;
 
 final class SectionRepository
 {
-    private const SELECT = 'SELECT id, name, school_year, is_active, created_at FROM sections';
+    // Las producciones se cuentan aquí mismo para no hacer una consulta por sección.
+    private const SELECT = 'SELECT id, name, school_year, is_active, created_at,
+            (SELECT COUNT(*) FROM productions WHERE productions.section_id = sections.id) AS production_count
+        FROM sections';
 
     /**
      * Primero las que empiezan con número. Se comparan como números porque, como
@@ -38,10 +41,17 @@ final class SectionRepository
 
     /**
      * Lee la sección y la bloquea hasta que termine la transacción.
+     *
+     * No cuenta sus producciones: sería una lectura sin bloqueo, y la primera de
+     * la transacción fija lo que ven las siguientes. No se vería lo que guardó el
+     * pedido al que este esperó.
      */
     public function lock(int $id): ?Section
     {
-        $row = $this->connection->fetchOne(self::SELECT . ' WHERE id = ? FOR UPDATE', [$id]);
+        $row = $this->connection->fetchOne(
+            'SELECT id, name, school_year, is_active, created_at FROM sections WHERE id = ? FOR UPDATE',
+            [$id],
+        );
 
         return $row === null ? null : self::toSection($row);
     }
@@ -154,6 +164,7 @@ final class SectionRepository
             $row['name'],
             $row['school_year'],
             $row['is_active'] === 1,
+            $row['production_count'] ?? null,
             new DateTimeImmutable($row['created_at'], new DateTimeZone('UTC')),
         );
     }

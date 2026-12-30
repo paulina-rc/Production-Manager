@@ -66,7 +66,7 @@ final class SectionController
     /**
      * Nombra cada campo: uno que se agregue a Section no sale por su cuenta.
      *
-     * @return array<string, bool|int|string>
+     * @return array<string, bool|int|string|null>
      */
     private static function section(Section $section): array
     {
@@ -75,6 +75,7 @@ final class SectionController
             'name' => $section->name,
             'school_year' => $section->schoolYear,
             'is_active' => $section->isActive,
+            'production_count' => $section->productionCount,
             'created_at' => ApiTime::format($section->createdAt),
         ];
     }

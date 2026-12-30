@@ -81,6 +81,7 @@ final class ProductController
                 'allows_decimals' => $product->unit['allows_decimals'],
             ],
             'is_active' => $product->isActive,
+            'production_count' => $product->productionCount,
             'created_at' => ApiTime::format($product->createdAt),
         ];
     }
