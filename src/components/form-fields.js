@@ -66,10 +66,12 @@ export function clearFieldError({ container, control }) {
 /**
  * @param {FormField} field
  * @param {string} message
+ * @param {boolean} isAnnounced Con true, el lector de pantalla lo lee al aparecer.
  */
-function showFieldError({ container, control }, message) {
+function showFieldError({ container, control }, message, isAnnounced) {
   const error = createNode('p', 'field__error', message);
   error.id = `${control.id}-error`;
+  if (isAnnounced) error.setAttribute('role', 'alert');
   container.classList.add('field--error');
   container.append(error);
   control.setAttribute('aria-invalid', 'true');
@@ -78,17 +80,20 @@ function showFieldError({ container, control }, message) {
 }
 
 /**
- * Marca los campos con error y lleva el foco al primero.
+ * Marca los campos con error y lleva el foco al primero. Si el foco no se mueve, los
+ * mensajes se anuncian solos.
  *
  * @param {FormField[]} fields
  * @param {Record<string, string>} messages Mensaje por nombre de campo.
+ * @param {object} [options]
+ * @param {boolean} [options.moveFocus] Con false, el foco queda donde está.
  * @returns {boolean} false si ninguno es de este formulario.
  */
-export function showFieldErrors(fields, messages) {
+export function showFieldErrors(fields, messages, { moveFocus = true } = {}) {
   const invalid = fields.filter(({ name }) => messages[name]);
-  for (const field of invalid) showFieldError(field, messages[field.name]);
+  for (const field of invalid) showFieldError(field, messages[field.name], !moveFocus);
   if (invalid.length === 0) return false;
 
-  focusField(invalid[0]);
+  if (moveFocus) focusField(invalid[0]);
   return true;
 }

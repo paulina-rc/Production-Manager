@@ -6,6 +6,8 @@ import {
   Ban,
   ChartColumn,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Circle,
   CircleCheck,
   CirclePlus,
@@ -24,8 +26,10 @@ import {
   Mail,
   Menu,
   Package,
+  Pencil,
   Plus,
   Search,
+  SlidersHorizontal,
   Users,
   X,
 } from 'lucide';
@@ -42,6 +46,9 @@ const ICONS = {
   users: Users,
   profile: CircleUser,
   search: Search,
+  filters: SlidersHorizontal,
+  previous: ChevronLeft,
+  next: ChevronRight,
   menu: Menu,
   close: X,
   copy: Copy,
@@ -57,6 +64,8 @@ const ICONS = {
   'status-active': Check,
   'status-temporary': Clock,
   'status-inactive': Ban,
+  'status-registered': Check,
+  'status-edited': Pencil,
 };
 
 /**

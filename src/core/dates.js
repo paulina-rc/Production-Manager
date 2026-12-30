@@ -132,3 +132,28 @@ export function formatDay(day) {
   const { weekday, day: number, month } = Object.fromEntries(parts);
   return `${weekday[0].toUpperCase()}${weekday.slice(1)} ${number} ${month}`;
 }
+
+/**
+ * Escribe un día como 21/12/2026. Trabaja con el texto: convertido con la hora local,
+ * en Costa Rica daría el día anterior.
+ *
+ * @param {string} day En YYYY-MM-DD.
+ * @returns {string}
+ */
+export function formatShortDay(day) {
+  return day.split('-').reverse().join('/');
+}
+
+/**
+ * Dice si un texto es un día que existe, con el año completo. Mientras se escribe un año,
+ * el campo de fecha ya da un valor, como 0002-03-08: ese todavía no sirve.
+ *
+ * @param {string} text
+ * @returns {boolean}
+ */
+export function isCompleteDay(text) {
+  if (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(text)) return false;
+  const date = parseDay(text);
+  // Un 31 de febrero pasa a marzo, y un mes 13 no da una fecha.
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text);
+}
