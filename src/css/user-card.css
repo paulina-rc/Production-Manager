@@ -1,0 +1,121 @@
+/*
+ * Tarjeta de una persona, en Cuentas y en Perfil.
+ * Uso: user-card contiene user-card__header y uno o más user-card__section; los
+ * crea src/components/user-card.js. user-initials es el círculo con las iniciales,
+ * que va también fuera de la tarjeta.
+ */
+
+/* overflow recorta el encabezado en las esquinas redondas. */
+.user-card {
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background-color: #fff;
+}
+
+.user-initials {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: var(--color-curve-shadow);
+  color: var(--color-link);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.user-card__header {
+  /* El contorno de foco normal no se distingue sobre el fondo oscuro. */
+  --focus-color: var(--color-focus-on-dark);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 20px 28px;
+  overflow: hidden;
+  background-color: var(--color-sidebar);
+  color: #fff;
+}
+
+/* La curva: el borde de arriba de una elipse blanca. Se sale por los lados para que
+   llegue a las orillas casi plana. */
+.user-card__header::after {
+  position: absolute;
+  right: -10%;
+  bottom: 0;
+  left: -10%;
+  height: 12px;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background-color: #fff;
+  content: '';
+}
+
+.user-card__header .user-initials {
+  width: 54px;
+  height: 54px;
+  background-color: var(--color-corn);
+  color: var(--color-text);
+  font-size: 18px;
+}
+
+/* Un nombre largo sin espacios se parte en vez de ensanchar la tarjeta. */
+.user-card__identity {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.user-card__role {
+  color: var(--color-sidebar-text);
+  font-size: 14px;
+}
+
+.user-card__section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 20px 20px;
+}
+
+.user-card__section + .user-card__section {
+  border-top: 1px solid var(--color-line);
+}
+
+.user-card .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.user-card .status svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.user-card__data {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+}
+
+.user-card__data dt {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.user-card__data dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.user-card__data .user-card__help,
+.user-card__help {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
