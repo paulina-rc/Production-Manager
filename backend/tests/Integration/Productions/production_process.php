@@ -1,12 +1,12 @@
 <?php
 
-// Registra una producción o edita una unidad desde otro proceso, para probar dos
-// pedidos a la vez.
+// Registra o edita una producción, o edita una unidad, desde otro proceso, para
+// probar dos pedidos a la vez.
 //
-// Lo inicia ProductionConcurrencyTest.php con la acción, un id (el de quien
-// registra o el de la unidad), la hora en segundos y los datos en JSON. Escribe
-// el id de su conexión y, al terminar, el resultado: el estado, el código y los
-// campos con error.
+// Lo inicia ProductionConcurrencyTest.php con la acción, el id de lo que se edita
+// (0 al registrar), el id de quien hace el pedido, la hora en segundos y los datos
+// en JSON. Escribe el id de su conexión y, al terminar, el resultado: el estado,
+// el código y los campos con error.
 
 declare(strict_types=1);
 
@@ -21,8 +21,9 @@ use App\Tests\Support\TestDatabase;
 require __DIR__ . '/../../../vendor/autoload.php';
 require __DIR__ . '/../../../bootstrap.php';
 
-[, $action, $id, $now, $json] = $argv;
+[, $action, $id, $userId, $now, $json] = $argv;
 $input = json_decode($json, true);
+$actor = new User((int) $userId, 'Ana Mora', AuthTables::EMAIL, Role::Professor, false);
 $clock = static fn (): int => (int) $now;
 
 $connection = TestDatabase::connect();
@@ -30,10 +31,8 @@ echo $connection->fetchOne('SELECT CONNECTION_ID() AS id')['id'], "\n";
 
 try {
     match ($action) {
-        'create_production' => (new ProductionService($connection, $clock))->create(
-            $input,
-            new User((int) $id, 'Ana Mora', AuthTables::EMAIL, Role::Professor, false),
-        ),
+        'create_production' => (new ProductionService($connection, $clock))->create($input, $actor),
+        'update_production' => (new ProductionService($connection, $clock))->update((int) $id, $input, $actor),
         'update_unit' => (new UnitService($connection, $clock))->update((int) $id, $input),
     };
     echo 'saved';
