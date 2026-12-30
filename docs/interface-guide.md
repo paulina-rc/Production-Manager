@@ -37,6 +37,7 @@ Todas las páginas enlazan `main.css`:
 | `fields.css`      | Campos de formulario y casillas                                                |
 | `table.css`       | Tablas y etiquetas de estado                                                   |
 | `record-list.css` | Lista de una página, en tabla o en tarjetas                                    |
+| `pagination.css`  | Botones para pasar de página                                                   |
 | `user-card.css`   | Tarjeta de una persona y círculo con sus iniciales                             |
 | `dialog.css`      | Diálogo modal                                                                  |
 | `message.css`     | Mensajes dentro de la página y toast                                           |
@@ -49,22 +50,24 @@ Todas las páginas enlazan `main.css`:
 | `products.css`    | Lo propio de las listas de productos y de unidades                             |
 | `sections.css`    | Lo propio de la lista de secciones                                             |
 | `register.css`    | Lo propio de la página para registrar una producción y de su formulario        |
+| `productions.css` | Lo propio de la lista de producciones y de sus filtros                         |
 
-Un archivo nuevo se importa en `main.css`, después de `base.css`. Las excepciones son `profile.css`, `users.css`, `products.css`, `sections.css` y `register.css`, que solo sirven para una página: cada una enlaza el suyo después de `main.css`.
+Un archivo nuevo se importa en `main.css`, después de `base.css`. Las excepciones son `profile.css`, `users.css`, `products.css`, `sections.css`, `register.css` y `productions.css`, que solo sirven para una página: cada una enlaza el suyo después de `main.css`.
 
 ### `src/core/`
 
-| Archivo       | Exporta                                                                                        | Qué hace                                                                                                                                             |
-| ------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `icons.js`    | `renderIcons`                                                                                  | Cambia cada elemento con `data-icon` por su SVG                                                                                                      |
-| `paths.js`    | `paths`, `afterLogin`                                                                          | Da la ruta de cada página y la de después de ingresar                                                                                                |
-| `guard.js`    | `guardPage`                                                                                    | Muestra una página interna solo si hay sesión                                                                                                        |
-| `logout.js`   | `initLogout`                                                                                   | Activa los botones de cerrar sesión                                                                                                                  |
-| `dom.js`      | `createNode`                                                                                   | Crea un elemento con sus clases y su contenido                                                                                                       |
-| `dates.js`    | `FIRST_YEAR`, `getCostaRicaYear`, `formatDateTime`, `getToday`, `getLastWeekdays`, `formatDay` | Tiene el primer curso lectivo, da el año, el día de hoy y los dos últimos días hábiles, y escribe un día o una fecha con hora, en hora de Costa Rica |
-| `quantity.js` | `formatQuantity`                                                                               | Escribe una cantidad con coma y sin ceros de más                                                                                                     |
-| `roles.js`    | `ROLES`, `getRole`                                                                             | Los roles, con su nombre y su descripción                                                                                                            |
-| `sidebar.js`  | `initSidebar`                                                                                  | Pliega y despliega el menú lateral, y guarda la elección                                                                                             |
+| Archivo          | Exporta                                                                                                                           | Qué hace                                                                                                                                                                      |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `icons.js`       | `renderIcons`                                                                                                                     | Cambia cada elemento con `data-icon` por su SVG                                                                                                                               |
+| `paths.js`       | `paths`, `afterLogin`                                                                                                             | Da la ruta de cada página y la de después de ingresar                                                                                                                         |
+| `guard.js`       | `guardPage`                                                                                                                       | Muestra una página interna solo si hay sesión                                                                                                                                 |
+| `logout.js`      | `initLogout`                                                                                                                      | Activa los botones de cerrar sesión                                                                                                                                           |
+| `dom.js`         | `createNode`                                                                                                                      | Crea un elemento con sus clases y su contenido                                                                                                                                |
+| `dates.js`       | `FIRST_YEAR`, `getCostaRicaYear`, `formatDateTime`, `getToday`, `getLastWeekdays`, `formatDay`, `formatShortDay`, `isCompleteDay` | Tiene el primer curso lectivo, da el año, el día de hoy y los dos últimos días hábiles, escribe un día o una fecha con hora, en hora de Costa Rica, y revisa si un día existe |
+| `quantity.js`    | `formatQuantity`                                                                                                                  | Escribe una cantidad con coma y sin ceros de más                                                                                                                              |
+| `roles.js`       | `ROLES`, `getRole`                                                                                                                | Los roles, con su nombre y su descripción                                                                                                                                     |
+| `sidebar.js`     | `initSidebar`                                                                                                                     | Pliega y despliega el menú lateral, y guarda la elección                                                                                                                      |
+| `mobile-menu.js` | `initMobileMenu`                                                                                                                  | Abre y cierra el panel «Más» del menú de celular                                                                                                                              |
 
 ### `src/api/`
 
@@ -103,6 +106,8 @@ Solo los archivos de `src/api/` llaman a la API, y siempre por `http.js`.
 | `production-form.js`           | `ProductionForm`                                                                                               | Formulario para registrar o editar una producción                   |
 | `date-choice.js`               | `createDateChoice`                                                                                             | Campo para elegir el día: los dos últimos días hábiles u otra fecha |
 | `recent-productions.js`        | `RecentProductions`                                                                                            | Las últimas producciones de la persona, para repetir una            |
+| `production-filters.js`        | `ProductionFilters`, `readFilters`, `FILTER_NAMES`                                                             | Filtros de la lista de producciones                                 |
+| `pagination.js`                | `Pagination`                                                                                                   | Botones para pasar de una página a otra                             |
 
 ### `src/pages/`
 
@@ -115,6 +120,7 @@ Solo los archivos de `src/api/` llaman a la API, y siempre por `http.js`.
 | `products.js`     | `app/products.html`     | Lista los productos y las unidades, los agrega, edita, activa y desactiva      |
 | `sections.js`     | `app/sections.html`     | Lista las secciones de un curso lectivo, las agrega, edita, activa y desactiva |
 | `register.js`     | `app/register.html`     | Registra una producción y ofrece repetir una reciente                          |
+| `productions.js`  | `app/productions.html`  | Lista las producciones, con filtros y páginas                                  |
 
 ## 2. Variables de diseño
 
@@ -169,13 +175,13 @@ Están en `src/css/tokens.css`. Se usan con `var(--nombre)`. Si un color o una m
 
 De abajo hacia arriba:
 
-| Variable      | Valor | Uso                                         |
-| ------------- | ----- | ------------------------------------------- |
-| `--z-overlay` | `5`   | Reservada; ningún componente la usa todavía |
-| `--z-topbar`  | `6`   | Menú lateral y menú de celular              |
-| `--z-dialog`  | `20`  | Diálogo y el fondo que cubre la página      |
-| `--z-sheet`   | `21`  | Panel de «Más»                              |
-| `--z-toast`   | `30`  | Toast, que se ve sobre todo lo demás        |
+| Variable      | Valor | Uso                                       |
+| ------------- | ----- | ----------------------------------------- |
+| `--z-overlay` | `5`   | Velo que tapa la página con «Más» abierto |
+| `--z-topbar`  | `6`   | Menú lateral y menú de celular            |
+| `--z-dialog`  | `20`  | Diálogo y el fondo que cubre la página    |
+| `--z-sheet`   | `21`  | Panel de «Más»                            |
+| `--z-toast`   | `30`  | Toast, que se ve sobre todo lo demás      |
 
 ### Pantallas angostas
 
@@ -350,17 +356,19 @@ El texto siempre dice el estado; el color solo ayuda. Las reglas de cada estado 
 
 Las listas usan las mismas clases con otro texto y un ícono:
 
-| Estado             | Clase                | Ícono              | Dónde               |
-| ------------------ | -------------------- | ------------------ | ------------------- |
-| Activo, activa     | `status--registered` | `status-active`    | Cuentas y catálogos |
-| Clave temporal     | `status--edited`     | `status-temporary` | Cuentas             |
-| Inactivo, inactiva | `status--voided`     | `status-inactive`  | Cuentas y catálogos |
+| Estado             | Clase                | Ícono               | Dónde               |
+| ------------------ | -------------------- | ------------------- | ------------------- |
+| Activo, activa     | `status--registered` | `status-active`     | Cuentas y catálogos |
+| Clave temporal     | `status--edited`     | `status-temporary`  | Cuentas             |
+| Inactivo, inactiva | `status--voided`     | `status-inactive`   | Cuentas y catálogos |
+| Registrado         | `status--registered` | `status-registered` | Producciones        |
+| Editado            | `status--edited`     | `status-edited`     | Producciones        |
 
 Se crean con `createStatus`, de `record-list.js`; los catálogos usan `createActiveStatus`, de `catalog-actions.js`.
 
 ### Lista de una página: `record-list.js`
 
-`RecordList` es la lista de Cuentas, Productos y Secciones. La página le entrega una vista, con sus textos, columnas, datos y acciones, y la clase hace lo demás:
+`RecordList` es la lista de Producciones, Cuentas, Productos y Secciones. La página le entrega una vista, con sus textos, columnas, datos y acciones, y la clase hace lo demás:
 
 ```js
 import { RecordList } from '../components/record-list.js';
@@ -391,6 +399,16 @@ Una lista cuyos elementos se abren, como Cuentas, usa además:
 - **Nombre con contenido propio:** `createName` da lo que se ve en lugar del nombre solo, como las iniciales y el correo. Puede quedar dentro de un botón, así que lleva `<span>` y no `<p>` ni `<div>`.
 - Sin esas opciones, la lista queda como la de los catálogos.
 
+Una lista con páginas, como Producciones, agrega a su vista:
+
+| Opción               | Qué hace                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `perPage`            | Cuántos elementos pide, hasta 100. No sale el aviso de que hay más, y si la carga falla se quita lo anterior |
+| `onLoad(meta)`       | Se llama con el `meta` de cada carga que se muestra; una respuesta vieja no llega aquí                       |
+| `onLoadError(error)` | Se llama si la carga falla. Con `true`, la página ya mostró el error y la lista no lo repite                 |
+
+`emptyText` puede ser una función, si el texto cambia de una carga a otra. La página cambia de número con su propia función `load` y `reload()`.
+
 La clase busca sus elementos por `id`, siempre con `list-` al inicio. Se copian de `app/sections.html`, desde `list-loading` hasta `list-cards`. `list-create`, el botón de crear, es opcional.
 
 Reglas que cumple:
@@ -399,7 +417,7 @@ Reglas que cumple:
 - **Resultado:** después de cada cambio, la lista se vuelve a cargar y el foco queda en el botón que se usó. Se anuncia en `list-action-status`, solo para el lector de pantalla.
 - **Error de una acción:** sale arriba de la lista y recibe el foco, porque la fila puede estar lejos. Con un 404 también se recarga la lista. La página puede mostrar ahí un mensaje propio con `showError`.
 - **Error al cargar:** se muestra con un botón «Reintentar».
-- **Cantidad:** pide hasta 100 elementos, el máximo de la API en un pedido; si hay más, lo avisa arriba de la lista.
+- **Cantidad:** sin `perPage`, pide hasta 100 elementos, el máximo de la API en un pedido; si hay más, lo avisa arriba de la lista.
 
 Las clases empiezan con `record-list`:
 
@@ -422,12 +440,13 @@ Las clases empiezan con `record-list`:
 
 La lista está dos veces en la página, como tabla y como tarjetas, con los mismos datos y botones. El CSS muestra una sola, según el ancho de `record-list`. El corte lo pone cada página en su archivo, porque depende de sus columnas:
 
-| Lista     | Tarjetas por debajo de | Archivo        |
-| --------- | ---------------------- | -------------- |
-| Cuentas   | 680 px                 | `users.css`    |
-| Productos | 670 px                 | `products.css` |
-| Unidades  | 920 px                 | `products.css` |
-| Secciones | 510 px                 | `sections.css` |
+| Lista        | Tarjetas por debajo de | Archivo           |
+| ------------ | ---------------------- | ----------------- |
+| Cuentas      | 680 px                 | `users.css`       |
+| Productos    | 670 px                 | `products.css`    |
+| Unidades     | 920 px                 | `products.css`    |
+| Secciones    | 510 px                 | `sections.css`    |
+| Producciones | 930 px                 | `productions.css` |
 
 ```css
 @container record-list (width < 510px) {
@@ -437,6 +456,21 @@ La lista está dos veces en la página, como tabla y como tarjetas, con los mism
 
 - Es una consulta de contenedor y no `@media`, porque el menú lateral plegado deja más espacio que el abierto.
 - Cada corte es el ancho que pide la tabla con los textos más anchos, más un margen por las diferencias entre navegadores. Si cambia una columna o un botón, se mide de nuevo. El detalle está al final de cada archivo.
+
+### Páginas de una lista: `pagination.js`
+
+`Pagination` muestra «Página 2 de 5» entre los botones «Anterior» y «Siguiente»:
+
+```js
+import { Pagination } from '../components/pagination.js';
+
+const pagination = new Pagination({ container, onChange: goToPage });
+pagination.update(meta);
+```
+
+- `container` es un `<nav class="pagination">` vacío, con `aria-label` y `hidden`.
+- `update` recibe el `meta` de la API. Con una sola página no se ve. `hide()` la oculta si la carga falla.
+- `onChange` recibe el número de la página que se pidió. La página carga la lista y lleva el foco al título: `goToPage` es de ejemplo.
 
 ### Diálogo
 
@@ -708,6 +742,35 @@ await recent.load();
 - `onSelect` recibe la producción elegida.
 - `setBusy(true)` desactiva los botones mientras se guarda.
 
+### Filtros de producciones: `production-filters.js`
+
+`ProductionFilters` arma los filtros Desde, Hasta, Producto, Sección, Estado y Persona dentro de `container`:
+
+```js
+import { ProductionFilters, readFilters } from '../components/production-filters.js';
+
+const values = readFilters(new URLSearchParams(location.search));
+const filters = new ProductionFilters({ container, values, onChange, onClear });
+filters.loadOptions();
+```
+
+| Miembro             | Qué hace                                                                                                  |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| `values`            | Los filtros aplicados, con los nombres de la API; `''` en los que no se usan                              |
+| `count`             | Cuántos hay aplicados                                                                                     |
+| `clear()`           | Los quita todos, sin llamar a `onChange`                                                                  |
+| `loadOptions()`     | Pide los productos, las secciones y las personas                                                          |
+| `showErrors(error)` | Pone los errores de la API debajo de cada campo, sin mover el foco. Da `false` si ninguno es de un filtro |
+
+- **Se aplican al cambiar,** con `onChange`. «Limpiar» llama a `onClear` y está desactivado si no hay filtros.
+- **Una fecha a medio escribir no se aplica,** tampoco con un año como 0002. Al salir del campo vuelve la que estaba aplicada.
+- **Los select ofrecen también lo inactivo,** con «(inactivo)». Las secciones dicen su año si hay de más de uno: «10-1 (2026)».
+- **Valores inválidos:** `readFilters` los deja vacíos. Un id que no está entre las opciones se quita cuando estas llegan.
+- **Si fallan las opciones,** un aviso ofrece «Reintentar», que pide solo las que faltan. La lista y los demás filtros sirven igual.
+- **Bajo 760 px** quedan plegados tras un botón que dice cuántos hay: «Filtros (2)». Se abren solos si hay un error que mostrar.
+
+Para no mover el foco, `showErrors` llama a `showFieldErrors` con `{ moveFocus: false }`: así cada mensaje lleva `role="alert"` y el lector de pantalla lo anuncia.
+
 ### Mensajes
 
 | Clase              | Uso                                            |
@@ -794,7 +857,8 @@ initSidebar();
 
 - El nombre y el texto de cada enlace van en un `<span>`: así se ocultan al plegar y el lector de pantalla los sigue leyendo.
 - `layout__content` debe ser el hermano siguiente de `sidebar`. Si no, su margen no cambia al plegar.
-- La página actual lleva `aria-current="page"`. Hace falta porque su fondo casi no contrasta con el del menú (1.47).
+- Las páginas internas llevan Producciones, Productos, Secciones, Cuentas y Perfil, y abajo, el botón de cerrar sesión. Productos, Secciones y Cuentas son [solo para Admin](#elementos-solo-para-admin).
+- La página actual lleva `aria-current="page"`. En `register.html`, que no está en este menú, se marca Producciones con `aria-current="true"`. Hace falta porque su fondo casi no contrasta con el del menú (1.47).
 - `initSidebar` mantiene al día `aria-expanded` y `aria-label`, y no hace nada si la página no tiene menú.
 - Contraste del texto: 7.38 sobre el menú y 5.03 sobre la página actual. El foco tiene 7.77 y 5.30.
 
@@ -802,41 +866,64 @@ initSidebar();
 
 Reemplaza al menú lateral cuando la pantalla mide menos de 760 px.
 
-| Clase                        | Uso                                           |
-| ---------------------------- | --------------------------------------------- |
-| `mobile-topbar`              | Barra de arriba, con el nombre del sistema    |
-| `mobile-nav`                 | Barra fija abajo, de 64 px                    |
-| `mobile-nav__link`           | Ítem con ícono y texto, en `<a>` o `<button>` |
-| `mobile-nav__link--active`   | Ítem de la página actual                      |
-| `mobile-sheet`               | Panel de «Más», oculto por defecto            |
-| `mobile-sheet--open`         | Muestra el panel, solo en celular             |
-| `mobile-sheet__link`         | Enlace del panel                              |
-| `mobile-sheet__link--active` | Enlace de la página actual                    |
+| Clase                        | Uso                                                       |
+| ---------------------------- | --------------------------------------------------------- |
+| `mobile-topbar`              | Barra de arriba, con el nombre del sistema                |
+| `mobile-nav`                 | Barra fija abajo, de 64 px                                |
+| `mobile-nav__link`           | Ítem con ícono y texto, en `<a>` o `<button>`             |
+| `mobile-nav__link--active`   | Ítem de la página actual                                  |
+| `mobile-nav__link--register` | Se suma al ítem de registrar: ícono claro sobre el acento |
+| `mobile-sheet`               | Panel de «Más», oculto por defecto                        |
+| `mobile-sheet--open`         | Muestra el panel, solo en celular                         |
+| `mobile-sheet__link`         | Enlace del panel                                          |
+| `mobile-sheet__link--active` | Enlace de la página actual                                |
+| `mobile-veil`                | Velo que tapa la página; lo agrega `mobile-menu.js`       |
 
-En el diseño, la barra lleva cinco ítems: Inicio, Producciones, Registrar, Reportes y Más. El ejemplo muestra el primero y el último:
+En el diseño, la barra lleva cinco ítems: Inicio, Producciones, Registrar, Reportes y Más. Por ahora tiene tres, porque Inicio y Reportes no existen todavía. Este ejemplo es de Productos, que está dentro de «Más»:
 
 ```html
 <nav class="mobile-nav" aria-label="Principal">
-  <a class="mobile-nav__link mobile-nav__link--active" href="/app/home.html" aria-current="page">
-    <i data-icon="home"></i>
-    <span>Inicio</span>
+  <a class="mobile-nav__link" href="/app/productions.html">
+    <i data-icon="productions"></i>
+    <span>Producciones</span>
   </a>
-  <button type="button" class="mobile-nav__link" aria-expanded="false" aria-controls="mobile-sheet">
+  <a class="mobile-nav__link mobile-nav__link--register" href="/app/register.html">
+    <i data-icon="register"></i>
+    <span>Registrar</span>
+  </a>
+  <button
+    type="button"
+    class="mobile-nav__link mobile-nav__link--active"
+    aria-expanded="false"
+    aria-controls="mobile-sheet"
+  >
     <i data-icon="more"></i>
     <span>Más</span>
   </button>
 </nav>
-<div class="mobile-sheet" id="mobile-sheet">
-  <a class="mobile-sheet__link" href="/app/products.html">
+<nav class="mobile-sheet" id="mobile-sheet" aria-label="Más opciones">
+  <a
+    class="mobile-sheet__link mobile-sheet__link--active"
+    href="/app/products.html"
+    aria-current="page"
+  >
     <i data-icon="products"></i>
     <span>Productos</span>
   </a>
-</div>
+</nav>
+```
+
+```js
+import { initMobileMenu } from '../core/mobile-menu.js';
+
+initMobileMenu();
 ```
 
 - `mobile-topbar` va antes de `layout`. No es fija: se desplaza con la página.
-- Por ahora no se usa «Más»: las cinco páginas con menú llevan en la barra de abajo Productos, Secciones, Cuentas, Perfil y el botón de cerrar sesión. Los tres primeros son [solo para Admin](#elementos-solo-para-admin).
-- El panel solo tiene estilos. Falta el código que ponga y quite `mobile-sheet--open`, actualice `aria-expanded`, cierre con `Escape` y maneje el foco.
+- El panel lleva Productos, Secciones, Cuentas, Perfil y el botón de cerrar sesión. Los tres primeros son [solo para Admin](#elementos-solo-para-admin).
+- Si la página actual está en el panel, su enlace lleva `aria-current="page"` y «Más» también se ve activo.
+- `initMobileMenu` abre y cierra el panel, y mantiene al día `aria-expanded`. Se cierra con el mismo botón, con `Escape`, que devuelve el foco a «Más», al tocar fuera y si la pantalla pasa a 760 px o más.
+- Con el panel abierto, un velo tapa la página, y `layout` lleva `inert`: lo tapado no se alcanza con el teclado. Cerrado, el panel tampoco.
 - `layout__content` deja 80 px abajo en celular, para que el menú no tape el final de la página.
 - Contraste sobre blanco: 6.09 en la página actual y 6.39 en los demás ítems.
 
@@ -955,32 +1042,37 @@ renderIcons();
 - Un nombre desconocido deja un aviso en la consola y el elemento queda igual.
 - Dentro de `sidebar__brand` y `sidebar__link` se usa `<i>`, porque ahí `<span>` es para el texto.
 
-| Nombre             | Ícono de Lucide |
-| ------------------ | --------------- |
-| `home`             | `House`         |
-| `productions`      | `ClipboardList` |
-| `register`         | `CirclePlus`    |
-| `reports`          | `ChartColumn`   |
-| `products`         | `Package`       |
-| `sections`         | `GraduationCap` |
-| `users`            | `Users`         |
-| `profile`          | `CircleUser`    |
-| `search`           | `Search`        |
-| `menu`             | `Menu`          |
-| `close`            | `X`             |
-| `copy`             | `Copy`          |
-| `add`              | `Plus`          |
-| `logout`           | `LogOut`        |
-| `more`             | `Ellipsis`      |
-| `email`            | `Mail`          |
-| `password`         | `Lock`          |
-| `show-password`    | `Eye`           |
-| `hide-password`    | `EyeOff`        |
-| `pending`          | `Circle`        |
-| `done`             | `CircleCheck`   |
-| `status-active`    | `Check`         |
-| `status-temporary` | `Clock`         |
-| `status-inactive`  | `Ban`           |
+| Nombre              | Ícono de Lucide     |
+| ------------------- | ------------------- |
+| `home`              | `House`             |
+| `productions`       | `ClipboardList`     |
+| `register`          | `CirclePlus`        |
+| `reports`           | `ChartColumn`       |
+| `products`          | `Package`           |
+| `sections`          | `GraduationCap`     |
+| `users`             | `Users`             |
+| `profile`           | `CircleUser`        |
+| `search`            | `Search`            |
+| `filters`           | `SlidersHorizontal` |
+| `previous`          | `ChevronLeft`       |
+| `next`              | `ChevronRight`      |
+| `menu`              | `Menu`              |
+| `close`             | `X`                 |
+| `copy`              | `Copy`              |
+| `add`               | `Plus`              |
+| `logout`            | `LogOut`            |
+| `more`              | `Ellipsis`          |
+| `email`             | `Mail`              |
+| `password`          | `Lock`              |
+| `show-password`     | `Eye`               |
+| `hide-password`     | `EyeOff`            |
+| `pending`           | `Circle`            |
+| `done`              | `CircleCheck`       |
+| `status-active`     | `Check`             |
+| `status-temporary`  | `Clock`             |
+| `status-inactive`   | `Ban`               |
+| `status-registered` | `Check`             |
+| `status-edited`     | `Pencil`            |
 
 Para agregar uno, en `src/core/icons.js`:
 
@@ -1023,8 +1115,8 @@ link.href = paths.production(5); // '/app/production.html?id=5'
 | `paths.reports()`      | `/app/reports.html`            | Reportes                  |
 
 - `paths.production` recibe el `id` del registro, no su código `PM-`.
-- `afterLogin` es la ruta a la que se va después de ingresar. Por ahora es la del perfil; cambiará a la de inicio cuando exista esa página.
-- De `app/` ya están `register.html`, `products.html`, `sections.html`, `users.html`, `profile.html` y `new-password.html`. Al crear las demás se usan estos nombres.
+- `afterLogin` es la ruta a la que se va después de ingresar. Por ahora es la de producciones; cambiará a la de inicio cuando exista esa página.
+- De `app/` ya están `productions.html`, `register.html`, `products.html`, `sections.html`, `users.html`, `profile.html` y `new-password.html`. Al crear las demás se usan estos nombres.
 - Las rutas empiezan en `/`: el sistema se publica en la raíz de un dominio o subdominio, no en una subcarpeta.
 - Los ejemplos de HTML de esta guía escriben la ruta para que se lean solos. Si el enlace se crea con JavaScript, se usa `paths`.
 
@@ -1346,7 +1438,24 @@ De cada persona se ven las iniciales, el nombre, el correo, el rol, el estado y 
 | Repite una con algo que ya no se puede usar | Un aviso, que recibe el foco, con los campos que faltan                                                               |
 | No se pudieron cargar los datos             | El error con un botón «Reintentar»                                                                                    |
 
-Ningún menú tiene todavía un enlace a esta página: se abre con su dirección.
+Se abre desde el menú de celular y, en pantallas más anchas, con el botón de la lista de producciones.
+
+### Producciones: `pages/productions.js`
+
+`src/pages/productions.js` es el código de `app/productions.html`, para los tres roles. Usa la [lista](#lista-de-una-página-record-listjs), de 20 en 20, con los [filtros](#filtros-de-producciones-production-filtersjs) y la [paginación](#páginas-de-una-lista-paginationjs). Debajo del título dice cuántas hay, con los filtros aplicados.
+
+- **Dirección:** lleva los filtros y la página con los nombres de la API, como `?status=edited&page=2`, para conservarlos al recargar y al volver. El botón de atrás sale de la página en vez de recorrer los filtros.
+- **Cambiar un filtro** vuelve a la página 1. **Cambiar de página** lleva el foco al título.
+- **La fecha** se escribe con `formatShortDay`, que da 21/12/2026 a partir del texto, sin convertirla.
+- **Las filas no se abren todavía.**
+
+| Caso                                | Qué ve la persona                                                              |
+| ----------------------------------- | ------------------------------------------------------------------------------ |
+| No hay registros                    | «Todavía no hay producciones.»                                                 |
+| Ninguno cumple los filtros          | «Ninguna producción coincide con los filtros.» y el botón «Quitar los filtros» |
+| La página de la dirección no existe | La última                                                                      |
+| Un filtro no sirve (422)            | El mensaje debajo de su campo, sin la lista                                    |
+| Otra falla                          | El error con un botón «Reintentar»                                             |
 
 ### Productos: `pages/products.js`
 
