@@ -288,6 +288,10 @@ Si se guardara en una columna, podría contradecir la anulación o el historial.
 
 Solo se produce de lunes a viernes, y una producción se registra cuando ya ocurrió: otra fecha sería un error. Lo revisa la API al registrar y al editar, porque un pedido puede llegar sin pasar por la pantalla.
 
+### La fecha y la sección son del mismo año
+
+El año de `production_date` y el `school_year` de la sección deben ser iguales. Así nadie elige por error la 10-1 del año anterior, que se llama igual. Lo revisa la API al registrar y al editar, aunque cambie solo la fecha.
+
 ### Un mes cerrado protege sus registros
 
 Un mes se puede cerrar cuando ya terminó, y no se vuelve a abrir. Después, solo Admin registra, edita o anula producciones con fecha de ese mes, y debe escribir el motivo. Así los reportes ya entregados no cambian sin explicación.
