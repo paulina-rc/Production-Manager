@@ -54,3 +54,78 @@ export function formatDateTime(utcTime) {
   if (month === today.month && day === today.day) return `Hoy, ${time}`;
   return `${day} ${month}, ${time}`;
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const DAY_FORMAT = new Intl.DateTimeFormat('es-CR', {
+  timeZone: 'UTC',
+  weekday: 'long',
+  day: 'numeric',
+  month: 'short',
+});
+
+/**
+ * Convierte un día en una hora con la que se puede calcular. Siempre en UTC: con la
+ * hora de Costa Rica, un día escrito en YYYY-MM-DD daría el anterior.
+ *
+ * @param {string} day En YYYY-MM-DD.
+ * @returns {Date}
+ */
+function parseDay(day) {
+  return new Date(`${day}T00:00:00Z`);
+}
+
+/**
+ * @param {string} day En YYYY-MM-DD.
+ * @returns {string} El día anterior, igual.
+ */
+function getPreviousDay(day) {
+  return new Date(parseDay(day).getTime() - DAY_MS).toISOString().slice(0, 10);
+}
+
+/**
+ * Da el día de hoy en Costa Rica, sin depender de la zona horaria del equipo.
+ *
+ * @returns {string} En YYYY-MM-DD, como lo usa la API.
+ */
+export function getToday() {
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Costa_Rica',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  const parts = formatter.formatToParts(new Date()).map(({ type, value }) => [type, value]);
+  const { year, month, day } = Object.fromEntries(parts);
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Da los dos últimos días de lunes a viernes, contando hoy.
+ *
+ * @returns {string[]} En YYYY-MM-DD, primero el más nuevo.
+ */
+export function getLastWeekdays() {
+  const days = [];
+  for (let day = getToday(); days.length < 2; day = getPreviousDay(day)) {
+    const isWeekend = [0, 6].includes(parseDay(day).getUTCDay());
+    if (!isWeekend) days.push(day);
+  }
+  return days;
+}
+
+/**
+ * Escribe un día como «Hoy», «Ayer» o «Viernes 8 ene».
+ *
+ * @param {string} day En YYYY-MM-DD.
+ * @returns {string}
+ */
+export function formatDay(day) {
+  const today = getToday();
+  if (day === today) return 'Hoy';
+  if (day === getPreviousDay(today)) return 'Ayer';
+
+  const parts = DAY_FORMAT.formatToParts(parseDay(day)).map(({ type, value }) => [type, value]);
+  const { weekday, day: number, month } = Object.fromEntries(parts);
+  return `${weekday[0].toUpperCase()}${weekday.slice(1)} ${number} ${month}`;
+}
