@@ -3,12 +3,13 @@
 import { listAllPages } from '../api/all-pages.js';
 import { listProducts } from '../api/catalogs.js';
 import { createProduction, listPeople } from '../api/productions.js';
-import { formatQuantity, ProductionForm } from '../components/production-form.js';
+import { ProductionForm } from '../components/production-form.js';
 import { RecentProductions } from '../components/recent-productions.js';
 import { getErrorMessage, isSessionOver } from '../components/record-list.js';
 import { guardPage } from '../core/guard.js';
 import { renderIcons } from '../core/icons.js';
 import { initLogout } from '../core/logout.js';
+import { formatQuantity } from '../core/quantity.js';
 
 const LOAD_ERROR = 'No se pudieron cargar los datos del formulario. Intente de nuevo.';
 

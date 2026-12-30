@@ -3,7 +3,7 @@
 import { ApiError } from '../api/http.js';
 import { listProductions } from '../api/productions.js';
 import { createNode } from '../core/dom.js';
-import { formatQuantity } from './production-form.js';
+import { formatQuantity } from '../core/quantity.js';
 
 const SHOWN = 4;
 
