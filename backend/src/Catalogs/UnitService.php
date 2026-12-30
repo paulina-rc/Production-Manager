@@ -84,7 +84,8 @@ final class UnitService
      * @return Unit La unidad ya cambiada.
      * @throws ApiError 404 si no existe; 400 si no hay nada que cambiar; 422 si
      *     algún dato no sirve o se repite; 409 si se desactiva y la usa un
-     *     producto activo.
+     *     producto activo, o si se le quitan los decimales y hay producciones
+     *     que los llevan.
      */
     public function update(int $id, array $input): Unit
     {
@@ -92,9 +93,10 @@ final class UnitService
             function () use ($id, $input): Unit {
                 // Va antes que cualquier otra consulta: en InnoDB, una lectura
                 // normal fija la versión de los datos que verán las siguientes,
-                // y al contar los productos no se vería el que otro pedido
-                // guardó mientras este esperaba. El protocolo completo está en
-                // UnitRepository::lockIsActive().
+                // y al buscar productos y producciones no se vería lo que
+                // otro pedido guardó mientras este esperaba. El protocolo
+                // completo está en UnitRepository::lockIsActive() y
+                // lockAllowsDecimals().
                 //
                 // También va primero el 404, aunque los datos tampoco sirvan.
                 $isActive = $this->units->lockIsActive($id) ?? throw ApiError::notFound();
@@ -103,6 +105,14 @@ final class UnitService
 
                 if ($isDeactivated && $this->units->hasActiveProducts($id)) {
                     throw self::unitInUse();
+                }
+
+                // Si ya no los aceptaba, no se le quita nada.
+                $losesDecimals = ($changes['allows_decimals'] ?? true) === false
+                    && $this->units->lockAllowsDecimals($id) === true;
+
+                if ($losesDecimals && $this->units->hasDecimalQuantities($id)) {
+                    throw self::unitHasDecimals();
                 }
 
                 $this->units->update($id, $changes, ($this->clock)());
@@ -167,6 +177,15 @@ final class UnitService
             409,
             'unit_in_use',
             'Hay productos activos que usan esta unidad. Cámbieles la unidad o desactívelos antes de desactivarla.',
+        );
+    }
+
+    private static function unitHasDecimals(): ApiError
+    {
+        return ApiError::custom(
+            409,
+            'unit_has_decimals',
+            'Hay producciones con decimales en esta unidad. Para usar solo enteros, cree otra unidad.',
         );
     }
 }

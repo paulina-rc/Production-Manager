@@ -50,8 +50,12 @@ final class UnitRepository
 
     /**
      * Bloquea la unidad hasta que termine la transacción y dice si acepta
-     * decimales: así nadie se los quita mientras se guarda una cantidad que los
-     * lleva.
+     * decimales.
+     *
+     * Protocolo: quien guarde una cantidad con decimales debe llamar antes a este
+     * método, en la misma transacción, y seguir solo si responde true. Quien se
+     * los quita a una unidad también la bloquea antes de buscar cantidades que
+     * los lleven. Así uno de los dos espera al otro y ve lo que guardó.
      *
      * @return bool|null null si no existe.
      */
@@ -117,6 +121,18 @@ final class UnitRepository
             'SELECT COUNT(*) AS total FROM products WHERE default_unit_id = ? AND is_active = 1',
             [$id],
         )['total'] > 0;
+    }
+
+    /**
+     * Dice si hay al menos una producción con decimales en esta unidad. 12.00 es
+     * un entero y no cuenta.
+     */
+    public function hasDecimalQuantities(int $id): bool
+    {
+        return $this->connection->fetchOne(
+            'SELECT id FROM productions WHERE unit_id = ? AND quantity <> FLOOR(quantity) LIMIT 1',
+            [$id],
+        ) !== null;
     }
 
     /**
