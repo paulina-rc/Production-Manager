@@ -49,6 +49,32 @@ final class ProductionRepository
     }
 
     /**
+     * Lee las columnas que se pueden editar, la unidad y quién la registró, y
+     * bloquea la producción hasta que termine la transacción. No une las demás
+     * tablas porque FOR UPDATE también las bloquearía.
+     *
+     * @return array{
+     *     production_date: string,
+     *     product_id: int,
+     *     section_id: int,
+     *     quantity: string,
+     *     unit_id: int,
+     *     raw_materials: string,
+     *     registered_by: int,
+     *     processed_by: int
+     * }|null null si no existe.
+     */
+    public function lock(int $id): ?array
+    {
+        return $this->connection->fetchOne(
+            'SELECT production_date, product_id, section_id, quantity, unit_id, raw_materials, registered_by,
+                processed_by
+            FROM productions WHERE id = ? FOR UPDATE',
+            [$id],
+        );
+    }
+
+    /**
      * @return array{productions: list<Production>, total: int} Las producciones
      *     de la página y cuántas cumplen los filtros en total.
      */
@@ -110,6 +136,34 @@ final class ProductionRepository
         );
 
         return $this->connection->lastInsertId();
+    }
+
+    /**
+     * Guarda solo los campos que recibe.
+     *
+     * @param array{
+     *     production_date?: string,
+     *     product_id?: int,
+     *     section_id?: int,
+     *     quantity?: string,
+     *     unit_id?: int,
+     *     raw_materials?: string,
+     *     processed_by?: int
+     * } $changes Al menos uno. Las claves pasan al SQL como nombres de columna:
+     *     deben venir de ProductionInput, nunca directo del pedido.
+     * @param int $now Hora actual en segundos.
+     */
+    public function update(int $id, array $changes, int $now): void
+    {
+        $columns = implode(', ', array_map(
+            static fn (string $column): string => "{$column} = ?",
+            array_keys($changes),
+        ));
+
+        $this->connection->execute(
+            "UPDATE productions SET {$columns}, updated_at = ? WHERE id = ?",
+            [...array_values($changes), gmdate('Y-m-d H:i:s', $now), $id],
+        );
     }
 
     /**
