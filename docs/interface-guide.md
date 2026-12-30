@@ -51,23 +51,24 @@ Todas las páginas enlazan `main.css`:
 | `sections.css`    | Lo propio de la lista de secciones                                             |
 | `register.css`    | Lo propio de la página para registrar una producción y de su formulario        |
 | `productions.css` | Lo propio de la lista de producciones y de sus filtros                         |
+| `production.css`  | Lo propio de la página de una producción                                       |
 
-Un archivo nuevo se importa en `main.css`, después de `base.css`. Las excepciones son `profile.css`, `users.css`, `products.css`, `sections.css`, `register.css` y `productions.css`, que solo sirven para una página: cada una enlaza el suyo después de `main.css`.
+Un archivo nuevo se importa en `main.css`, después de `base.css`. Las excepciones son `profile.css`, `users.css`, `products.css`, `sections.css`, `register.css`, `productions.css` y `production.css`, que no sirven para todas: cada página enlaza el suyo después de `main.css`. `app/production.html` enlaza también `register.css`, por los estilos del formulario.
 
 ### `src/core/`
 
-| Archivo          | Exporta                                                                                                                           | Qué hace                                                                                                                                                                      |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `icons.js`       | `renderIcons`                                                                                                                     | Cambia cada elemento con `data-icon` por su SVG                                                                                                                               |
-| `paths.js`       | `paths`, `afterLogin`                                                                                                             | Da la ruta de cada página y la de después de ingresar                                                                                                                         |
-| `guard.js`       | `guardPage`                                                                                                                       | Muestra una página interna solo si hay sesión                                                                                                                                 |
-| `logout.js`      | `initLogout`                                                                                                                      | Activa los botones de cerrar sesión                                                                                                                                           |
-| `dom.js`         | `createNode`                                                                                                                      | Crea un elemento con sus clases y su contenido                                                                                                                                |
-| `dates.js`       | `FIRST_YEAR`, `getCostaRicaYear`, `formatDateTime`, `getToday`, `getLastWeekdays`, `formatDay`, `formatShortDay`, `isCompleteDay` | Tiene el primer curso lectivo, da el año, el día de hoy y los dos últimos días hábiles, escribe un día o una fecha con hora, en hora de Costa Rica, y revisa si un día existe |
-| `quantity.js`    | `formatQuantity`                                                                                                                  | Escribe una cantidad con coma y sin ceros de más                                                                                                                              |
-| `roles.js`       | `ROLES`, `getRole`                                                                                                                | Los roles, con su nombre y su descripción                                                                                                                                     |
-| `sidebar.js`     | `initSidebar`                                                                                                                     | Pliega y despliega el menú lateral, y guarda la elección                                                                                                                      |
-| `mobile-menu.js` | `initMobileMenu`                                                                                                                  | Abre y cierra el panel «Más» del menú de celular                                                                                                                              |
+| Archivo          | Exporta                                                                                                                                            | Qué hace                                                                                                                                                                      |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `icons.js`       | `renderIcons`                                                                                                                                      | Cambia cada elemento con `data-icon` por su SVG                                                                                                                               |
+| `paths.js`       | `paths`, `afterLogin`                                                                                                                              | Da la ruta de cada página y la de después de ingresar                                                                                                                         |
+| `guard.js`       | `guardPage`                                                                                                                                        | Muestra una página interna solo si hay sesión                                                                                                                                 |
+| `logout.js`      | `initLogout`                                                                                                                                       | Activa los botones de cerrar sesión                                                                                                                                           |
+| `dom.js`         | `createNode`                                                                                                                                       | Crea un elemento con sus clases y su contenido                                                                                                                                |
+| `dates.js`       | `FIRST_YEAR`, `getCostaRicaYear`, `formatDateTime`, `getToday`, `getLastWeekdays`, `formatDay`, `formatShortDay`, `formatLongDay`, `isCompleteDay` | Tiene el primer curso lectivo, da el año, el día de hoy y los dos últimos días hábiles, escribe un día o una fecha con hora, en hora de Costa Rica, y revisa si un día existe |
+| `quantity.js`    | `formatQuantity`, `formatAmount`, `isSameQuantity`                                                                                                 | Escribe una cantidad con coma y sin ceros de más, sola o con su unidad, y dice si dos son la misma                                                                            |
+| `roles.js`       | `ROLES`, `getRole`                                                                                                                                 | Los roles, con su nombre y su descripción                                                                                                                                     |
+| `sidebar.js`     | `initSidebar`                                                                                                                                      | Pliega y despliega el menú lateral, y guarda la elección                                                                                                                      |
+| `mobile-menu.js` | `initMobileMenu`                                                                                                                                   | Abre y cierra el panel «Más» del menú de celular                                                                                                                              |
 
 ### `src/api/`
 
@@ -104,6 +105,8 @@ Solo los archivos de `src/api/` llaman a la API, y siempre por `http.js`.
 | `temporary-password-dialog.js` | `showTemporaryPassword`                                                                                        | Diálogo que muestra una contraseña temporal una sola vez            |
 | `deactivate-user-dialog.js`    | `confirmDeactivation`                                                                                          | Diálogo para confirmar que se desactiva una cuenta                  |
 | `production-form.js`           | `ProductionForm`                                                                                               | Formulario para registrar o editar una producción                   |
+| `production-editor.js`         | `ProductionEditor`                                                                                             | Edita una producción y manda solo lo que cambió                     |
+| `production-status.js`         | `createProductionStatus`                                                                                       | Etiqueta de estado de una producción                                |
 | `date-choice.js`               | `createDateChoice`                                                                                             | Campo para elegir el día: los dos últimos días hábiles u otra fecha |
 | `recent-productions.js`        | `RecentProductions`                                                                                            | Las últimas producciones de la persona, para repetir una            |
 | `production-filters.js`        | `ProductionFilters`, `readFilters`, `FILTER_NAMES`                                                             | Filtros de la lista de producciones                                 |
@@ -121,6 +124,7 @@ Solo los archivos de `src/api/` llaman a la API, y siempre por `http.js`.
 | `sections.js`     | `app/sections.html`     | Lista las secciones de un curso lectivo, las agrega, edita, activa y desactiva |
 | `register.js`     | `app/register.html`     | Registra una producción y ofrece repetir una reciente                          |
 | `productions.js`  | `app/productions.html`  | Lista las producciones, con filtros y páginas                                  |
+| `production.js`   | `app/production.html`   | Muestra una producción y la edita                                              |
 
 ## 2. Variables de diseño
 
@@ -364,7 +368,7 @@ Las listas usan las mismas clases con otro texto y un ícono:
 | Registrado         | `status--registered` | `status-registered` | Producciones        |
 | Editado            | `status--edited`     | `status-edited`     | Producciones        |
 
-Se crean con `createStatus`, de `record-list.js`; los catálogos usan `createActiveStatus`, de `catalog-actions.js`.
+Se crean con `createStatus`, de `record-list.js`; los catálogos usan `createActiveStatus`, de `catalog-actions.js`, y las producciones, `createProductionStatus`, de `production-status.js`.
 
 ### Lista de una página: `record-list.js`
 
@@ -396,7 +400,8 @@ Una lista cuyos elementos se abren, como Cuentas, usa además:
 | `showActionError(message)` | Muestra un error arriba de la lista y le lleva el foco                               |
 
 - **Abrir:** con `onOpen` en la vista, el nombre es un botón, que es lo que usa el teclado. Con el mouse sirve tocar cualquier parte de la fila o de la tarjeta. El botón del abierto lleva `aria-expanded="true"`, y su fila, un fondo de color.
-- **Nombre con contenido propio:** `createName` da lo que se ve en lugar del nombre solo, como las iniciales y el correo. Puede quedar dentro de un botón, así que lleva `<span>` y no `<p>` ni `<div>`.
+- **Ir a otra página:** con `getHref` en la vista, en lugar de `onOpen`, el nombre es un enlace `<a>`, que se puede abrir en otra pestaña. También sirve tocar cualquier parte de la fila o de la tarjeta, y con Ctrl se abre en otra pestaña. Seleccionar un texto arrastrando el mouse no la abre. Lo usa Producciones.
+- **Nombre con contenido propio:** `createName` da lo que se ve en lugar del nombre solo, como las iniciales y el correo. Puede quedar dentro de un botón o de un enlace, así que lleva `<span>` y no `<p>` ni `<div>`.
 - Sin esas opciones, la lista queda como la de los catálogos.
 
 Una lista con páginas, como Producciones, agrega a su vista:
@@ -432,6 +437,7 @@ Las clases empiezan con `record-list`:
 | `record-list__actions`                               | Botones de un elemento                                         |
 | `record-list__item`, `record-list__item--open`       | Fila o tarjeta que se puede abrir, y la que está abierta       |
 | `record-list__open`                                  | Botón del nombre                                               |
+| `record-list__link`                                  | Enlace del nombre                                              |
 | `record-list__loading`, `record-list__notice`        | Aviso de carga, y aviso de que hay más elementos               |
 | `record-list__error`, `record-list__action-error`    | Error al cargar, y error de una acción                         |
 | `record-list__hidden`                                | Texto solo para el lector de pantalla                          |
@@ -700,20 +706,39 @@ const form = new ProductionForm({
 container.append(form.element);
 ```
 
-`showSaved` y `container` son de ejemplo. Para editar se pasa además `production`, con la forma que da la API: llena los campos y conserva el producto, la sección, la persona y la unidad del registro aunque estén inactivos o el producto ya use otra unidad. `save` recibe siempre los seis datos; al editar, la página manda solo los que cambiaron.
+`showSaved` y `container` son de ejemplo. Para editar se pasa además `production`, con la forma que da la API: llena los campos y conserva el producto, la sección, la persona y la unidad del registro aunque estén inactivos o el producto ya use otra unidad. `save` recibe siempre los seis datos; al editar, [`ProductionEditor`](#editar-una-producción-production-editorjs) manda solo los que cambiaron.
+
+Con `onCancel` hay además un botón «Cancelar», que la llama. La página de registrar no lo lleva.
 
 | Método             | Qué hace                                                                                                                                      |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `fill(production)` | Copia los datos de otra producción, menos la fecha. La promesa da las etiquetas de los campos que quedaron vacíos porque ya no se pueden usar |
 | `clearForNext()`   | Borra la cantidad y la materia prima, y conserva lo demás                                                                                     |
+| `focusFirst()`     | Lleva el foco al primer campo. El formulario ya debe estar a la vista                                                                         |
 | `focusQuantity()`  | Lleva el foco a la cantidad                                                                                                                   |
 
 - **Cantidad:** se llena con coma, acepta coma o punto y se envía como texto con punto. Lo que no es un número se envía como está, y la API responde el error. La unidad va al lado y cambia con el producto.
-- **Sección:** ofrece las activas del año de la fecha y las vuelve a pedir si cambia el año. Si es anterior a `FIRST_YEAR`, no las pide: el campo dice que no hay y que se elija otra fecha. Si la carga falla, el campo tiene su propio «Reintentar».
+- **Sección:** ofrece las activas del año de la fecha y las vuelve a pedir si cambia el año. Si es anterior a `FIRST_YEAR`, no las pide: el campo dice que no hay y que se elija otra fecha. Si la carga falla, el campo tiene su propio «Reintentar». Al editar, la sección del registro se puede conservar sin esperar la lista.
 - **Sin productos o sin secciones,** el campo lo dice: a Admin le da el enlace para agregarlos y a los demás les pide hablar con un administrador.
 - **Errores:** los de validación van debajo de cada campo, con el mensaje de la API y el foco en el primero. Los demás van arriba del botón, sin borrar lo escrito.
-- **Un pedido a la vez:** mientras guarda, el botón queda desactivado.
-- Toda cantidad que se muestra pasa por `formatQuantity`, de `src/core/quantity.js`: `"12.50"` se ve como 12,5, `"12.00"` como 12 y `"0.05"` como 0,05.
+- **Un pedido a la vez:** mientras guarda, los botones quedan desactivados.
+- Toda cantidad que se muestra pasa por `formatQuantity`, de `src/core/quantity.js`: `"12.50"` se ve como 12,5, `"12.00"` como 12 y `"0.05"` como 0,05. Con su unidad se usa `formatAmount(production)`, que da «12,5 kg».
+
+### Editar una producción: `production-editor.js`
+
+`ProductionEditor` pide los productos y las personas activas, y pone en `container` el [formulario](#formulario-de-una-producción-production-formjs) con los datos del registro:
+
+```js
+import { ProductionEditor } from '../components/production-editor.js';
+
+const editor = new ProductionEditor({ container, user, onSaved, onClose });
+const form = await editor.open(production);
+form.focusFirst();
+```
+
+- `open` falla si no se pudieron cargar los datos: la página muestra el error.
+- **Manda solo lo que cambió.** `12,5` y `"12.50"` son la misma cantidad. Si no cambió nada, no hace el pedido.
+- `onSaved` recibe la producción que dio la API. `onClose` se llama si se canceló o no cambió nada. En los dos casos el formulario ya se quitó.
 
 ### Elegir el día: `date-choice.js`
 
@@ -762,7 +787,7 @@ filters.loadOptions();
 | `loadOptions()`     | Pide los productos, las secciones y las personas                                                          |
 | `showErrors(error)` | Pone los errores de la API debajo de cada campo, sin mover el foco. Da `false` si ninguno es de un filtro |
 
-- **Se aplican al cambiar,** con `onChange`. «Limpiar» llama a `onClear` y está desactivado si no hay filtros.
+- **Se aplican al cambiar,** con `onChange`. «Limpiar» llama a `onClear` y está desactivado si no hay filtros. Va en la misma fila que los campos desde 1040 px de contenido; con menos, debajo.
 - **Una fecha a medio escribir no se aplica,** tampoco con un año como 0002. Al salir del campo vuelve la que estaba aplicada.
 - **Los select ofrecen también lo inactivo,** con «(inactivo)». Las secciones dicen su año si hay de más de uno: «10-1 (2026)».
 - **Valores inválidos:** `readFilters` los deja vacíos. Un id que no está entre las opciones se quita cuando estas llegan.
@@ -858,7 +883,7 @@ initSidebar();
 - El nombre y el texto de cada enlace van en un `<span>`: así se ocultan al plegar y el lector de pantalla los sigue leyendo.
 - `layout__content` debe ser el hermano siguiente de `sidebar`. Si no, su margen no cambia al plegar.
 - Las páginas internas llevan Producciones, Productos, Secciones, Cuentas y Perfil, y abajo, el botón de cerrar sesión. Productos, Secciones y Cuentas son [solo para Admin](#elementos-solo-para-admin).
-- La página actual lleva `aria-current="page"`. En `register.html`, que no está en este menú, se marca Producciones con `aria-current="true"`. Hace falta porque su fondo casi no contrasta con el del menú (1.47).
+- La página actual lleva `aria-current="page"`. En `register.html` y `production.html`, que no están en este menú, se marca Producciones con `aria-current="true"`. Hace falta porque su fondo casi no contrasta con el del menú (1.47).
 - `initSidebar` mantiene al día `aria-expanded` y `aria-label`, y no hace nada si la página no tiene menú.
 - Contraste del texto: 7.38 sobre el menú y 5.03 sobre la página actual. El foco tiene 7.77 y 5.30.
 
@@ -921,6 +946,7 @@ initMobileMenu();
 
 - `mobile-topbar` va antes de `layout`. No es fija: se desplaza con la página.
 - El panel lleva Productos, Secciones, Cuentas, Perfil y el botón de cerrar sesión. Los tres primeros son [solo para Admin](#elementos-solo-para-admin).
+- En `production.html`, que no está en este menú, se marca Producciones con `aria-current="true"`.
 - Si la página actual está en el panel, su enlace lleva `aria-current="page"` y «Más» también se ve activo.
 - `initMobileMenu` abre y cierra el panel, y mantiene al día `aria-expanded`. Se cierra con el mismo botón, con `Escape`, que devuelve el foco a «Más», al tocar fuera y si la pantalla pasa a 760 px o más.
 - Con el panel abierto, un velo tapa la página, y `layout` lleva `inert`: lo tapado no se alcanza con el teclado. Cerrado, el panel tampoco.
@@ -1056,10 +1082,12 @@ renderIcons();
 | `filters`           | `SlidersHorizontal` |
 | `previous`          | `ChevronLeft`       |
 | `next`              | `ChevronRight`      |
+| `back`              | `ArrowLeft`         |
 | `menu`              | `Menu`              |
 | `close`             | `X`                 |
 | `copy`              | `Copy`              |
 | `add`               | `Plus`              |
+| `edit`              | `Pencil`            |
 | `logout`            | `LogOut`            |
 | `more`              | `Ellipsis`          |
 | `email`             | `Mail`              |
@@ -1116,7 +1144,7 @@ link.href = paths.production(5); // '/app/production.html?id=5'
 
 - `paths.production` recibe el `id` del registro, no su código `PM-`.
 - `afterLogin` es la ruta a la que se va después de ingresar. Por ahora es la de producciones; cambiará a la de inicio cuando exista esa página.
-- De `app/` ya están `productions.html`, `register.html`, `products.html`, `sections.html`, `users.html`, `profile.html` y `new-password.html`. Al crear las demás se usan estos nombres.
+- De `app/` ya están `productions.html`, `production.html`, `register.html`, `products.html`, `sections.html`, `users.html`, `profile.html` y `new-password.html`. Al crear las demás se usan estos nombres.
 - Las rutas empiezan en `/`: el sistema se publica en la raíz de un dominio o subdominio, no en una subcarpeta.
 - Los ejemplos de HTML de esta guía escriben la ruta para que se lean solos. Si el enlace se crea con JavaScript, se usa `paths`.
 
@@ -1431,12 +1459,12 @@ De cada persona se ven las iniciales, el nombre, el correo, el rol, el estado y 
 
 `src/pages/register.js` es el código de `app/register.html`, para los tres roles. Tiene el [formulario](#formulario-de-una-producción-production-formjs) y las [recientes](#repetir-una-reciente-recent-productionsjs), una parte al lado de la otra desde 640 px de contenido; con menos, y siempre en celular, las recientes van debajo.
 
-| Caso                                        | Qué ve la persona                                                                                                     |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Se guardó                                   | Un aviso con el código y los datos, que recibe el foco. Sigue en la página, con la cantidad y la materia prima vacías |
-| Repite una reciente                         | Los datos copiados, menos la fecha, y el foco en la cantidad                                                          |
-| Repite una con algo que ya no se puede usar | Un aviso, que recibe el foco, con los campos que faltan                                                               |
-| No se pudieron cargar los datos             | El error con un botón «Reintentar»                                                                                    |
+| Caso                                        | Qué ve la persona                                                                                                                                  |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Se guardó                                   | Un aviso con el código, los datos y el enlace «Ver el registro», que recibe el foco. Sigue en la página, con la cantidad y la materia prima vacías |
+| Repite una reciente                         | Los datos copiados, menos la fecha, y el foco en la cantidad                                                                                       |
+| Repite una con algo que ya no se puede usar | Un aviso, que recibe el foco, con los campos que faltan                                                                                            |
+| No se pudieron cargar los datos             | El error con un botón «Reintentar»                                                                                                                 |
 
 Se abre desde el menú de celular y, en pantallas más anchas, con el botón de la lista de producciones.
 
@@ -1447,7 +1475,7 @@ Se abre desde el menú de celular y, en pantallas más anchas, con el botón de 
 - **Dirección:** lleva los filtros y la página con los nombres de la API, como `?status=edited&page=2`, para conservarlos al recargar y al volver. El botón de atrás sale de la página en vez de recorrer los filtros.
 - **Cambiar un filtro** vuelve a la página 1. **Cambiar de página** lleva el foco al título.
 - **La fecha** se escribe con `formatShortDay`, que da 21/12/2026 a partir del texto, sin convertirla.
-- **Las filas no se abren todavía.**
+- **Cada producción** enlaza a su [detalle](#una-producción-pagesproductionjs), con `getHref`.
 
 | Caso                                | Qué ve la persona                                                              |
 | ----------------------------------- | ------------------------------------------------------------------------------ |
@@ -1456,6 +1484,23 @@ Se abre desde el menú de celular y, en pantallas más anchas, con el botón de 
 | La página de la dirección no existe | La última                                                                      |
 | Un filtro no sirve (422)            | El mensaje debajo de su campo, sin la lista                                    |
 | Otra falla                          | El error con un botón «Reintentar»                                             |
+
+### Una producción: `pages/production.js`
+
+`src/pages/production.js` es el código de `app/production.html?id=7`, para los tres roles. Muestra los datos de una producción y, a quien puede, le da el botón «Editar». La API lo dice en `can_edit` y revisa el permiso igual al guardar.
+
+- **«Volver a producciones»** conserva los filtros y la página si se llegó desde la lista. Los toma de `document.referrer`, solo si es la lista de este mismo sitio. Si no, va a la lista sin filtros.
+- **La fecha** se escribe con `formatLongDay`, como «18 de diciembre de 2026». «Última edición» solo sale si está editada.
+- **La edición** reemplaza los datos en la misma página, con [`ProductionEditor`](#editar-una-producción-production-editorjs). El foco va al primer campo; al cancelar, a «Editar».
+
+| Caso                                      | Qué ve la persona                                                    |
+| ----------------------------------------- | -------------------------------------------------------------------- |
+| El id falta, no es válido o no existe     | «Esta producción no existe.» y el enlace a la lista                  |
+| No se pudo cargar                         | El error con un botón «Reintentar»                                   |
+| No se pudieron cargar los datos al editar | El error arriba de los datos; «Editar» sigue disponible              |
+| Se guardó                                 | Los datos nuevos y el aviso «Cambios guardados.», que recibe el foco |
+| No cambió nada                            | Los datos, igual que al cancelar                                     |
+| No se pudo guardar                        | El error en el formulario, sin perder lo escrito                     |
 
 ### Productos: `pages/products.js`
 

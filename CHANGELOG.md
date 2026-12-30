@@ -30,6 +30,7 @@ Las versiones llevan solo números, por ejemplo 2.0.0.
 - Página de secciones por curso lectivo: la 10-1 de un año y la del siguiente son dos secciones distintas. El nombre se escribe libremente, hasta 20 caracteres.
 - Página para registrar una producción: la unidad sale del producto, la cantidad se escribe con coma o con punto y se puede repetir una de las últimas cuatro.
 - Lista de producciones, de 20 en 20, con filtros por fecha, producto, sección, estado y persona. Es la primera página que se ve al ingresar.
+- Página de cada producción: al tocar una en la lista se ven todos sus datos, y quien tiene permiso la edita ahí mismo.
 - En celular, el menú de abajo tiene Producciones, Registrar y «Más», que abre las demás páginas y el botón de cerrar sesión.
 
 ### Cambiado
