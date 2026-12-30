@@ -24,6 +24,8 @@ use App\Database\Connection;
 use App\Http\Request;
 use App\Http\Response;
 use App\Http\Router;
+use App\People\PersonController;
+use App\People\PersonRepository;
 use App\Users\UserController;
 use App\Users\UserService;
 
@@ -105,4 +107,8 @@ return static function (Router $router, Connection $database, Config $config, Se
     $router->post('/api/sections', $sections->create(...), $onlyAdmin);
     $router->get('/api/sections/{id}', $sections->show(...), $everyRole);
     $router->patch('/api/sections/{id}', $sections->update(...), $onlyAdmin);
+
+    // Producciones: docs/api/producciones.md.
+    $people = new PersonController(new PersonRepository($database));
+    $router->get('/api/people', $people->list(...), $everyRole);
 };
