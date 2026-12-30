@@ -21,6 +21,7 @@
 /* --- Filtros --- */
 
 .production-filters {
+  container: production-filters / inline-size;
   margin-top: 20px;
 }
 
@@ -39,6 +40,30 @@
 
 .production-filters__panel > .button {
   margin-top: 16px;
+}
+
+/*
+ * «Limpiar» va al lado cuando los seis filtros caben en una fila junto a él: 6 de 140 px,
+ * 5 separaciones de 16, otra antes del botón y 96 del botón son 1032. Con menos, debajo.
+ */
+@container production-filters (width >= 1040px) {
+  .production-filters__panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .production-filters__fields {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  /* Mide lo mismo que los campos y baja lo que ocupa una etiqueta de fields.css: así
+     queda con ellos y no con la ayuda de Persona. */
+  .production-filters__panel > .button {
+    min-height: 46px;
+    margin-top: calc(14px * var(--line-height-base) + 6px);
+  }
 }
 
 .production-filters__error {
