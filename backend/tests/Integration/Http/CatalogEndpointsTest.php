@@ -12,6 +12,7 @@ namespace App\Tests\Integration\Http;
 use App\Http\Request;
 use App\Http\Response;
 use App\Tests\Support\ApiClient;
+use App\Tests\Support\ProductionTables;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -31,14 +32,29 @@ final class CatalogEndpointsTest extends CatalogApiTestCase
     /** La hora de los datos de CatalogTables, como la responde la API. */
     private const CREATED_AT = '2026-12-01T00:00:00Z';
 
+    private static ProductionTables $productions;
+
     private ApiClient $admin;
     private string $token;
+
+    public static function setUpBeforeClass(): void
+    {
+        parent::setUpBeforeClass();
+        self::$productions = new ProductionTables(self::$connection);
+    }
 
     protected function setUp(): void
     {
         parent::setUp();
+        self::$productions->create();
         $this->admin = $this->client();
         $this->token = $this->admin->logIn(self::ADMIN_EMAIL);
+    }
+
+    protected function tearDown(): void
+    {
+        self::$productions->drop();
+        parent::tearDown();
     }
 
     public function testUnits(): void
@@ -67,6 +83,7 @@ final class CatalogEndpointsTest extends CatalogApiTestCase
             'default_unit_id' => $this->unitId,
             'unit' => ['id' => $this->unitId, 'name' => 'Kilogramo', 'symbol' => 'kg', 'allows_decimals' => true],
             'is_active' => true,
+            'production_count' => 1,
             'created_at' => self::CREATED_AT,
         ];
         $input = ['name' => 'Nuevo', 'default_unit_id' => $this->unitId];
@@ -74,11 +91,12 @@ final class CatalogEndpointsTest extends CatalogApiTestCase
         $boxId = self::$catalogs->insertUnit($box);
         $changes = ['name' => 'Otro nombre', 'default_unit_id' => $boxId, 'is_active' => false];
 
+        $this->insertProduction();
         $this->assertReadBodies('/api/products', $saved);
         $this->assertWriteBodies(
             '/api/products',
             $input,
-            [...$saved, ...$input],
+            [...$saved, ...$input, 'production_count' => 0],
             $changes,
             ['unit' => ['id' => $boxId, ...$box]],
         );
@@ -91,16 +109,18 @@ final class CatalogEndpointsTest extends CatalogApiTestCase
             'name' => '10-1',
             'school_year' => 2027,
             'is_active' => true,
+            'production_count' => 1,
             'created_at' => self::CREATED_AT,
         ];
         // 2026 siempre se acepta: las rutas usan la fecha real.
         $input = ['name' => '12-2', 'school_year' => 2026];
 
+        $this->insertProduction();
         $this->assertReadBodies('/api/sections', $saved);
         $this->assertWriteBodies(
             '/api/sections',
             $input,
-            [...$saved, ...$input],
+            [...$saved, ...$input, 'production_count' => 0],
             ['name' => '11-3', 'is_active' => false],
         );
     }
@@ -249,6 +269,21 @@ final class CatalogEndpointsTest extends CatalogApiTestCase
                 }
             }
         }
+    }
+
+    /**
+     * Registra una producción con el producto y la sección que ya hay.
+     */
+    private function insertProduction(): void
+    {
+        $userId = self::$tables->insertUser();
+        self::$productions->insertProduction([
+            'product_id' => $this->productId,
+            'section_id' => $this->sectionId,
+            'unit_id' => $this->unitId,
+            'registered_by' => $userId,
+            'processed_by' => $userId,
+        ]);
     }
 
     /**

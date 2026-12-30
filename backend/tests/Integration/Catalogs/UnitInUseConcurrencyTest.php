@@ -13,8 +13,10 @@ namespace App\Tests\Integration\Catalogs;
 use App\Catalogs\ProductService;
 use App\Catalogs\UnitService;
 use App\Database\Connection;
+use App\Tests\Support\AuthTables;
 use App\Tests\Support\BlockedProcess;
 use App\Tests\Support\CatalogTables;
+use App\Tests\Support\ProductionTables;
 use App\Tests\Support\TestDatabase;
 use Closure;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +36,8 @@ final class UnitInUseConcurrencyTest extends TestCase
 
     private static Connection $connection;
     private static CatalogTables $tables;
+    private static AuthTables $users;
+    private static ProductionTables $productions;
 
     private ?BlockedProcess $process = null;
     private int $unitId;
@@ -42,18 +46,25 @@ final class UnitInUseConcurrencyTest extends TestCase
     {
         self::$connection = TestDatabase::connect();
         self::$tables = new CatalogTables(self::$connection);
+        self::$users = new AuthTables(self::$connection);
+        self::$productions = new ProductionTables(self::$connection);
     }
 
     protected function setUp(): void
     {
+        // productions apunta a las demás.
+        self::$users->create();
         self::$tables->create();
+        self::$productions->create();
         $this->unitId = self::$tables->insertUnit();
     }
 
     protected function tearDown(): void
     {
         $this->process?->close();
+        self::$productions->drop();
         self::$tables->drop();
+        self::$users->drop();
     }
 
     public function testUnitIsDeactivatedWhileCreatingProduct(): void

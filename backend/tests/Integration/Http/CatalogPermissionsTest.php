@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Http;
 
 use App\Http\Response;
+use App\Tests\Support\ProductionTables;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -26,6 +27,14 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 final class CatalogPermissionsTest extends CatalogApiTestCase
 {
     private const CSRF_INVALID = 'No se pudo verificar el pedido. Recargue la página e intente de nuevo.';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Los productos y las secciones cuentan sus producciones. La borra
+        // CatalogTables::drop().
+        (new ProductionTables(self::$connection))->create();
+    }
 
     public function testAdminCanUseEveryRoute(): void
     {

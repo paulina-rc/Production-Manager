@@ -12,7 +12,9 @@ use App\Catalogs\Section;
 use App\Catalogs\SectionService;
 use App\Database\Connection;
 use App\Http\ApiError;
+use App\Tests\Support\AuthTables;
 use App\Tests\Support\CatalogTables;
+use App\Tests\Support\ProductionTables;
 use App\Tests\Support\TestDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -28,21 +30,30 @@ final class SectionServiceTest extends TestCase
 
     private static Connection $connection;
     private static CatalogTables $tables;
+    private static AuthTables $users;
+    private static ProductionTables $productions;
 
     public static function setUpBeforeClass(): void
     {
         self::$connection = TestDatabase::connect();
         self::$tables = new CatalogTables(self::$connection);
+        self::$users = new AuthTables(self::$connection);
+        self::$productions = new ProductionTables(self::$connection);
     }
 
     protected function setUp(): void
     {
+        // productions apunta a las demás.
+        self::$users->create();
         self::$tables->create();
+        self::$productions->create();
     }
 
     protected function tearDown(): void
     {
+        self::$productions->drop();
         self::$tables->drop();
+        self::$users->drop();
     }
 
     public function testCreate(): void
@@ -52,6 +63,7 @@ final class SectionServiceTest extends TestCase
         self::assertSame('10-3', $section->name);
         self::assertSame(2027, $section->schoolYear);
         self::assertTrue($section->isActive);
+        self::assertSame(0, $section->productionCount);
         self::assertSame(self::NOW, $section->createdAt->getTimestamp());
 
         self::assertSame(
@@ -230,6 +242,24 @@ final class SectionServiceTest extends TestCase
         self::assertApiError(404, 'not_found', [], static fn () => self::service()->find(self::MISSING_ID));
     }
 
+    public function testProductionCount(): void
+    {
+        $several = self::$tables->insertSection(['name' => '10-1']);
+        // El mismo nombre en otro año es otra sección.
+        $one = self::$tables->insertSection(['name' => '10-1', 'school_year' => 2026]);
+        $none = self::$tables->insertSection(['name' => '10-2']);
+        self::insertProductions([$several, $several, $several, $one]);
+
+        self::assertSame(3, self::service()->find($several)->productionCount);
+        self::assertSame(1, self::service()->find($one)->productionCount);
+        self::assertSame(0, self::service()->find($none)->productionCount);
+        self::assertSame(3, self::service()->update($several, ['is_active' => false])->productionCount);
+        self::assertSame(
+            [$several => 3, $none => 0, $one => 1],
+            array_column(self::service()->list()['sections'], 'productionCount', 'id'),
+        );
+    }
+
     /**
      * @param array<string, string|null> $filters
      * @param list<string> $expected El curso lectivo y el nombre, en orden.
@@ -348,6 +378,26 @@ final class SectionServiceTest extends TestCase
 
             return self::NOW;
         });
+    }
+
+    /**
+     * @param list<int> $sectionIds Una producción por cada id.
+     */
+    private static function insertProductions(array $sectionIds): void
+    {
+        $unitId = self::$tables->insertUnit();
+        $productId = self::$tables->insertProduct($unitId);
+        $userId = self::$users->insertUser();
+
+        foreach ($sectionIds as $sectionId) {
+            self::$productions->insertProduction([
+                'product_id' => $productId,
+                'section_id' => $sectionId,
+                'unit_id' => $unitId,
+                'registered_by' => $userId,
+                'processed_by' => $userId,
+            ]);
+        }
     }
 
     private static function countSections(): int
