@@ -25,6 +25,7 @@ Las versiones llevan solo números, por ejemplo 2.0.0.
 - Contraseñas de 10 caracteres o más, con letras y números. Cambiarla cierra las otras sesiones de esa cuenta.
 - Comando para crear el primer administrador y para recuperar el acceso desde el servidor.
 - Página de cuentas, solo para Admin: crearlas, activarlas o desactivarlas y generar contraseñas temporales, que vencen a las 72 horas. Siempre queda al menos un administrador activo.
+- Tarjeta de cada cuenta: al tocar una persona se ven su estado y su último ingreso, y se editan su nombre, su correo y su rol. El perfil muestra la misma tarjeta, solo para leer.
 - Página de productos y unidades: cada unidad indica si acepta decimales, y no se puede desactivar mientras la use un producto activo. Empieza con kilogramo, gramo, litro y unidad.
 - Página de secciones por curso lectivo: la 10-1 de un año y la del siguiente son dos secciones distintas. El nombre se escribe libremente, hasta 20 caracteres.
 

@@ -145,3 +145,29 @@
 .record-list__card .record-list__actions {
   margin-top: 14px;
 }
+
+/* Los elementos que se pueden abrir: el botón del nombre no se ve como botón, y con
+   el mouse sirve tocar cualquier parte. */
+.record-list__item {
+  cursor: pointer;
+}
+
+.record-list__item:hover,
+.record-list__item--open {
+  background-color: var(--color-tint);
+}
+
+.record-list__open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: inherit;
+}

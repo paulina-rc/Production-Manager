@@ -1,39 +1,35 @@
 /*
- * Página de perfil: tarjetas con los datos y el cambio de contraseña.
- * Uso: profile contiene las tarjetas, cada una un profile__card. Los campos y
- * los requisitos de la contraseña son los de access.css.
+ * Página de perfil: la tarjeta de la persona y el cambio de contraseña.
+ * Uso: profile contiene profile__columns, con la user-card y un profile__card. La
+ * tarjeta de la persona está en user-card.css; los campos y los requisitos de la
+ * contraseña, en access.css.
  */
 .profile {
-  display: grid;
-  gap: 24px;
-  max-width: 640px;
+  container: profile / inline-size;
   margin-top: 24px;
 }
 
-/* min-width deja partir un correo largo en vez de ensanchar la tarjeta. */
+.profile__columns {
+  display: grid;
+  gap: 24px;
+  max-width: 640px;
+}
+
+/* Al lado desde donde el formulario conserva sus 390 px: 352 de la tarjeta, 24 de
+   separación y 440 del cambio de contraseña, con su relleno y su borde. */
+@container profile (width >= 816px) {
+  .profile__columns {
+    grid-template-columns: 352px minmax(0, 1fr);
+    align-items: start;
+    max-width: 900px;
+  }
+}
+
 .profile__card {
-  min-width: 0;
   padding: 24px;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   background-color: #fff;
-}
-
-.profile__data {
-  display: grid;
-  gap: 16px;
-  margin: 16px 0 0;
-}
-
-.profile__data dt {
-  color: var(--color-text-secondary);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.profile__data dd {
-  margin: 2px 0 0;
-  overflow-wrap: anywhere;
 }
 
 .profile__success {

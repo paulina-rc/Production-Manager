@@ -2,22 +2,8 @@
 // decide qué pasa después.
 import { createUser } from '../api/users.js';
 import { createNode } from '../core/dom.js';
+import { ROLES } from '../core/roles.js';
 import { createField, openFormDialog } from './form-dialog.js';
-
-// Lo que puede hacer cada rol está en docs/permisos.md.
-const ROLES = [
-  {
-    value: 'professor',
-    label: 'Profesor',
-    description: 'Registra producciones y corrige las propias.',
-  },
-  {
-    value: 'administration',
-    label: 'Administración',
-    description: 'Registra, corrige todos los registros y ve los reportes.',
-  },
-  { value: 'admin', label: 'Admin', description: 'Ve y administra todo.' },
-];
 
 // Los mismos textos que responde la API si falta el dato.
 const REQUIRED_MESSAGES = {

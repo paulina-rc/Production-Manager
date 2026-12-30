@@ -1,17 +1,157 @@
 /*
- * Página de cuentas: lo propio de su lista y sus diálogos. Lo que toda lista
- * tiene igual está en record-list.css.
+ * Página de cuentas: lo propio de su lista, el panel de una cuenta y sus diálogos.
+ * Lo que toda lista tiene igual está en record-list.css, y la tarjeta de la persona,
+ * en user-card.css.
+ *
+ * src/components/user-panel.js pone users--open en la página mientras hay una cuenta
+ * abierta.
  */
+
+/* Dentro del botón: min-width deja partir un correo largo. */
+.users__person {
+  flex: 1;
+  min-width: 0;
+}
+
+.users__name,
+.users__email {
+  display: block;
+}
+
+.users__name {
+  font-weight: 600;
+}
+
+.users__email {
+  color: var(--color-text-secondary);
+  font-size: 13.5px;
+  font-weight: 400;
+}
 
 /* Un correo largo se parte, pero sin dejar la columna tan angosta que se corten
    también los normales. */
-.users__email {
-  min-width: 188px;
-  overflow-wrap: anywhere;
+.table .record-list__name {
+  min-width: 214px;
 }
 
-.record-list__card [data-action='password'] {
-  flex: 1;
+/* La fecha con año puede ir en dos líneas: así la tabla cabe en más pantallas. */
+.table .users__last-login {
+  min-width: 146px;
+  color: var(--color-text-secondary);
+  font-size: 13.5px;
+}
+
+.users__card-detail {
+  color: var(--color-text-secondary);
+}
+
+.users__card-detail + .status {
+  margin-top: 10px;
+}
+
+.record-list__card .record-list__open {
+  margin-bottom: 8px;
+}
+
+/* En la persona abierta, el círculo se nota sin depender del fondo de la fila. */
+.record-list__item--open .user-initials {
+  background-color: var(--color-accent);
+  color: #fff;
+}
+
+/*
+ * La lista y el panel. Al lado, el panel acompaña al desplazar la página, porque la
+ * persona puede estar muy abajo en la lista.
+ */
+.users__layout {
+  container: users-layout / inline-size;
+}
+
+.users--open .users__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 352px;
+  gap: 20px;
+}
+
+.user-panel {
+  position: sticky;
+  top: 16px;
+  align-self: start;
+  max-height: calc(100vh - 32px);
+  margin-top: 24px;
+  overflow-y: auto;
+}
+
+.user-panel__close {
+  align-self: flex-start;
+  margin: -6px -10px 0 -6px;
+  border-color: transparent;
+  background-color: transparent;
+  color: #fff;
+}
+
+.user-panel__close:hover {
+  border-color: transparent;
+  background-color: var(--color-sidebar-active);
+}
+
+.user-panel__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 14px 20px 0;
+}
+
+.user-panel__form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.user-panel__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Vacío no ocupa lugar, ni el de la separación, pero sigue en la página: si no, el
+   lector de pantalla no anunciaría el texto. */
+.user-panel__status:empty {
+  margin-top: -16px;
+}
+
+.user-panel__status {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.user-panel__title {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+}
+
+.user-panel__access {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.user-panel__access .button {
+  flex: none;
+  padding: 0 14px;
+}
+
+.user-panel__access-text {
+  min-width: 0;
+}
+
+/* Con el borde y sin relleno: el botón lleno queda para confirmar en el diálogo. */
+.user-panel__deactivate,
+.user-panel__deactivate:hover {
+  border-color: var(--color-error);
+  color: var(--color-error);
 }
 
 /*
@@ -124,17 +264,51 @@
 /*
  * Las tarjetas reemplazan a la tabla cuando no cabe sin desplazarse.
  *
- * La tabla pide hasta 906 px, medidos con el nombre, el correo, el rol y el
- * estado más anchos: 150 de nombre, 188 de correo, 140 de rol, 162 de estado,
- * 264 de los dos botones y 2 de borde. 920 deja un margen por las diferencias
- * entre navegadores. Si cambia una columna o un botón, se mide de nuevo.
+ * La tabla pide hasta 664 px, medidos con el rol, el estado y la fecha más anchos: 214
+ * de persona, 140 de rol, 162 de estado, 146 de último ingreso y 2 de borde. 680 deja
+ * un margen por las diferencias entre navegadores. Si cambia una columna, se mide de
+ * nuevo, y también el ancho de abajo.
  */
-@container record-list (width < 920px) {
+@container record-list (width < 680px) {
   .record-list__table {
     display: none;
   }
 
   .record-list__cards {
     display: grid;
+  }
+}
+
+/*
+ * El panel ocupa el lugar de la lista cuando no caben juntos: 680 de la tabla, 20 de
+ * separación y 352 del panel. Con el menú abierto, eso es una ventana de unos 1350 px;
+ * entra una de 1366 con su barra de desplazamiento, que deja 1055.
+ */
+@container users-layout (width < 1052px) {
+  .users--open .users__columns {
+    display: block;
+  }
+
+  .users--open #users-list {
+    display: none;
+  }
+
+  .user-panel {
+    position: static;
+    max-height: none;
+  }
+}
+
+/* En celular, la tarjeta va pegada a la barra de arriba y a las orillas. */
+@media (max-width: 759px) {
+  .users--open .record-list__header,
+  .users--open .record-list__subtitle {
+    display: none;
+  }
+
+  .user-panel {
+    margin: -32px -32px 0;
+    border: 0;
+    border-radius: 0;
   }
 }

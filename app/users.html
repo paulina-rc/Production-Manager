@@ -58,7 +58,7 @@
         </div>
       </aside>
 
-      <main class="layout__content">
+      <main class="layout__content" id="users-page">
         <div class="record-list__header">
           <h1 id="list-title" tabindex="-1">Cuentas</h1>
           <button type="button" class="button button--primary" id="list-create">
@@ -68,52 +68,67 @@
         </div>
         <p class="record-list__subtitle">Quién entra al sistema y qué puede hacer.</p>
 
-        <!-- Los textos de la lista, sus columnas y sus datos los pone
-             src/components/record-list.js. -->
+        <!-- La lista y, al lado o en su lugar, la tarjeta de la persona abierta. -->
+        <div class="users__layout">
+          <div class="users__columns">
+            <div id="users-list">
+              <!-- Los textos de la lista, sus columnas y sus datos los pone
+                 src/components/record-list.js. -->
 
-        <!-- Fuera de la zona con aria-busy: ahí el lector de pantalla no lo
-             anunciaría hasta terminar. -->
-        <p class="record-list__loading" id="list-loading" role="status"></p>
+              <!-- Fuera de la zona con aria-busy: ahí el lector de pantalla no lo
+                 anunciaría hasta terminar. -->
+              <p class="record-list__loading" id="list-loading" role="status"></p>
 
-        <div class="record-list__error" id="list-error" hidden>
-          <p class="message message--error" id="list-error-message" role="alert"></p>
-          <button type="button" class="button" id="list-retry">Reintentar</button>
-        </div>
+              <div class="record-list__error" id="list-error" hidden>
+                <p class="message message--error" id="list-error-message" role="alert"></p>
+                <button type="button" class="button" id="list-retry">Reintentar</button>
+              </div>
 
-        <!-- Recibe el foco al mostrarse: la fila puede estar lejos del aviso. -->
-        <p
-          class="message message--error record-list__action-error"
-          id="list-action-error"
-          tabindex="-1"
-          hidden
-        ></p>
+              <!-- Recibe el foco al mostrarse: la fila puede estar lejos del aviso. -->
+              <p
+                class="message message--error record-list__action-error"
+                id="list-action-error"
+                tabindex="-1"
+                hidden
+              ></p>
 
-        <!-- Solo para el lector de pantalla: a la vista, lo dice el estado. -->
-        <p class="record-list__hidden" id="list-action-status" role="status"></p>
+              <!-- Solo para el lector de pantalla: a la vista, lo dice el estado. -->
+              <p class="record-list__hidden" id="list-action-status" role="status"></p>
 
-        <div class="record-list" id="list-results" aria-busy="true">
-          <p class="message record-list__notice" id="list-notice" hidden></p>
-          <p id="list-empty" hidden></p>
+              <div class="record-list" id="list-results" aria-busy="true">
+                <p class="message record-list__notice" id="list-notice" hidden></p>
+                <p id="list-empty" hidden></p>
 
-          <!-- La misma lista dos veces: los estilos muestran la tabla donde cabe
-               completa y las tarjetas donde no. -->
-          <div id="list-content" hidden>
-            <!-- Recibe el foco para poder desplazarla con las flechas. -->
-            <div
-              class="record-list__table"
-              role="region"
-              aria-labelledby="list-caption"
-              tabindex="0"
-            >
-              <table class="table">
-                <caption class="record-list__hidden" id="list-caption"></caption>
-                <thead>
-                  <tr id="list-columns"></tr>
-                </thead>
-                <tbody id="list-rows"></tbody>
-              </table>
+                <!-- La misma lista dos veces: los estilos muestran la tabla donde cabe
+                   completa y las tarjetas donde no. -->
+                <div id="list-content" hidden>
+                  <!-- Recibe el foco para poder desplazarla con las flechas. -->
+                  <div
+                    class="record-list__table"
+                    role="region"
+                    aria-labelledby="list-caption"
+                    tabindex="0"
+                  >
+                    <table class="table">
+                      <caption class="record-list__hidden" id="list-caption"></caption>
+                      <thead>
+                        <tr id="list-columns"></tr>
+                      </thead>
+                      <tbody id="list-rows"></tbody>
+                    </table>
+                  </div>
+                  <ul class="record-list__cards" id="list-cards"></ul>
+                </div>
+              </div>
             </div>
-            <ul class="record-list__cards" id="list-cards"></ul>
+
+            <!-- La llena src/components/user-panel.js. -->
+            <section
+              class="user-card user-panel"
+              id="user-panel"
+              aria-labelledby="user-panel-name"
+              hidden
+            ></section>
           </div>
         </div>
       </main>
