@@ -1,0 +1,184 @@
+/*
+ * Página de producciones: el encabezado, los filtros y lo propio de su lista. Lo que
+ * toda lista tiene igual está en record-list.css.
+ */
+
+/* Conserva su renglón cuando no hay total: sin esto, los filtros se moverían mientras la
+   persona los usa. */
+.productions__total {
+  min-height: calc(1em * var(--line-height-base));
+}
+
+/* El display de los botones le ganaría a hidden. */
+.productions__clear[hidden] {
+  display: none;
+}
+
+.productions__clear {
+  margin-top: 16px;
+}
+
+/* --- Filtros --- */
+
+.production-filters {
+  container: production-filters / inline-size;
+  margin-top: 20px;
+}
+
+/* Bajo 760 px, el de abajo; en pantallas más anchas los filtros siempre se ven. */
+.production-filters__toggle {
+  display: none;
+}
+
+/* Las filas se alinean arriba: la ayuda y los errores van debajo de cada campo. */
+.production-filters__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.production-filters__panel > .button {
+  margin-top: 16px;
+}
+
+/*
+ * «Limpiar» va al lado cuando los seis filtros caben en una fila junto a él: 6 de 140 px,
+ * 5 separaciones de 16, otra antes del botón y 96 del botón son 1032. Con menos, debajo.
+ */
+@container production-filters (width >= 1040px) {
+  .production-filters__panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .production-filters__fields {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  /* Mide lo mismo que los campos y baja lo que ocupa una etiqueta de fields.css: así
+     queda con ellos y no con la ayuda de Persona. */
+  .production-filters__panel > .button {
+    min-height: 46px;
+    margin-top: calc(14px * var(--line-height-base) + 6px);
+  }
+}
+
+.production-filters__error {
+  margin-bottom: 20px;
+}
+
+.production-filters__error .button {
+  margin-top: 12px;
+}
+
+@media (max-width: 759px) {
+  .productions__register {
+    display: none;
+  }
+
+  .production-filters__toggle {
+    display: inline-flex;
+  }
+
+  .production-filters__error {
+    margin: 16px 0 0;
+  }
+
+  .production-filters__panel {
+    display: none;
+    margin-top: 16px;
+  }
+
+  .production-filters__panel--open {
+    display: block;
+  }
+}
+
+/* --- Lista --- */
+
+/* Mientras llega otra página u otro filtro, lo que se ve es lo anterior. */
+.record-list[aria-busy='true'] {
+  opacity: 0.6;
+}
+
+.productions__product,
+.productions__code {
+  display: block;
+}
+
+.productions__code {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* Un nombre largo sin espacios se parte: así no cambia el ancho que pide la tabla. */
+.productions__section {
+  min-width: 100px;
+  overflow-wrap: anywhere;
+}
+
+.productions__person {
+  min-width: 140px;
+  overflow-wrap: anywhere;
+}
+
+.productions__date {
+  white-space: nowrap;
+}
+
+/* Las cantidades normales caben en una línea; en una muy larga, la unidad baja. */
+.productions__quantity {
+  min-width: 130px;
+  overflow-wrap: anywhere;
+}
+
+/* Los números se comparan mejor alineados a la derecha. El encabezado es la cuarta
+   columna: lo crea record-list.js, sin clase propia. */
+.productions__quantity,
+.record-list thead th:nth-child(4) {
+  text-align: right;
+}
+
+.record-list__cards .productions__code {
+  display: none;
+}
+
+.productions__card-detail {
+  margin-top: 2px;
+  color: var(--color-text-secondary);
+}
+
+.productions__card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 10px;
+}
+
+.productions__card-quantity {
+  font-weight: 600;
+}
+
+/*
+ * Las tarjetas reemplazan a la tabla cuando no cabe sin desplazarse.
+ *
+ * La tabla pide hasta 912 px, medidos con nombres largos sin espacios y la cantidad y el
+ * estado más anchos: 150 de producto, 114 de fecha, 100 de sección, 130 de cantidad, 140
+ * de cada persona, 136 de estado y 2 de borde. 930 deja un margen por las diferencias
+ * entre navegadores. Si cambia una columna, se mide de nuevo.
+ */
+@container record-list (width < 930px) {
+  .record-list__table {
+    display: none;
+  }
+
+  .record-list__cards {
+    display: grid;
+  }
+}

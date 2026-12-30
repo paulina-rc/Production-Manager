@@ -1,8 +1,9 @@
 /*
  * Menú de celular: reemplaza al menú lateral bajo 760 px.
  * Uso: mobile-nav va fijo abajo, con mobile-nav__link en <a> o en <button>;
- * el de la página actual suma mobile-nav__link--active. «Más» abre
- * mobile-sheet, con mobile-sheet__link, al ponerle mobile-sheet--open.
+ * el de la página actual suma mobile-nav__link--active, y el de registrar,
+ * mobile-nav__link--register. «Más» abre mobile-sheet, con mobile-sheet__link:
+ * src/core/mobile-menu.js le pone mobile-sheet--open y agrega mobile-veil.
  * mobile-topbar es la barra de arriba, con el nombre del sistema.
  */
 .mobile-topbar {
@@ -62,6 +63,27 @@
 .mobile-nav__link svg {
   width: 24px;
   height: 24px;
+}
+
+/* La acción más usada: el ícono claro sobre el acento la distingue de los enlaces. */
+.mobile-nav__link--register svg {
+  width: 48px;
+  height: 30px;
+  padding: 3px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-accent);
+  color: #fff;
+}
+
+/* Tapa la página, pero no el menú: «Más» también cierra el panel. Con cursor: pointer,
+   Safari de iPhone le avisa del toque a document. */
+.mobile-veil {
+  position: fixed;
+  z-index: var(--z-overlay);
+  inset: 0;
+  display: none;
+  background-color: rgba(0, 0, 0, 0.45);
+  cursor: pointer;
 }
 
 /* La altura máxima deja desplazar la lista con el celular acostado. */
@@ -137,6 +159,10 @@
     justify-content: space-around;
   }
 
+  .mobile-veil {
+    display: block;
+  }
+
   .mobile-sheet--open {
     display: block;
     animation: mobile-sheet-enter var(--transition-duration) ease-out;
@@ -145,15 +171,5 @@
   /* Deja ver el final de la página por encima del menú fijo. */
   .layout__content {
     padding-bottom: 80px;
-  }
-}
-
-/* Con el relleno normal, los cinco ítems no caben: «Cerrar sesión» baja a dos
-   líneas y se sale de la barra. */
-@media (max-width: 389px) {
-  .mobile-nav__link {
-    min-width: 44px;
-    padding-right: 4px;
-    padding-left: 4px;
   }
 }

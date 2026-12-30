@@ -146,8 +146,8 @@
   margin-top: 14px;
 }
 
-/* Los elementos que se pueden abrir: el botón del nombre no se ve como botón, y con
-   el mouse sirve tocar cualquier parte. */
+/* Los elementos que se pueden abrir: con el mouse sirve tocar cualquier parte. El botón
+   del nombre no se ve como botón; el enlace sí se ve como enlace. */
 .record-list__item {
   cursor: pointer;
 }
@@ -155,6 +155,14 @@
 .record-list__item:hover,
 .record-list__item--open {
   background-color: var(--color-tint);
+}
+
+.record-list__link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
 }
 
 .record-list__open {

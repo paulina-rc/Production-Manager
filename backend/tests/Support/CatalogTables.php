@@ -39,8 +39,9 @@ final class CatalogTables
 
     public function drop(): void
     {
-        // products va antes que units por su clave foránea.
-        $this->connection->execute('DROP TABLE IF EXISTS products, units, sections');
+        // Cada tabla va antes que las que apunta con sus claves foráneas.
+        // change_log y productions no se crean aquí, pero migrate.php pudo dejarlas.
+        $this->connection->execute('DROP TABLE IF EXISTS change_log, productions, products, units, sections');
     }
 
     /**

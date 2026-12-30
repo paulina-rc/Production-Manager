@@ -9,6 +9,7 @@ import { createNode } from '../core/dom.js';
 import { guardPage } from '../core/guard.js';
 import { renderIcons } from '../core/icons.js';
 import { initLogout } from '../core/logout.js';
+import { initMobileMenu } from '../core/mobile-menu.js';
 
 // El máximo que da la API en un pedido.
 const MAX_UNITS = 100;
@@ -40,6 +41,17 @@ function createProductStatus({ is_active: isActive }) {
  */
 function getUnitText({ unit: { name, symbol } }) {
   return name.toLowerCase() === symbol.toLowerCase() ? name : `${name} (${symbol})`;
+}
+
+/**
+ * Da la cantidad de producciones para la tarjeta, como «3 registros».
+ *
+ * @param {import('../api/catalogs.js').Product} product
+ * @returns {string}
+ */
+function getRecordsText({ production_count: count }) {
+  if (count === 0) return 'Sin registros';
+  return `${count} ${count === 1 ? 'registro' : 'registros'}`;
 }
 
 /**
@@ -110,7 +122,7 @@ const productsView = {
   },
   list: {
     caption: 'Productos',
-    columns: ['Nombre', 'Unidad', 'Estado'],
+    columns: ['Nombre', 'Unidad', 'Registros', 'Estado'],
     loadingText: 'Cargando los productos…',
     emptyText: 'Todavía no hay productos.',
     errorText: 'No se pudieron cargar los productos. Intente de nuevo.',
@@ -119,10 +131,12 @@ const productsView = {
     getName: (product) => product.name,
     createCells: (product) => [
       createNode('td', 'products__unit', getUnitText(product)),
+      createNode('td', 'products__count', String(product.production_count)),
       createNode('td', '', createProductStatus(product)),
     ],
     createCardDetails: (product) => [
-      createNode('p', 'record-list__card-detail', getUnitText(product)),
+      createNode('p', 'products__card-unit', getUnitText(product)),
+      createNode('p', 'record-list__card-detail', getRecordsText(product)),
       createProductStatus(product),
     ],
     getActions: getProductActions,
@@ -266,6 +280,7 @@ function changeView(name) {
 
 renderIcons();
 initLogout();
+initMobileMenu();
 createButton?.addEventListener('click', () => list.add(currentView.add));
 for (const button of viewButtons) {
   button.addEventListener('click', () => changeView(button.dataset.view));

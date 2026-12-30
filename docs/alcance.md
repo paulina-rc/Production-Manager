@@ -37,7 +37,7 @@ Habrá dos personas con el rol Admin: la docente a cargo y el encargado de siste
 
 - **Cuentas:** ingreso con correo y contraseña, cambio de contraseña, contraseñas temporales y activación o desactivación de cuentas.
 - **Catálogos:** productos con su unidad habitual, unidades y secciones por curso lectivo.
-- **Producciones:** registrar, listar, filtrar, ver, editar y anular con motivo. Se filtran por fechas, producto, sección, estado y persona (quien registró o quien procesó). Cada una tiene un código único, por ejemplo PM-1171, y guarda quién la registró y quién la procesó. Solo se aceptan fechas de lunes a viernes.
+- **Producciones:** registrar, listar, filtrar, ver, editar y anular con motivo. Se filtran por fechas, producto, sección, estado y persona (quien registró o quien procesó). Cada una tiene un código único, por ejemplo PM-1171, y guarda quién la registró y quién la procesó. Solo se aceptan fechas de lunes a viernes, y la sección debe ser del mismo año que la fecha.
 - **Registro rápido:** «Guardar y registrar otro» y repetir un registro reciente.
 - **Historial:** quién hizo cada cambio, con qué rol, cuándo, y los valores anterior y nuevo.
 - **Buscador general:** por producto, código, sección, responsable o fecha.

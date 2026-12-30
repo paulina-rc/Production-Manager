@@ -8,7 +8,7 @@ import { ApiError } from '../api/http.js';
 import { createNode } from '../core/dom.js';
 import { renderIcons } from '../core/icons.js';
 
-// El máximo que da la API en un pedido.
+// El máximo que da la API en un pedido. Es lo que se pide si la vista no tiene páginas.
 const PER_PAGE = 100;
 
 // Distingue el botón del nombre de los de las acciones.
@@ -23,11 +23,19 @@ const OPEN_KEY = 'open';
  * @property {string[]} columns Encabezados: el del nombre, que va primero, y los de
  *     createCells. El de las acciones se agrega solo.
  * @property {string} loadingText
- * @property {string} emptyText
+ * @property {string|(() => string)} emptyText Con una función, puede cambiar en cada
+ *     carga, como cuando hay filtros.
  * @property {string} errorText Si no se pudo cargar y la API no respondió por qué.
- * @property {(shown: number, total: number) => string} getNoticeText Aviso de que
- *     hay más de las que se muestran.
- * @property {(perPage: number) => Promise<{data: T[], meta: {total: number}}>} load
+ * @property {(shown: number, total: number) => string} [getNoticeText] Aviso de que
+ *     hay más de las que se muestran. No lo usa una vista con perPage.
+ * @property {number} [perPage] Cuántos pedir, hasta 100. Con él, la vista tiene páginas:
+ *     no hay aviso de que faltan elementos, y si la carga falla se quita lo anterior,
+ *     que ya no corresponde a lo que se pidió.
+ * @property {(perPage: number) => Promise<{data: T[], meta: ListMeta}>} load
+ * @property {(meta: ListMeta) => void} [onLoad] Recibe el meta de cada carga que se
+ *     muestra.
+ * @property {(error: unknown) => boolean} [onLoadError] Se llama si la carga falla. Da
+ *     true si la página ya mostró el error, y la lista no lo repite.
  * @property {(item: T) => string} getName
  * @property {(item: T) => HTMLElement[]} createCells Celdas <td> que siguen al
  *     nombre.
@@ -39,9 +47,13 @@ const OPEN_KEY = 'open';
  *     nombre es un botón y se puede tocar toda la fila o la tarjeta. Recibe también
  *     ese botón, por si abre un diálogo. La página dice cuál está abierto con
  *     setOpen().
+ * @property {(item: T) => string} [getHref] Con ella, el nombre es un enlace a esa
+ *     dirección y se puede tocar toda la fila o la tarjeta. No se combina con onOpen.
  * @property {(item: T) => Node[]} [createName] Lo que se ve en lugar del nombre
- *     solo. Puede quedar dentro de un botón: lleva <span>, no <p> ni <div>.
+ *     solo. Puede quedar dentro de un botón o de un enlace: lleva <span>, no <p> ni <div>.
  */
+
+/** @typedef {import('../api/catalogs.js').ListMeta} ListMeta */
 
 /**
  * @typedef {object} ListAction
@@ -155,7 +167,6 @@ export class RecordList {
     for (const node of [this.#content, this.#empty, this.#notice, this.#errorBox]) {
       node.hidden = true;
     }
-    this.#empty.textContent = view.emptyText;
     this.#caption.textContent = view.caption;
     this.#cards.setAttribute('aria-label', view.caption);
     this.#columns.replaceChildren(...this.#createHeaders());
@@ -175,12 +186,13 @@ export class RecordList {
     this.#results.setAttribute('aria-busy', 'true');
 
     try {
-      const { data, meta } = await view.load(PER_PAGE);
+      const { data, meta } = await view.load(view.perPage ?? PER_PAGE);
       if (isOld()) return true;
       this.#showItems(data, meta.total);
+      view.onLoad?.(meta);
     } catch (error) {
       if (isOld()) return true;
-      if (!isSessionOver(error)) this.#showError(getErrorMessage(error, view.errorText));
+      if (!isSessionOver(error)) this.#handleLoadError(error);
       return false;
     } finally {
       // Si hay un pedido más nuevo, la lista sigue cargando.
@@ -295,6 +307,7 @@ export class RecordList {
     const row = createNode('tr', '', name, ...this.#view.createCells(item));
     if (this.#view.getActions) row.append(createNode('td', '', ...this.#createActions(item)));
     this.#makeOpenable(row, item);
+    this.#makeLinked(row);
     return row;
   }
 
@@ -311,15 +324,22 @@ export class RecordList {
       ...this.#createActions(item)
     );
     this.#makeOpenable(card, item);
+    this.#makeLinked(card);
     return card;
   }
 
   /**
    * @param {object} item
-   * @returns {(Node|string)[]} Dentro de un botón, si el elemento se puede abrir.
+   * @returns {(Node|string)[]} Dentro de un botón, si el elemento se puede abrir, o de
+   *     un enlace, si tiene su propia página.
    */
   #createName(item) {
     const content = this.#view.createName?.(item) ?? [this.#view.getName(item)];
+    if (this.#view.getHref) {
+      const link = createNode('a', 'record-list__link', ...content);
+      link.href = this.#view.getHref(item);
+      return [link];
+    }
     if (!this.#view.onOpen) return content;
 
     const button = createNode('button', 'record-list__open', ...content);
@@ -348,6 +368,26 @@ export class RecordList {
       if (button !== openButton || openButton.disabled) return;
       this.#clearActionMessages();
       onOpen(item, openButton);
+    });
+  }
+
+  /**
+   * Sigue el enlace del nombre al tocar cualquier parte de su fila o su tarjeta.
+   *
+   * @param {HTMLElement} node
+   */
+  #makeLinked(node) {
+    if (!this.#view.getHref) return;
+
+    const link = node.querySelector('.record-list__link');
+    node.classList.add('record-list__item');
+    node.addEventListener('click', (event) => {
+      // El enlace y los botones hacen lo suyo; aquí llega también el clic de abajo.
+      if (event.target.closest('a, button')) return;
+      // Soltar el mouse después de seleccionar un texto también es un clic.
+      if (!getSelection().isCollapsed) return;
+      // Copia las teclas: con Ctrl, el navegador lo abre en otra pestaña.
+      link.dispatchEvent(new MouseEvent('click', event));
     });
   }
 
@@ -383,8 +423,11 @@ export class RecordList {
    * @param {number} total Los que hay, aunque no hayan llegado todos.
    */
   #showItems(items, total) {
-    this.#notice.textContent = this.#view.getNoticeText(items.length, total);
-    this.#notice.hidden = total <= PER_PAGE;
+    const { perPage, getNoticeText, emptyText } = this.#view;
+    const hasNotice = !perPage && total > PER_PAGE;
+    this.#notice.textContent = hasNotice ? getNoticeText(items.length, total) : '';
+    this.#notice.hidden = !hasNotice;
+    this.#empty.textContent = typeof emptyText === 'function' ? emptyText() : emptyText;
     this.#empty.hidden = items.length > 0;
     this.#rows.replaceChildren(...items.map((item) => this.#createRow(item)));
     this.#cards.replaceChildren(...items.map((item) => this.#createCard(item)));
@@ -397,11 +440,18 @@ export class RecordList {
   }
 
   /**
-   * @param {string} message
+   * @param {unknown} error
    */
-  #showError(message) {
-    this.#errorBox.hidden = false;
-    this.#errorMessage.textContent = message;
+  #handleLoadError(error) {
+    const { perPage, errorText, onLoadError } = this.#view;
+    if (perPage) {
+      this.#content.hidden = true;
+      this.#empty.hidden = true;
+    }
+
+    const isShown = onLoadError?.(error) ?? false;
+    this.#errorBox.hidden = isShown;
+    this.#errorMessage.textContent = isShown ? '' : getErrorMessage(error, errorText);
   }
 
   async #retry() {

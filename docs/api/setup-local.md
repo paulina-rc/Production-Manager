@@ -89,9 +89,11 @@ Migraciones aplicadas:
   0004_create_products.sql
   0005_create_sections.sql
   0006_insert_initial_units.sql
+  0007_create_productions.sql
+  0008_create_change_log.sql
 ```
 
-La última carga las unidades iniciales: kilogramo, gramo, litro y unidad.
+La `0006` carga las unidades iniciales: kilogramo, gramo, litro y unidad.
 
 La segunda vez no cambia nada:
 

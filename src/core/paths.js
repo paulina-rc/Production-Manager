@@ -21,6 +21,6 @@ export const paths = {
   reports: () => '/app/reports.html',
 };
 
-// A dónde se va después de ingresar. Es temporal: apunta al perfil hasta que
-// exista la página de inicio; la rama feat/home lo cambia a paths.home().
-export const afterLogin = paths.profile();
+// A dónde se va después de ingresar. Es temporal: apunta a las producciones hasta que
+// exista la página de inicio; entonces cambia a paths.home().
+export const afterLogin = paths.productions();

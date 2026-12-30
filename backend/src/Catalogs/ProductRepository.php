@@ -14,9 +14,11 @@ use DateTimeZone;
 
 final class ProductRepository
 {
+    // Las producciones se cuentan aquí mismo para no hacer una consulta por producto.
     private const SELECT = 'SELECT products.id, products.name, products.is_active, products.created_at,
             units.id AS unit_id, units.name AS unit_name, units.symbol AS unit_symbol,
-            units.allows_decimals AS unit_allows_decimals
+            units.allows_decimals AS unit_allows_decimals,
+            (SELECT COUNT(*) FROM productions WHERE productions.product_id = products.id) AS production_count
         FROM products
         JOIN units ON units.id = products.default_unit_id';
 
@@ -159,6 +161,7 @@ final class ProductRepository
                 'allows_decimals' => $row['unit_allows_decimals'] === 1,
             ],
             $row['is_active'] === 1,
+            $row['production_count'],
             new DateTimeImmutable($row['created_at'], new DateTimeZone('UTC')),
         );
     }

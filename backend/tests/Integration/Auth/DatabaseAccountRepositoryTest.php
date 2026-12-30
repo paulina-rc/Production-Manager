@@ -112,6 +112,8 @@ final class DatabaseAccountRepositoryTest extends TestCase
 
     private static function dropTable(): void
     {
-        self::$connection->execute('DROP TABLE IF EXISTS users');
+        // migrate.php pudo dejar change_log y productions. Van primero, en ese
+        // orden, porque sus claves foráneas impiden borrar users.
+        self::$connection->execute('DROP TABLE IF EXISTS change_log, productions, users');
     }
 }

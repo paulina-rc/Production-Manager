@@ -205,11 +205,28 @@ Historial de cada producción: una fila por acción.
 | `reason`        | VARCHAR(500)                                 | No          | Motivo; obligatorio al anular y en meses cerrados                         |
 | `created_at`    | DATETIME                                     | Sí          | Cuándo se hizo el cambio                                                  |
 
-`changes` usa `LONGTEXT` porque MySQL y MariaDB no guardan igual el tipo `JSON`. La API revisa que el contenido sea válido. Lo que lleva depende de la acción:
+`changes` usa `LONGTEXT` porque MySQL y MariaDB no guardan igual el tipo `JSON`. La API revisa que el contenido sea válido. Es una lista con un objeto por campo: `field` es el campo, `from` el valor anterior y `to` el nuevo. Por ejemplo, al corregir la cantidad y quién procesó:
 
-- **Al registrar:** los valores iniciales, con el anterior vacío.
+```json
+[
+  { "field": "quantity", "from": "12.50", "to": "15.00" },
+  {
+    "field": "processed_by",
+    "from": { "id": 4, "name": "Persona de Ejemplo" },
+    "to": { "id": 6, "name": "Otra Persona de Ejemplo" }
+  }
+]
+```
+
+- **Los campos son siete:** `production_date`, `product`, `section`, `quantity`, `unit`, `raw_materials` y `processed_by`.
+- **`product`, `section`, `unit` y `processed_by`** guardan `id` y `name`, con el nombre de ese momento. Es por la misma razón que `user_name`: el historial no cambia aunque después se corrija el nombre.
+- **Los demás** guardan el valor como texto; la cantidad, con punto y dos decimales.
+
+Lo que lleva la lista depende de la acción:
+
+- **Al registrar:** los siete campos, con `from` en `null`.
 - **Al editar:** solo los campos que cambiaron.
-- **Al anular:** una lista vacía, porque el motivo va en `reason`.
+- **Al anular:** una lista vacía, `[]`, porque el motivo va en `reason`.
 
 ### `month_closings`
 
@@ -287,6 +304,10 @@ Si se guardara en una columna, podría contradecir la anulación o el historial.
 ### Solo de lunes a viernes, y nunca en el futuro
 
 Solo se produce de lunes a viernes, y una producción se registra cuando ya ocurrió: otra fecha sería un error. Lo revisa la API al registrar y al editar, porque un pedido puede llegar sin pasar por la pantalla.
+
+### La fecha y la sección son del mismo año
+
+El año de `production_date` y el `school_year` de la sección deben ser iguales. Así nadie elige por error la 10-1 del año anterior, que se llama igual. Lo revisa la API al registrar y al editar, aunque cambie solo la fecha.
 
 ### Un mes cerrado protege sus registros
 

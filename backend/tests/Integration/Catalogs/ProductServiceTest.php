@@ -12,7 +12,9 @@ use App\Catalogs\Product;
 use App\Catalogs\ProductService;
 use App\Database\Connection;
 use App\Http\ApiError;
+use App\Tests\Support\AuthTables;
 use App\Tests\Support\CatalogTables;
+use App\Tests\Support\ProductionTables;
 use App\Tests\Support\TestDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -29,6 +31,8 @@ final class ProductServiceTest extends TestCase
 
     private static Connection $connection;
     private static CatalogTables $tables;
+    private static AuthTables $users;
+    private static ProductionTables $productions;
 
     /** Activa. */
     private int $kilogram;
@@ -43,11 +47,16 @@ final class ProductServiceTest extends TestCase
     {
         self::$connection = TestDatabase::connect();
         self::$tables = new CatalogTables(self::$connection);
+        self::$users = new AuthTables(self::$connection);
+        self::$productions = new ProductionTables(self::$connection);
     }
 
     protected function setUp(): void
     {
+        // productions apunta a las demás.
+        self::$users->create();
         self::$tables->create();
+        self::$productions->create();
         $this->kilogram = self::$tables->insertUnit();
         $this->liter = self::$tables->insertUnit(['name' => 'Litro', 'symbol' => 'L']);
         $this->box = self::$tables->insertUnit([
@@ -60,7 +69,9 @@ final class ProductServiceTest extends TestCase
 
     protected function tearDown(): void
     {
+        self::$productions->drop();
         self::$tables->drop();
+        self::$users->drop();
     }
 
     public function testCreate(): void
@@ -77,6 +88,7 @@ final class ProductServiceTest extends TestCase
             $product->unit,
         );
         self::assertTrue($product->isActive);
+        self::assertSame(0, $product->productionCount);
         self::assertSame(self::NOW, $product->createdAt->getTimestamp());
 
         self::assertSame(
@@ -355,6 +367,23 @@ final class ProductServiceTest extends TestCase
         self::assertApiError(404, 'not_found', [], static fn () => self::service()->find(self::MISSING_ID));
     }
 
+    public function testProductionCount(): void
+    {
+        $several = self::$tables->insertProduct($this->kilogram, ['name' => 'Con varias']);
+        $one = self::$tables->insertProduct($this->kilogram, ['name' => 'Con una']);
+        $none = self::$tables->insertProduct($this->kilogram, ['name' => 'Sin ninguna']);
+        $this->insertProductions([$several, $several, $several, $one]);
+
+        self::assertSame(3, self::service()->find($several)->productionCount);
+        self::assertSame(1, self::service()->find($one)->productionCount);
+        self::assertSame(0, self::service()->find($none)->productionCount);
+        self::assertSame(3, self::service()->update($several, ['is_active' => false])->productionCount);
+        self::assertSame(
+            ['Con una' => 1, 'Con varias' => 3, 'Sin ninguna' => 0],
+            array_column(self::service()->list()['products'], 'productionCount', 'name'),
+        );
+    }
+
     /**
      * @param array<string, string|null> $filters
      * @param list<string> $expected Los nombres, en orden.
@@ -436,6 +465,25 @@ final class ProductServiceTest extends TestCase
 
             return self::NOW;
         });
+    }
+
+    /**
+     * @param list<int> $productIds Una producción por cada id.
+     */
+    private function insertProductions(array $productIds): void
+    {
+        $sectionId = self::$tables->insertSection();
+        $userId = self::$users->insertUser();
+
+        foreach ($productIds as $productId) {
+            self::$productions->insertProduction([
+                'product_id' => $productId,
+                'section_id' => $sectionId,
+                'unit_id' => $this->kilogram,
+                'registered_by' => $userId,
+                'processed_by' => $userId,
+            ]);
+        }
     }
 
     private static function countProducts(): int

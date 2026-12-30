@@ -3,9 +3,12 @@
 // Se importan uno por uno para que Vite deje fuera del sitio los que no se
 // usan: el paquete trae más de mil.
 import {
+  ArrowLeft,
   Ban,
   ChartColumn,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Circle,
   CircleCheck,
   CirclePlus,
@@ -24,8 +27,10 @@ import {
   Mail,
   Menu,
   Package,
+  Pencil,
   Plus,
   Search,
+  SlidersHorizontal,
   Users,
   X,
 } from 'lucide';
@@ -42,10 +47,15 @@ const ICONS = {
   users: Users,
   profile: CircleUser,
   search: Search,
+  filters: SlidersHorizontal,
+  previous: ChevronLeft,
+  next: ChevronRight,
+  back: ArrowLeft,
   menu: Menu,
   close: X,
   copy: Copy,
   add: Plus,
+  edit: Pencil,
   logout: LogOut,
   more: Ellipsis,
   email: Mail,
@@ -57,6 +67,8 @@ const ICONS = {
   'status-active': Check,
   'status-temporary': Clock,
   'status-inactive': Ban,
+  'status-registered': Check,
+  'status-edited': Pencil,
 };
 
 /**

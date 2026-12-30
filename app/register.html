@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es" data-auth="pending">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Registrar producción — Control de Producciones</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/src/css/main.css" />
+    <link rel="stylesheet" href="/src/css/register.css" />
+    <script type="module" src="/src/pages/register.js"></script>
+  </head>
+  <body>
+    <header class="mobile-topbar">Control de Producciones</header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar__brand">
+          <!-- Cuando llegue el logo, la imagen va aquí, antes del nombre. -->
+          <span class="sidebar__name">Control de Producciones</span>
+        </div>
+        <nav class="sidebar__nav" aria-label="Principal">
+          <ul>
+            <li>
+              <a
+                class="sidebar__link sidebar__link--active"
+                href="/app/productions.html"
+                aria-current="true"
+              >
+                <i data-icon="productions"></i>
+                <span>Producciones</span>
+              </a>
+            </li>
+            <li data-admin-only>
+              <a class="sidebar__link" href="/app/products.html">
+                <i data-icon="products"></i>
+                <span>Productos</span>
+              </a>
+            </li>
+            <li data-admin-only>
+              <a class="sidebar__link" href="/app/sections.html">
+                <i data-icon="sections"></i>
+                <span>Secciones</span>
+              </a>
+            </li>
+            <li data-admin-only>
+              <a class="sidebar__link" href="/app/users.html">
+                <i data-icon="users"></i>
+                <span>Cuentas</span>
+              </a>
+            </li>
+            <li>
+              <a class="sidebar__link" href="/app/profile.html">
+                <i data-icon="profile"></i>
+                <span>Perfil</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <div class="sidebar__footer">
+          <button type="button" class="sidebar__link" data-logout>
+            <i data-icon="logout"></i>
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="layout__content">
+        <h1 id="register-title" tabindex="-1">Registrar producción</h1>
+
+        <p class="register__loading" id="register-loading" role="status">Cargando los datos…</p>
+
+        <div class="register__error" id="register-error" hidden>
+          <p class="message message--error" id="register-error-message" role="alert"></p>
+          <button type="button" class="button" id="register-retry">Reintentar</button>
+        </div>
+
+        <!-- Los datos los pone src/pages/register.js. -->
+        <div class="register" id="register-content" hidden>
+          <!-- Recibe el foco al mostrarse: el botón de guardar está lejos del aviso. -->
+          <p
+            class="message register__notice"
+            id="register-notice"
+            role="status"
+            tabindex="-1"
+            hidden
+          ></p>
+
+          <div class="register__columns">
+            <div class="register__main">
+              <div class="register__card" id="register-form"></div>
+              <p class="register__author" id="register-author"></p>
+            </div>
+
+            <section
+              class="recent-productions"
+              id="recent-productions"
+              aria-labelledby="recent-productions-title"
+              hidden
+            >
+              <h2 id="recent-productions-title">Repetir uno reciente</h2>
+              <p class="recent-productions__help">Copia los datos, menos la fecha.</p>
+              <ul class="recent-productions__list" id="recent-productions-list"></ul>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <nav class="mobile-nav" aria-label="Principal">
+      <a class="mobile-nav__link" href="/app/productions.html">
+        <i data-icon="productions"></i>
+        <span>Producciones</span>
+      </a>
+      <a
+        class="mobile-nav__link mobile-nav__link--register mobile-nav__link--active"
+        href="/app/register.html"
+        aria-current="page"
+      >
+        <i data-icon="register"></i>
+        <span>Registrar</span>
+      </a>
+      <button
+        type="button"
+        class="mobile-nav__link"
+        aria-expanded="false"
+        aria-controls="mobile-sheet"
+      >
+        <i data-icon="more"></i>
+        <span>Más</span>
+      </button>
+    </nav>
+
+    <!-- Lo abre y lo cierra src/core/mobile-menu.js. -->
+    <nav class="mobile-sheet" id="mobile-sheet" aria-label="Más opciones">
+      <a class="mobile-sheet__link" href="/app/products.html" data-admin-only>
+        <i data-icon="products"></i>
+        <span>Productos</span>
+      </a>
+      <a class="mobile-sheet__link" href="/app/sections.html" data-admin-only>
+        <i data-icon="sections"></i>
+        <span>Secciones</span>
+      </a>
+      <a class="mobile-sheet__link" href="/app/users.html" data-admin-only>
+        <i data-icon="users"></i>
+        <span>Cuentas</span>
+      </a>
+      <a class="mobile-sheet__link" href="/app/profile.html">
+        <i data-icon="profile"></i>
+        <span>Perfil</span>
+      </a>
+      <button type="button" class="mobile-sheet__link" data-logout>
+        <i data-icon="logout"></i>
+        <span>Cerrar sesión</span>
+      </button>
+    </nav>
+  </body>
+</html>

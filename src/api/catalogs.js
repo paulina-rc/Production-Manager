@@ -27,6 +27,7 @@ import { buildQuery } from './query.js';
  * @property {number} default_unit_id Id de su unidad habitual.
  * @property {Pick<Unit, 'id'|'name'|'symbol'|'allows_decimals'>} unit Esa unidad.
  * @property {boolean} is_active Si se puede elegir en un registro nuevo.
+ * @property {number} production_count Producciones que lo usan.
  * @property {string} created_at En UTC.
  */
 
@@ -36,6 +37,7 @@ import { buildQuery } from './query.js';
  * @property {string} name Nombre libre, como 10-3 o 7-A.
  * @property {number} school_year Curso lectivo.
  * @property {boolean} is_active Si se puede elegir en un registro nuevo.
+ * @property {number} production_count Producciones que la usan.
  * @property {string} created_at En UTC.
  */
 
@@ -89,8 +91,10 @@ export async function createUnit({ name, symbol, allows_decimals }) {
  * @param {boolean} [changes.is_active]
  * @returns {Promise<Unit>} La unidad ya cambiada.
  * @throws {import('./http.js').ApiError} not_found; bad_request si no hay nada
- *     que cambiar; validation_failed, con el mensaje de cada campo en fields; o
- *     unit_in_use (409) si se desactiva y algún producto activo la usa.
+ *     que cambiar; validation_failed, con el mensaje de cada campo en fields;
+ *     unit_in_use (409) si se desactiva y algún producto activo la usa; o
+ *     unit_has_decimals (409) si se le quitan los decimales y ya tiene cantidades
+ *     con decimales.
  */
 export async function updateUnit(id, changes) {
   const { data } = await api.patch(`/units/${encodeURIComponent(id)}`, changes);

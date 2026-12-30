@@ -124,16 +124,34 @@ Si algún producto activo la usa, la unidad no se puede desactivar: ese producto
 
 La regla también vale con cambios simultáneos: si alguien desactiva una unidad mientras otra persona crea, reactiva o cambia un producto para usarla, uno de los dos pedidos se rechaza. Nunca queda un producto activo con una unidad inactiva.
 
+### Quitar los decimales a una unidad en uso
+
+Pasar `allows_decimals` de `true` a `false` no se puede si hay al menos una producción con decimales en esa unidad, por la regla del [modelo de datos](../modelo-de-datos.md#una-unidad-con-decimales-en-uso-los-conserva). Una cantidad como `"12.00"` no lo impide. Responde 409 con `unit_has_decimals`:
+
+```json
+{
+  "error": {
+    "code": "unit_has_decimals",
+    "message": "Hay producciones con decimales en esta unidad. Para usar solo enteros, cree otra unidad."
+  }
+}
+```
+
+También vale con cambios simultáneos: si alguien quita los decimales mientras otra persona registra una cantidad que los lleva, uno de los dos pedidos se rechaza.
+
+Si un pedido incumple esta regla y la de [desactivar](#desactivar-una-unidad-en-uso), responde `unit_in_use`.
+
 ## Productos
 
-| Campo             | Tipo         | Qué dice                                               |
-| ----------------- | ------------ | ------------------------------------------------------ |
-| `id`              | Número       | Id del producto                                        |
-| `name`            | Texto        | Nombre                                                 |
-| `default_unit_id` | Número       | Id de su unidad habitual                               |
-| `unit`            | Objeto       | Esa unidad, para que el formulario no haga otro pedido |
-| `is_active`       | Sí o no      | Si se puede elegir en un registro nuevo                |
-| `created_at`      | Fecha y hora | Cuándo se creó                                         |
+| Campo              | Tipo         | Qué dice                                               |
+| ------------------ | ------------ | ------------------------------------------------------ |
+| `id`               | Número       | Id del producto                                        |
+| `name`             | Texto        | Nombre                                                 |
+| `default_unit_id`  | Número       | Id de su unidad habitual                               |
+| `unit`             | Objeto       | Esa unidad, para que el formulario no haga otro pedido |
+| `is_active`        | Sí o no      | Si se puede elegir en un registro nuevo                |
+| `production_count` | Número       | Producciones que lo usan; 0 si no hay ninguna          |
+| `created_at`       | Fecha y hora | Cuándo se creó                                         |
 
 ```json
 {
@@ -148,6 +166,7 @@ La regla también vale con cambios simultáneos: si alguien desactiva una unidad
       "allows_decimals": true
     },
     "is_active": true,
+    "production_count": 3,
     "created_at": "2027-01-11T15:00:00Z"
   }
 }
@@ -185,13 +204,14 @@ No se puede, salvo que el mismo pedido le ponga una unidad activa en `default_un
 
 ## Secciones
 
-| Campo         | Tipo         | Qué dice                                |
-| ------------- | ------------ | --------------------------------------- |
-| `id`          | Número       | Id de la sección                        |
-| `name`        | Texto        | Nombre, como 10-3 o 7-A                 |
-| `school_year` | Número       | Curso lectivo                           |
-| `is_active`   | Sí o no      | Si se puede elegir en un registro nuevo |
-| `created_at`  | Fecha y hora | Cuándo se creó                          |
+| Campo              | Tipo         | Qué dice                                      |
+| ------------------ | ------------ | --------------------------------------------- |
+| `id`               | Número       | Id de la sección                              |
+| `name`             | Texto        | Nombre, como 10-3 o 7-A                       |
+| `school_year`      | Número       | Curso lectivo                                 |
+| `is_active`        | Sí o no      | Si se puede elegir en un registro nuevo       |
+| `production_count` | Número       | Producciones que la usan; 0 si no hay ninguna |
+| `created_at`       | Fecha y hora | Cuándo se creó                                |
 
 ```json
 {
@@ -200,6 +220,7 @@ No se puede, salvo que el mismo pedido le ponga una unidad activa en `default_un
     "name": "10-3",
     "school_year": 2027,
     "is_active": true,
+    "production_count": 3,
     "created_at": "2027-01-11T15:00:00Z"
   }
 }
@@ -235,11 +256,8 @@ Los generales están en las [convenciones](convenciones.md#error), y los de sesi
 | 403  | `forbidden`         | Un `POST` o `PATCH` de alguien que no es Admin                                                              |
 | 404  | `not_found`         | No hay un elemento con ese id, o no es un número                                                            |
 | 409  | `unit_in_use`       | Se desactiva una [unidad en uso](#desactivar-una-unidad-en-uso)                                             |
+| 409  | `unit_has_decimals` | Se quitan los decimales a una [unidad que ya los usa](#quitar-los-decimales-a-una-unidad-en-uso)            |
 | 409  | `unit_inactive`     | Se reactiva un producto con la [unidad inactiva](#reactivar-un-producto-con-la-unidad-inactiva)             |
 | 422  | `validation_failed` | Un campo o un filtro no cumple las reglas, o el valor se repite                                             |
 
 Se revisan en este orden: sesión y permisos, 404, 400 o 422, y 409.
-
-## Pendiente
-
-- Quitar `allows_decimals` a una unidad que ya tiene cantidades con decimales se rechazará cuando exista la tabla `productions`. La regla está en el [modelo de datos](../modelo-de-datos.md#una-unidad-con-decimales-en-uso-los-conserva).

@@ -15,6 +15,7 @@ import { createNode } from '../core/dom.js';
 import { guardPage } from '../core/guard.js';
 import { renderIcons } from '../core/icons.js';
 import { initLogout } from '../core/logout.js';
+import { initMobileMenu } from '../core/mobile-menu.js';
 import { getRole } from '../core/roles.js';
 
 const createButton = document.querySelector('#list-create');
@@ -74,6 +75,7 @@ if (currentUser.role !== 'admin') createButton.remove();
 
 renderIcons();
 initLogout();
+initMobileMenu();
 const panel = new UserPanel({ list, currentUserId: currentUser.id });
 createButton.addEventListener('click', createAccount);
 await list.show({

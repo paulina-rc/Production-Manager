@@ -656,7 +656,3 @@ Respuesta 404:
   }
 }
 ```
-
-## Pendiente
-
-- La lista de cuentas activas para elegir «Procesó» al registrar una producción. Las rutas de este documento no sirven para eso, porque son solo para Admin y todos los roles registran producciones.
