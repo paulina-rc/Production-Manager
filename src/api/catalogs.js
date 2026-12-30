@@ -89,8 +89,10 @@ export async function createUnit({ name, symbol, allows_decimals }) {
  * @param {boolean} [changes.is_active]
  * @returns {Promise<Unit>} La unidad ya cambiada.
  * @throws {import('./http.js').ApiError} not_found; bad_request si no hay nada
- *     que cambiar; validation_failed, con el mensaje de cada campo en fields; o
- *     unit_in_use (409) si se desactiva y algún producto activo la usa.
+ *     que cambiar; validation_failed, con el mensaje de cada campo en fields;
+ *     unit_in_use (409) si se desactiva y algún producto activo la usa; o
+ *     unit_has_decimals (409) si se le quitan los decimales y ya tiene cantidades
+ *     con decimales.
  */
 export async function updateUnit(id, changes) {
   const { data } = await api.patch(`/units/${encodeURIComponent(id)}`, changes);

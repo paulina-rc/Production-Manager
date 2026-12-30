@@ -1083,7 +1083,7 @@ await updateUser(4, { is_active: false });
 | `updateSection(id, changes)`                    | Edita, activa o desactiva una sección | La sección ya cambiada  |
 
 - Las tres listas aceptan `is_active`, `page` y `per_page`. Los productos, además, `q`; las secciones, `school_year`.
-- `updateUnit` falla con `unit_in_use` (409) si se desactiva una unidad que usa algún producto activo.
+- `updateUnit` falla con `unit_in_use` (409) si se desactiva una unidad que usa algún producto activo, y con `unit_has_decimals` (409) si se le quitan los decimales a una que ya tiene cantidades con decimales.
 - `updateProduct` falla con `unit_inactive` (409) si se activa un producto con la unidad inactiva.
 
 ## 8. Sesión en las páginas
