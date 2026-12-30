@@ -1,0 +1,245 @@
+<?php
+
+// Comprueba qué recibe y qué responde cada ruta de las producciones.
+//
+// Necesita una base de pruebas: ver tests/Support/TestDatabase.php. Las reglas
+// se prueban en Integration/Productions/.
+
+declare(strict_types=1);
+
+namespace App\Tests\Integration\Http;
+
+use App\Http\Request;
+use App\Http\Response;
+use App\Tests\Support\ApiClient;
+use App\Tests\Support\ProductionTables;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
+/**
+ * Los cuerpos se comparan con assertSame, que también revisa los tipos, el orden
+ * y que no sobre ningún campo.
+ */
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
+final class ProductionEndpointsTest extends CatalogApiTestCase
+{
+    private const PATH = '/api/productions';
+    private const TIME = '/\A\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ\z/';
+
+    /** Un martes ya pasado: las rutas usan la fecha real. */
+    private const DATE = '2026-12-01';
+
+    private static ProductionTables $productions;
+
+    private int $adminId;
+    private int $professorId;
+
+    public static function setUpBeforeClass(): void
+    {
+        parent::setUpBeforeClass();
+        self::$productions = new ProductionTables(self::$connection);
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        self::$productions->create();
+        $this->adminId = self::allUsers()[0]['id'];
+        $this->professorId = self::$tables->insertUser();
+        $this->sectionId = self::$catalogs->insertSection(['name' => '10-3', 'school_year' => 2026]);
+    }
+
+    protected function tearDown(): void
+    {
+        self::$productions->drop();
+        parent::tearDown();
+    }
+
+    public function testCreateShowListAndUpdate(): void
+    {
+        $client = $this->client();
+        $token = $client->logIn();
+        $input = [
+            'production_date' => self::DATE,
+            'product_id' => $this->productId,
+            'section_id' => $this->sectionId,
+            'quantity' => '12.5',
+            'raw_materials' => 'Materia prima de ejemplo',
+            'processed_by' => $this->adminId,
+        ];
+
+        $response = $client->request('POST', self::PATH, $input, $token);
+
+        self::assertSame(201, $response->status(), $response->body());
+        ['created_at' => $createdAt] = ApiClient::json($response)['data'];
+        self::assertMatchesRegularExpression(self::TIME, $createdAt);
+        $created = [
+            'id' => 1,
+            'code' => 'PM-0001',
+            'production_date' => self::DATE,
+            'product' => ['id' => $this->productId, 'name' => 'Producto de ejemplo'],
+            'section' => ['id' => $this->sectionId, 'name' => '10-3', 'school_year' => 2026],
+            'quantity' => '12.50',
+            'unit' => ['id' => $this->unitId, 'name' => 'Kilogramo', 'symbol' => 'kg', 'allows_decimals' => true],
+            'raw_materials' => 'Materia prima de ejemplo',
+            'registered_by' => ['id' => $this->professorId, 'full_name' => 'Ana Mora'],
+            'processed_by' => ['id' => $this->adminId, 'full_name' => 'Luisa Vega'],
+            'status' => 'registered',
+            'can_edit' => true,
+            'created_at' => $createdAt,
+            'updated_at' => $createdAt,
+        ];
+        self::assertBody(['data' => $created], $response);
+        self::assertBody(['data' => $created], $client->request('GET', self::PATH . '/1'));
+
+        $response = $client->request('PATCH', self::PATH . '/1', ['quantity' => 15], $token);
+
+        self::assertSame(200, $response->status(), $response->body());
+        ['updated_at' => $updatedAt] = ApiClient::json($response)['data'];
+        self::assertMatchesRegularExpression(self::TIME, $updatedAt);
+        $edited = [...$created, 'quantity' => '15.00', 'status' => 'edited', 'updated_at' => $updatedAt];
+        self::assertBody(['data' => $edited], $response);
+        self::assertBody(['data' => $edited], $client->request('GET', self::PATH . '/1'));
+        self::assertBody(
+            ['data' => [$edited], 'meta' => ['page' => 1, 'per_page' => 50, 'total' => 1]],
+            self::list($client),
+        );
+    }
+
+    /**
+     * @param array<string, string> $query
+     * @param list<int> $ids
+     * @param array<string, int> $meta
+     */
+    #[DataProvider('filters')]
+    public function testEveryFilterArrives(array $query, array $ids, array $meta): void
+    {
+        $this->insertProduction(['production_date' => '2026-11-30']);
+        $id = $this->insertProduction([
+            'product_id' => self::$catalogs->insertProduct($this->unitId, ['name' => 'Otro']),
+            'section_id' => self::$catalogs->insertSection(['name' => '10-4', 'school_year' => 2026]),
+            'processed_by' => $this->professorId,
+        ]);
+        self::$productions->insertChange($id, $this->adminId, 'update');
+        $client = $this->client();
+        $client->logIn();
+
+        $body = ApiClient::json(self::list($client, $query));
+
+        self::assertSame($ids, array_column($body['data'], 'id'));
+        self::assertSame($meta, $body['meta']);
+    }
+
+    /**
+     * Las tablas empiezan vacías: la segunda producción usa el producto 2, la
+     * sección 3 y la persona 2.
+     *
+     * @return array<string, array{array<string, string>, list<int>, array<string, int>}>
+     */
+    public static function filters(): array
+    {
+        $one = ['page' => 1, 'per_page' => 50, 'total' => 1];
+
+        return [
+            'date_from' => [['date_from' => '2026-12-01'], [2], $one],
+            'date_to' => [['date_to' => '2026-11-30'], [1], $one],
+            'product_id' => [['product_id' => '2'], [2], $one],
+            'section_id' => [['section_id' => '3'], [2], $one],
+            'status' => [['status' => 'edited'], [2], $one],
+            'person_id' => [['person_id' => '2'], [2], $one],
+            'page' => [['page' => '2', 'per_page' => '1'], [1], ['page' => 2, 'per_page' => 1, 'total' => 2]],
+        ];
+    }
+
+    public function testInvalidFilters(): void
+    {
+        $client = $this->client();
+        $client->logIn();
+        $names = ['date_from', 'date_to', 'product_id', 'section_id', 'status', 'person_id', 'page', 'per_page'];
+
+        $response = self::list($client, array_fill_keys($names, 'x'));
+
+        self::assertError(422, 'validation_failed', self::INVALID_DATA, $response, [
+            'date_from' => 'La fecha no es válida.',
+            'date_to' => 'La fecha no es válida.',
+            'product_id' => 'Elija un producto válido.',
+            'section_id' => 'Elija una sección válida.',
+            'status' => 'Elija un estado válido.',
+            'person_id' => 'Elija una persona válida.',
+            'page' => 'La página debe ser un número desde 1.',
+            'per_page' => 'Use un número de 1 a 100.',
+        ]);
+    }
+
+    /**
+     * @param list<bool> $expected Si puede editar la de otra persona, que solo
+     *     procesó, y la que registró.
+     */
+    #[DataProvider('roles')]
+    public function testCanEditDependsOnTheRole(string $role, array $expected): void
+    {
+        $userId = self::$tables->insertUser(['email' => 'rol@example.com', 'role' => $role]);
+        $othersId = $this->insertProduction(['processed_by' => $userId]);
+        $ownId = $this->insertProduction(['registered_by' => $userId]);
+        $client = $this->client();
+        $client->logIn('rol@example.com');
+
+        $listed = array_column(ApiClient::json(self::list($client))['data'], 'can_edit', 'id');
+
+        self::assertSame($expected, [$listed[$othersId], $listed[$ownId]]);
+
+        foreach ($listed as $id => $canEdit) {
+            $shown = ApiClient::json($client->request('GET', self::PATH . "/{$id}"))['data'];
+            self::assertSame($canEdit, $shown['can_edit']);
+        }
+    }
+
+    /**
+     * @return array<string, array{string, list<bool>}>
+     */
+    public static function roles(): array
+    {
+        return [
+            'admin' => ['admin', [true, true]],
+            'administration' => ['administration', [true, true]],
+            'professor' => ['professor', [false, true]],
+        ];
+    }
+
+    /**
+     * Crea una producción que registró y procesó Admin.
+     *
+     * @param array<string, int|string> $values Las columnas que deben ser
+     *     distintas.
+     */
+    private function insertProduction(array $values = []): int
+    {
+        return self::$productions->insertProduction([
+            'production_date' => self::DATE,
+            'product_id' => $this->productId,
+            'section_id' => $this->sectionId,
+            'unit_id' => $this->unitId,
+            'registered_by' => $this->adminId,
+            'processed_by' => $this->adminId,
+            ...$values,
+        ]);
+    }
+
+    /**
+     * @param array<string, string> $query
+     */
+    private static function list(ApiClient $client, array $query = []): Response
+    {
+        return $client->send(Request::create('GET', self::PATH, $query, '', [], ApiClient::IP));
+    }
+
+    /**
+     * @param array<string, mixed> $body
+     */
+    private static function assertBody(array $body, Response $response): void
+    {
+        self::assertSame($body, ApiClient::json($response));
+    }
+}
