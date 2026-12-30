@@ -1,0 +1,31 @@
+/*
+ * Botones para pasar de una página a otra en una lista.
+ * Uso: <nav class="pagination"> con aria-label; adentro lo llena
+ * src/components/pagination.js.
+ */
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  margin-top: 20px;
+}
+
+/* El display de arriba le ganaría a hidden. */
+.pagination[hidden] {
+  display: none;
+}
+
+.pagination__text {
+  color: var(--color-text-secondary);
+}
+
+/* En una pantalla angosta, el texto va arriba y los dos botones, juntos debajo. */
+@media (max-width: 389px) {
+  .pagination__text {
+    order: -1;
+    width: 100%;
+    text-align: center;
+  }
+}
