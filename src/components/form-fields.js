@@ -18,7 +18,7 @@ import { createNode } from '../core/dom.js';
  * las opciones, en control.
  *
  * @param {string} label
- * @param {'input'|'select'} tag
+ * @param {'input'|'select'|'textarea'} tag
  * @param {object} properties Propiedades del control; name es obligatoria. Para
  *     editar, value lleva el valor actual. Fuera de un diálogo lleva su propio id,
  *     para no repetir el de un diálogo que se abra encima.
