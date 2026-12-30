@@ -1,0 +1,194 @@
+/*
+ * Página para registrar una producción: el formulario y, al lado, las recientes.
+ * Uso: register contiene register__notice y register__columns, con register__main y
+ * recent-productions. El formulario lo crea src/components/production-form.js; el
+ * campo de la fecha, src/components/date-choice.js.
+ */
+.register__loading,
+.register__error,
+.register {
+  margin-top: 24px;
+}
+
+.register__loading {
+  color: var(--color-text-secondary);
+}
+
+.register__error .button {
+  margin-top: 16px;
+}
+
+/* Un nombre largo sin espacios se parte: si no, ensancharía la página. */
+.register {
+  container: register / inline-size;
+  overflow-wrap: anywhere;
+}
+
+.register__notice {
+  max-width: 920px;
+  margin-bottom: 24px;
+}
+
+.register__notice--info {
+  border-color: var(--color-line);
+  background-color: var(--color-tint);
+}
+
+.register__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  max-width: 596px;
+}
+
+/* Al lado desde donde caben: 376 px del formulario, 24 de separación y 240 de las
+   recientes. Mira este ancho y no el de la pantalla, porque el menú lateral ocupa una
+   parte; en celular siempre va uno debajo del otro. */
+@container register (width >= 640px) {
+  .register__columns {
+    grid-template-columns: minmax(0, 1fr) clamp(240px, 33cqw, 300px);
+    align-items: start;
+    max-width: 920px;
+  }
+}
+
+.register__card {
+  padding: 24px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background-color: #fff;
+}
+
+.register__author {
+  margin-top: 12px;
+  color: var(--color-text-secondary);
+}
+
+.production-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.production-form__quantity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.field .production-form__quantity input {
+  flex: 1;
+  min-width: 0;
+  height: 60px;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.production-form__unit {
+  max-width: 40%;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Sin un producto elegido no hay unidad, y su separación se vería como un hueco. */
+.production-form__unit:empty {
+  display: none;
+}
+
+.production-form__retry {
+  margin-top: 8px;
+}
+
+/* El display de los botones le ganaría a hidden. */
+.production-form__retry[hidden] {
+  display: none;
+}
+
+/* Se ve como la etiqueta de los demás campos, pero nombra un grupo de botones. */
+.date-choice__label {
+  margin-bottom: 6px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* En una pantalla angosta, un día largo va en dos líneas: así se ven los tres
+   botones sin desplazarse. */
+.date-choice__options {
+  display: flex;
+  width: fit-content;
+}
+
+.date-choice__option {
+  flex: 0 1 auto;
+  padding: 4px 14px;
+  line-height: 1.2;
+  overflow-wrap: normal;
+}
+
+.field .date-choice input {
+  margin-top: 10px;
+}
+
+/* El display de los campos le ganaría a hidden. */
+.field .date-choice input[hidden] {
+  display: none;
+}
+
+.recent-productions__help {
+  margin-top: 4px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.recent-productions__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.recent-productions__button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--color-field-border);
+  border-radius: var(--radius-md);
+  background-color: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-duration),
+    border-color var(--transition-duration);
+}
+
+.recent-productions__button:hover {
+  border-color: var(--color-accent);
+  background-color: var(--color-tint);
+}
+
+.recent-productions__button:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.recent-productions__product {
+  font-weight: 600;
+}
+
+.recent-productions__detail {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+@media (max-width: 759px) {
+  .register__card {
+    padding: 20px 16px;
+  }
+
+  .date-choice__option {
+    padding: 4px 10px;
+  }
+}
