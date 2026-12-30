@@ -143,14 +143,15 @@ Si un pedido incumple esta regla y la de [desactivar](#desactivar-una-unidad-en-
 
 ## Productos
 
-| Campo             | Tipo         | Qué dice                                               |
-| ----------------- | ------------ | ------------------------------------------------------ |
-| `id`              | Número       | Id del producto                                        |
-| `name`            | Texto        | Nombre                                                 |
-| `default_unit_id` | Número       | Id de su unidad habitual                               |
-| `unit`            | Objeto       | Esa unidad, para que el formulario no haga otro pedido |
-| `is_active`       | Sí o no      | Si se puede elegir en un registro nuevo                |
-| `created_at`      | Fecha y hora | Cuándo se creó                                         |
+| Campo              | Tipo         | Qué dice                                               |
+| ------------------ | ------------ | ------------------------------------------------------ |
+| `id`               | Número       | Id del producto                                        |
+| `name`             | Texto        | Nombre                                                 |
+| `default_unit_id`  | Número       | Id de su unidad habitual                               |
+| `unit`             | Objeto       | Esa unidad, para que el formulario no haga otro pedido |
+| `is_active`        | Sí o no      | Si se puede elegir en un registro nuevo                |
+| `production_count` | Número       | Producciones que lo usan; 0 si no hay ninguna          |
+| `created_at`       | Fecha y hora | Cuándo se creó                                         |
 
 ```json
 {
@@ -165,6 +166,7 @@ Si un pedido incumple esta regla y la de [desactivar](#desactivar-una-unidad-en-
       "allows_decimals": true
     },
     "is_active": true,
+    "production_count": 3,
     "created_at": "2027-01-11T15:00:00Z"
   }
 }
@@ -202,13 +204,14 @@ No se puede, salvo que el mismo pedido le ponga una unidad activa en `default_un
 
 ## Secciones
 
-| Campo         | Tipo         | Qué dice                                |
-| ------------- | ------------ | --------------------------------------- |
-| `id`          | Número       | Id de la sección                        |
-| `name`        | Texto        | Nombre, como 10-3 o 7-A                 |
-| `school_year` | Número       | Curso lectivo                           |
-| `is_active`   | Sí o no      | Si se puede elegir en un registro nuevo |
-| `created_at`  | Fecha y hora | Cuándo se creó                          |
+| Campo              | Tipo         | Qué dice                                      |
+| ------------------ | ------------ | --------------------------------------------- |
+| `id`               | Número       | Id de la sección                              |
+| `name`             | Texto        | Nombre, como 10-3 o 7-A                       |
+| `school_year`      | Número       | Curso lectivo                                 |
+| `is_active`        | Sí o no      | Si se puede elegir en un registro nuevo       |
+| `production_count` | Número       | Producciones que la usan; 0 si no hay ninguna |
+| `created_at`       | Fecha y hora | Cuándo se creó                                |
 
 ```json
 {
@@ -217,6 +220,7 @@ No se puede, salvo que el mismo pedido le ponga una unidad activa en `default_un
     "name": "10-3",
     "school_year": 2027,
     "is_active": true,
+    "production_count": 3,
     "created_at": "2027-01-11T15:00:00Z"
   }
 }
