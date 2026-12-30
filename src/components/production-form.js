@@ -296,8 +296,8 @@ export class ProductionForm {
    *     pedido. Puede dar null si no había nada que guardar.
    * @param {(production: Production|null) => void} options.onSaved Recibe lo que dio
    *     save.
-   * @param {() => void} [options.onCancel] Con ella hay un botón «Cancelar», que la
-   *     llama.
+   * @param {(button: HTMLButtonElement) => void} [options.onCancel] Con ella hay un
+   *     botón «Cancelar», que la llama. Recibe ese botón, por si abre un diálogo.
    */
   constructor({
     user,
@@ -498,7 +498,7 @@ export class ProductionForm {
 
     this.#cancelButton = createNode('button', 'button', 'Cancelar');
     this.#cancelButton.type = 'button';
-    this.#cancelButton.addEventListener('click', () => this.#onCancel());
+    this.#cancelButton.addEventListener('click', () => this.#onCancel(this.#cancelButton));
     buttons.append(this.#cancelButton);
     return buttons;
   }
@@ -531,9 +531,9 @@ export class ProductionForm {
   }
 
   /**
-   * @returns {ProductionData}
+   * @returns {ProductionData} Lo que dice el formulario en este momento.
    */
-  #readData() {
+  readData() {
     return {
       production_date: this.#date.getValue(),
       product_id: readId(this.#product.control),
@@ -555,7 +555,7 @@ export class ProductionForm {
     this.#setBusy(true);
     let saved;
     try {
-      saved = await this.#save(this.#readData());
+      saved = await this.#save(this.readData());
     } catch (error) {
       this.#setBusy(false);
       if (!isSessionOver(error)) this.#showError(error);

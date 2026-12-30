@@ -708,7 +708,7 @@ container.append(form.element);
 
 `showSaved` y `container` son de ejemplo. Para editar se pasa además `production`, con la forma que da la API: llena los campos y conserva el producto, la sección, la persona y la unidad del registro aunque estén inactivos o el producto ya use otra unidad. `save` recibe siempre los seis datos; al editar, [`ProductionEditor`](#editar-una-producción-production-editorjs) manda solo los que cambiaron.
 
-Con `onCancel` hay además un botón «Cancelar», que la llama. La página de registrar no lo lleva.
+Con `onCancel` hay además un botón «Cancelar», que la llama y se le entrega, por si abre un diálogo. La página de registrar no lo lleva.
 
 | Método             | Qué hace                                                                                                                                      |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -739,6 +739,20 @@ form.focusFirst();
 - `open` falla si no se pudieron cargar los datos: la página muestra el error.
 - **Manda solo lo que cambió.** `12,5` y `"12.50"` son la misma cantidad. Si no cambió nada, no hace el pedido.
 - `onSaved` recibe la producción que dio la API. `onClose` se llama si se canceló o no cambió nada. En los dos casos el formulario ya se quitó.
+
+**Cambios sin guardar:** pregunta antes de perderlos, con [`openConfirmDialog`](#diálogo-de-confirmar-confirm-dialogjs) y los mismos textos que el [panel de una cuenta](#panel-de-una-cuenta-user-paneljs). Los cambios se buscan con la misma comparación que decide qué se manda, así que salir sin tocar nada no pregunta.
+
+| Salida                                          | Qué pasa si hay cambios                                                               |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------- |
+| «Cancelar»                                      | Pregunta; si se descartan, vuelve al detalle                                          |
+| Un enlace de la página o de los menús           | Pregunta; si se descartan, sigue a donde iba                                          |
+| «Cerrar sesión»                                 | Pregunta; si se descartan, cierra la sesión                                           |
+| Un clic que abre otra pestaña                   | No pregunta: la edición sigue abierta                                                 |
+| Recargar, cerrar la pestaña o el botón de atrás | El aviso es el del navegador, con `beforeunload`, que solo está activo si hay cambios |
+| La sesión vence                                 | Va al ingreso sin preguntar                                                           |
+
+- Si la persona se queda, conserva lo escrito y el foco vuelve al enlace o al botón que usó. Si estaba en el panel «Más», que se cierra, va a «Más».
+- Mientras se guarda, los enlaces de la página y «Cerrar sesión» no responden: descartar no evitaría que se guarde.
 
 ### Elegir el día: `date-choice.js`
 
