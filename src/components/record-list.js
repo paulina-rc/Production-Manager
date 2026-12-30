@@ -11,6 +11,9 @@ import { renderIcons } from '../core/icons.js';
 // El máximo que da la API en un pedido.
 const PER_PAGE = 100;
 
+// Distingue el botón del nombre de los de las acciones.
+const OPEN_KEY = 'open';
+
 /**
  * Lo que muestra la lista. Una página puede tener varias y cambiar de una a otra.
  *
@@ -32,6 +35,12 @@ const PER_PAGE = 100;
  *     la tarjeta.
  * @property {(item: T) => ListAction[]} [getActions] Sin ella no hay columna de
  *     acciones. Un elemento puede no tener ninguna.
+ * @property {(item: T, button: HTMLButtonElement) => void} [onOpen] Con ella, el
+ *     nombre es un botón y se puede tocar toda la fila o la tarjeta. Recibe también
+ *     ese botón, por si abre un diálogo. La página dice cuál está abierto con
+ *     setOpen().
+ * @property {(item: T) => Node[]} [createName] Lo que se ve en lugar del nombre
+ *     solo. Puede quedar dentro de un botón: lleva <span>, no <p> ni <div>.
  */
 
 /**
@@ -75,7 +84,7 @@ export function createStatus({ text, className, icon }) {
  * @returns {boolean} true si la sesión terminó: la guardia ya va hacia el ingreso,
  *     y no se muestra nada.
  */
-function isSessionOver(error) {
+export function isSessionOver(error) {
   return error instanceof ApiError && error.status === 401;
 }
 
@@ -84,7 +93,7 @@ function isSessionOver(error) {
  * @param {string} fallback Mensaje si el error no viene de la API.
  * @returns {string}
  */
-function getErrorMessage(error, fallback) {
+export function getErrorMessage(error, fallback) {
   if (error instanceof ApiError) return error.message;
   console.error(error);
   return fallback;
@@ -121,6 +130,10 @@ export class RecordList {
   // { view, id, key }. null si no hay ninguna.
   #pending = null;
   #isCreating = false;
+  // Con true, la página tiene un pedido propio en curso.
+  #isPageBusy = false;
+  /** @type {number|null} */
+  #openId = null;
 
   constructor() {
     this.#retryButton.addEventListener('click', () => this.#retry());
@@ -135,6 +148,8 @@ export class RecordList {
    */
   async show(view) {
     this.#view = view;
+    // En otra vista, el mismo id es de otro elemento.
+    this.#openId = null;
     this.#clearActionMessages();
     // Lo de la vista anterior no se debe ver mientras llega lo de esta.
     for (const node of [this.#content, this.#empty, this.#notice, this.#errorBox]) {
@@ -217,6 +232,48 @@ export class RecordList {
   }
 
   /**
+   * Marca el elemento abierto. Se conserva al recargar la lista.
+   *
+   * @param {number|null} id null si no hay ninguno.
+   */
+  setOpen(id) {
+    this.#openId = id;
+    this.#updateOpenItem();
+  }
+
+  /**
+   * Lleva el foco al nombre de un elemento, en lo que se ve: tabla o tarjetas. Si ya
+   * no está en la lista, al título.
+   *
+   * @param {number} id
+   */
+  focusName(id) {
+    this.#focusButton(id, OPEN_KEY);
+  }
+
+  /**
+   * Desactiva los botones de la lista y el de crear mientras la página hace un pedido
+   * que no salió de la lista.
+   *
+   * @param {boolean} isBusy
+   */
+  setBusy(isBusy) {
+    this.#isPageBusy = isBusy;
+    this.#updateButtons();
+  }
+
+  /**
+   * Muestra un error arriba de la lista y le lleva el foco.
+   *
+   * @param {string} message
+   */
+  showActionError(message) {
+    this.#actionError.textContent = message;
+    this.#actionError.hidden = false;
+    this.#actionError.focus();
+  }
+
+  /**
    * @returns {HTMLElement[]}
    */
   #createHeaders() {
@@ -233,10 +290,11 @@ export class RecordList {
    * @returns {HTMLElement}
    */
   #createRow(item) {
-    const name = createNode('th', 'record-list__name', this.#view.getName(item));
+    const name = createNode('th', 'record-list__name', ...this.#createName(item));
     name.scope = 'row';
     const row = createNode('tr', '', name, ...this.#view.createCells(item));
     if (this.#view.getActions) row.append(createNode('td', '', ...this.#createActions(item)));
+    this.#makeOpenable(row, item);
     return row;
   }
 
@@ -245,13 +303,52 @@ export class RecordList {
    * @returns {HTMLElement}
    */
   #createCard(item) {
-    return createNode(
+    const card = createNode(
       'li',
       'record-list__card',
-      createNode('p', 'record-list__card-name', this.#view.getName(item)),
+      createNode('p', 'record-list__card-name', ...this.#createName(item)),
       ...this.#view.createCardDetails(item),
       ...this.#createActions(item)
     );
+    this.#makeOpenable(card, item);
+    return card;
+  }
+
+  /**
+   * @param {object} item
+   * @returns {(Node|string)[]} Dentro de un botón, si el elemento se puede abrir.
+   */
+  #createName(item) {
+    const content = this.#view.createName?.(item) ?? [this.#view.getName(item)];
+    if (!this.#view.onOpen) return content;
+
+    const button = createNode('button', 'record-list__open', ...content);
+    button.type = 'button';
+    button.dataset.id = item.id;
+    button.dataset.action = OPEN_KEY;
+    return [button];
+  }
+
+  /**
+   * Abre el elemento al tocar cualquier parte de su fila o su tarjeta. El teclado usa
+   * el botón del nombre, cuyo clic también llega aquí.
+   *
+   * @param {HTMLElement} node
+   * @param {object} item
+   */
+  #makeOpenable(node, item) {
+    const { onOpen } = this.#view;
+    if (!onOpen) return;
+
+    const openButton = node.querySelector('.record-list__open');
+    node.classList.add('record-list__item');
+    node.addEventListener('click', (event) => {
+      const button = event.target.closest('button') ?? openButton;
+      // Los botones de las acciones hacen lo suyo.
+      if (button !== openButton || openButton.disabled) return;
+      this.#clearActionMessages();
+      onOpen(item, openButton);
+    });
   }
 
   /**
@@ -295,6 +392,7 @@ export class RecordList {
     this.#errorBox.hidden = true;
     renderIcons(this.#content);
     this.#updateButtons();
+    this.#updateOpenItem();
     this.#content.hidden = items.length === 0;
   }
 
@@ -326,7 +424,7 @@ export class RecordList {
   async #runAction(id, action, button) {
     const view = this.#view;
     const setBusy = (isBusy) => this.#setPending(isBusy ? { view, id, key: action.key } : null);
-    const showError = (message) => this.#showActionError(message);
+    const showError = (message) => this.showActionError(message);
     let result;
     this.#clearActionMessages();
 
@@ -347,21 +445,12 @@ export class RecordList {
   }
 
   /**
-   * @param {string} message
-   */
-  #showActionError(message) {
-    this.#actionError.textContent = message;
-    this.#actionError.hidden = false;
-    this.#actionError.focus();
-  }
-
-  /**
    * @param {unknown} error
    * @param {string} fallback Mensaje si el error no viene de la API.
    */
   async #handleActionError(error, fallback) {
     if (isSessionOver(error)) return;
-    this.#showActionError(getErrorMessage(error, fallback));
+    this.showActionError(getErrorMessage(error, fallback));
     // El elemento ya no existe: la lista que se ve está desactualizada.
     if (error instanceof ApiError && error.status === 404) await this.reload();
   }
@@ -388,27 +477,44 @@ export class RecordList {
    */
   #updateButtons() {
     const pending = this.#pending;
-    if (this.#createButton) this.#createButton.disabled = pending !== null;
+    const isBusy = pending !== null || this.#isPageBusy;
+    if (this.#createButton) this.#createButton.disabled = isBusy;
     for (const button of this.#content.querySelectorAll('button')) {
       const { id, action } = button.dataset;
       const isPending =
         pending?.view === this.#view && id === String(pending.id) && action === pending.key;
-      button.disabled = pending !== null || this.#isCreating;
+      button.disabled = isBusy || this.#isCreating;
       button.setAttribute('aria-busy', String(isPending));
+    }
+  }
+
+  #updateOpenItem() {
+    for (const button of this.#content.querySelectorAll('.record-list__open')) {
+      const isOpen = button.dataset.id === String(this.#openId);
+      button.setAttribute('aria-expanded', String(isOpen));
+      button.closest('.record-list__item').classList.toggle('record-list__item--open', isOpen);
     }
   }
 
   /**
    * Al actualizar, la lista nueva reemplaza el botón que tenía el foco. Lo lleva al
-   * mismo botón de ese elemento, en lo que se ve: tabla o tarjetas. Si el elemento
-   * ya no está, al título. Si la persona ya pasó a otro control, no lo mueve.
+   * mismo botón de ese elemento. Si la persona ya pasó a otro control, no lo mueve.
    *
    * @param {number} id
    * @param {string} key
    */
   #restoreFocus(id, key) {
-    if (document.activeElement !== document.body) return;
+    if (document.activeElement === document.body) this.#focusButton(id, key);
+  }
 
+  /**
+   * Lleva el foco a un botón de un elemento, en lo que se ve: tabla o tarjetas. Si el
+   * elemento ya no está, al título.
+   *
+   * @param {number} id
+   * @param {string} key
+   */
+  #focusButton(id, key) {
     const selector = `button[data-id="${id}"][data-action="${key}"]`;
     const buttons = [...this.#content.querySelectorAll(selector)];
     (buttons.find((button) => button.offsetParent !== null) ?? this.#title).focus();
