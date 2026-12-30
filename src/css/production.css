@@ -1,0 +1,137 @@
+/*
+ * Página de una producción: el encabezado, sus datos y la edición. Los estilos del
+ * formulario están en register.css, que esta página también enlaza.
+ */
+
+/* Un nombre largo sin espacios se parte: si no, ensancharía la página. */
+.production {
+  max-width: 760px;
+  overflow-wrap: anywhere;
+}
+
+.production__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.production__back svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.production__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  min-height: 44px;
+  margin-top: 8px;
+}
+
+.production__heading {
+  display: flex;
+  flex: 1 1 260px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-width: 0;
+}
+
+.production__heading h1 {
+  min-width: 0;
+}
+
+.production__summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.production__summary .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.production__summary .status svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.production__code {
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+/* El display de los botones le ganaría a hidden. */
+.production__edit[hidden] {
+  display: none;
+}
+
+.production__loading,
+.production__message,
+.production__card {
+  margin-top: 24px;
+}
+
+.production__loading {
+  color: var(--color-text-secondary);
+}
+
+.production__message .button {
+  margin-top: 16px;
+}
+
+.production__card {
+  padding: 24px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background-color: #fff;
+}
+
+.production__data {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 20px 24px;
+  margin: 0;
+}
+
+.production__data dt {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.production__data dd {
+  margin: 2px 0 0;
+}
+
+.production__data .production__note {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.production__raw-materials {
+  grid-column: 1 / -1;
+}
+
+/* Conserva los saltos de línea que escribió la persona. */
+.production__raw-materials dd {
+  white-space: pre-line;
+}
+
+.production__form {
+  max-width: 596px;
+  margin-top: 18px;
+}
+
+@media (max-width: 759px) {
+  .production__card {
+    padding: 20px 16px;
+  }
+}
