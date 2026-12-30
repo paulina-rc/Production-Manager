@@ -4,28 +4,21 @@
 import { listAllPages } from '../api/all-pages.js';
 import { listSections } from '../api/catalogs.js';
 import { ApiError } from '../api/http.js';
+import { FIRST_YEAR } from '../core/dates.js';
 import { createNode } from '../core/dom.js';
 import { paths } from '../core/paths.js';
+import { formatQuantity } from '../core/quantity.js';
 import { createDateChoice } from './date-choice.js';
 import { clearFieldError, createField, showFieldErrors } from './form-fields.js';
 import { getErrorMessage, isSessionOver } from './record-list.js';
 
 const RAW_MATERIALS_HELP = 'No escriba nombres de estudiantes ni de otras personas.';
 const SECTIONS_ERROR = 'No se pudieron cargar las secciones. Intente de nuevo.';
+const OLD_YEAR_HELP = `No hay secciones anteriores a ${FIRST_YEAR}. Elija otra fecha.`;
 
 /** @typedef {import('../api/productions.js').Production} Production */
 /** @typedef {import('../api/productions.js').ProductionData} ProductionData */
 /** @typedef {import('./form-fields.js').FormField} FormField */
-
-/**
- * Escribe una cantidad de la API sin los decimales que no dicen nada: 12.00 es 12.
- *
- * @param {string} quantity
- * @returns {string}
- */
-export function formatQuantity(quantity) {
-  return quantity.replace(/\.00$/, '');
-}
 
 /**
  * Cambia la coma de los decimales por el punto que usa la API. Lo que no es un número
@@ -190,6 +183,11 @@ class SectionField {
     clearFieldError(this.field);
     this.#help.replaceChildren();
     this.#retryButton.hidden = true;
+    if (Number(year) < FIRST_YEAR) {
+      this.#showOptions('Elija una sección', []);
+      this.#help.textContent = OLD_YEAR_HELP;
+      return;
+    }
     this.#showOptions('Cargando las secciones…', []);
 
     try {

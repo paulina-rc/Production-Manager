@@ -54,16 +54,17 @@ Un archivo nuevo se importa en `main.css`, después de `base.css`. Las excepcion
 
 ### `src/core/`
 
-| Archivo      | Exporta                                                                          | Qué hace                                                                                                              |
-| ------------ | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `icons.js`   | `renderIcons`                                                                    | Cambia cada elemento con `data-icon` por su SVG                                                                       |
-| `paths.js`   | `paths`, `afterLogin`                                                            | Da la ruta de cada página y la de después de ingresar                                                                 |
-| `guard.js`   | `guardPage`                                                                      | Muestra una página interna solo si hay sesión                                                                         |
-| `logout.js`  | `initLogout`                                                                     | Activa los botones de cerrar sesión                                                                                   |
-| `dom.js`     | `createNode`                                                                     | Crea un elemento con sus clases y su contenido                                                                        |
-| `dates.js`   | `getCostaRicaYear`, `formatDateTime`, `getToday`, `getLastWeekdays`, `formatDay` | Da el año, el día de hoy y los dos últimos días hábiles, y escribe un día o una fecha con hora, en hora de Costa Rica |
-| `roles.js`   | `ROLES`, `getRole`                                                               | Los roles, con su nombre y su descripción                                                                             |
-| `sidebar.js` | `initSidebar`                                                                    | Pliega y despliega el menú lateral, y guarda la elección                                                              |
+| Archivo       | Exporta                                                                                        | Qué hace                                                                                                                                             |
+| ------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `icons.js`    | `renderIcons`                                                                                  | Cambia cada elemento con `data-icon` por su SVG                                                                                                      |
+| `paths.js`    | `paths`, `afterLogin`                                                                          | Da la ruta de cada página y la de después de ingresar                                                                                                |
+| `guard.js`    | `guardPage`                                                                                    | Muestra una página interna solo si hay sesión                                                                                                        |
+| `logout.js`   | `initLogout`                                                                                   | Activa los botones de cerrar sesión                                                                                                                  |
+| `dom.js`      | `createNode`                                                                                   | Crea un elemento con sus clases y su contenido                                                                                                       |
+| `dates.js`    | `FIRST_YEAR`, `getCostaRicaYear`, `formatDateTime`, `getToday`, `getLastWeekdays`, `formatDay` | Tiene el primer curso lectivo, da el año, el día de hoy y los dos últimos días hábiles, y escribe un día o una fecha con hora, en hora de Costa Rica |
+| `quantity.js` | `formatQuantity`                                                                               | Escribe una cantidad con coma y sin ceros de más                                                                                                     |
+| `roles.js`    | `ROLES`, `getRole`                                                                             | Los roles, con su nombre y su descripción                                                                                                            |
+| `sidebar.js`  | `initSidebar`                                                                                  | Pliega y despliega el menú lateral, y guarda la elección                                                                                             |
 
 ### `src/api/`
 
@@ -99,7 +100,7 @@ Solo los archivos de `src/api/` llaman a la API, y siempre por `http.js`.
 | `create-user-dialog.js`        | `showCreateUser`                                                                                               | Diálogo para crear una cuenta                                       |
 | `temporary-password-dialog.js` | `showTemporaryPassword`                                                                                        | Diálogo que muestra una contraseña temporal una sola vez            |
 | `deactivate-user-dialog.js`    | `confirmDeactivation`                                                                                          | Diálogo para confirmar que se desactiva una cuenta                  |
-| `production-form.js`           | `ProductionForm`, `formatQuantity`                                                                             | Formulario para registrar o editar una producción                   |
+| `production-form.js`           | `ProductionForm`                                                                                               | Formulario para registrar o editar una producción                   |
 | `date-choice.js`               | `createDateChoice`                                                                                             | Campo para elegir el día: los dos últimos días hábiles u otra fecha |
 | `recent-productions.js`        | `RecentProductions`                                                                                            | Las últimas producciones de la persona, para repetir una            |
 
@@ -673,12 +674,12 @@ container.append(form.element);
 | `clearForNext()`   | Borra la cantidad y la materia prima, y conserva lo demás                                                                                     |
 | `focusQuantity()`  | Lleva el foco a la cantidad                                                                                                                   |
 
-- **Cantidad:** acepta coma o punto y se envía como texto con punto. Lo que no es un número se envía como está, y la API responde el error. La unidad va al lado y cambia con el producto.
-- **Sección:** ofrece las activas del año de la fecha y las vuelve a pedir si cambia el año. Si la carga falla, el campo tiene su propio «Reintentar».
+- **Cantidad:** se llena con coma, acepta coma o punto y se envía como texto con punto. Lo que no es un número se envía como está, y la API responde el error. La unidad va al lado y cambia con el producto.
+- **Sección:** ofrece las activas del año de la fecha y las vuelve a pedir si cambia el año. Si es anterior a `FIRST_YEAR`, no las pide: el campo dice que no hay y que se elija otra fecha. Si la carga falla, el campo tiene su propio «Reintentar».
 - **Sin productos o sin secciones,** el campo lo dice: a Admin le da el enlace para agregarlos y a los demás les pide hablar con un administrador.
 - **Errores:** los de validación van debajo de cada campo, con el mensaje de la API y el foco en el primero. Los demás van arriba del botón, sin borrar lo escrito.
 - **Un pedido a la vez:** mientras guarda, el botón queda desactivado.
-- `formatQuantity` quita los decimales que no dicen nada: `"12.00"` se ve como 12 y `"12.50"` queda igual.
+- Toda cantidad que se muestra pasa por `formatQuantity`, de `src/core/quantity.js`: `"12.50"` se ve como 12,5, `"12.00"` como 12 y `"0.05"` como 0,05.
 
 ### Elegir el día: `date-choice.js`
 
@@ -690,7 +691,7 @@ import { createDateChoice } from '../components/date-choice.js';
 const date = createDateChoice({ label: 'Fecha', name: 'production_date', id: 'date', onChange });
 ```
 
-- Tiene un botón por cada uno de los dos últimos días hábiles, contando hoy, y «Otra fecha», que muestra un campo de fecha hasta hoy. Dicen «Hoy», «Ayer» o el día, como «Viernes 8 ene».
+- Tiene un botón por cada uno de los dos últimos días hábiles, contando hoy, y «Otra fecha», que muestra un campo de fecha desde el 1 de enero de `FIRST_YEAR` hasta hoy. Dicen «Hoy», «Ayer» o el día, como «Viernes 8 ene».
 - Empieza en el día hábil más nuevo, o en `value` si se le da.
 - El día es solo un texto. No se convierte con `new Date` en la hora local: en Costa Rica daría el día anterior. Para calcular con él están las funciones de `dates.js`.
 
@@ -986,6 +987,16 @@ Para agregar uno, en `src/core/icons.js`:
 1. Importarlo por su nombre desde `lucide`. No se importa el paquete completo, para que el sitio lleve solo los que usa.
 2. Agregarlo a `ICONS` con un nombre que diga para qué se usa, no qué dibuja.
 3. Sumarlo a la tabla de esta guía.
+
+### Ícono de la pestaña
+
+Es `public/favicon.svg`. Vite copia lo que hay en `public/` a la raíz de `dist/` sin cambiarlo. Cada página lo enlaza en su `<head>`:
+
+```html
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+```
+
+Es provisional: se cambia cuando llegue el logo.
 
 ## 6. Rutas
 
@@ -1343,7 +1354,7 @@ Ningún menú tiene todavía un enlace a esta página: se abre con su dirección
 
 ### Secciones: `pages/sections.js`
 
-`src/pages/sections.js` es el código de `app/sections.html`. Muestra las secciones de un curso lectivo, que se elige con [botones](#botones-para-elegir-una-opción): desde 2026 hasta el año siguiente al actual. De cada una se ven el nombre, que es texto libre de hasta 20 caracteres, y el estado.
+`src/pages/sections.js` es el código de `app/sections.html`. Muestra las secciones de un curso lectivo, que se elige con [botones](#botones-para-elegir-una-opción): desde `FIRST_YEAR`, de `dates.js`, hasta el año siguiente al actual. De cada una se ven el nombre, que es texto libre de hasta 20 caracteres, y el estado.
 
 ### Qué tienen igual los catálogos
 

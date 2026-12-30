@@ -1,6 +1,6 @@
 // Campo para elegir el día de una producción: un botón por cada uno de los dos
 // últimos días hábiles y «Otra fecha», que muestra un campo de fecha.
-import { formatDay, getLastWeekdays, getToday } from '../core/dates.js';
+import { FIRST_YEAR, formatDay, getLastWeekdays, getToday } from '../core/dates.js';
 import { createNode } from '../core/dom.js';
 
 const OTHER_TEXT = 'Otra fecha';
@@ -19,6 +19,7 @@ function createDateInput(id) {
   const input = Object.assign(document.createElement('input'), {
     id: `${id}-other`,
     type: 'date',
+    min: `${FIRST_YEAR}-01-01`,
     max: getToday(),
     autocomplete: 'off',
   });

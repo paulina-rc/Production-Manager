@@ -1,5 +1,8 @@
 // Fechas en la hora del colegio.
 
+/** El primer curso lectivo. La API no acepta secciones de uno anterior. */
+export const FIRST_YEAR = 2026;
+
 const DATE_TIME_FORMAT = new Intl.DateTimeFormat('es-CR', {
   timeZone: 'America/Costa_Rica',
   year: 'numeric',

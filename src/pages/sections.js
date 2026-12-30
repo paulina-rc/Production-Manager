@@ -4,14 +4,11 @@ import { listSections, updateSection } from '../api/catalogs.js';
 import { createActions, createActiveStatus } from '../components/catalog-actions.js';
 import { RecordList } from '../components/record-list.js';
 import { showSectionDialog } from '../components/section-dialog.js';
-import { getCostaRicaYear } from '../core/dates.js';
+import { FIRST_YEAR, getCostaRicaYear } from '../core/dates.js';
 import { createNode } from '../core/dom.js';
 import { guardPage } from '../core/guard.js';
 import { renderIcons } from '../core/icons.js';
 import { initLogout } from '../core/logout.js';
-
-// El primero que acepta la API; el último es el año siguiente al actual.
-const FIRST_YEAR = 2026;
 
 const yearGroup = document.querySelector('#sections-years');
 const thisYear = getCostaRicaYear();
@@ -107,6 +104,7 @@ function saveYear(year) {
   history.replaceState(history.state, '', url);
 }
 
+// Los que acepta la API: el último es el año siguiente al actual.
 for (let year = FIRST_YEAR; year <= thisYear + 1; year += 1) {
   yearGroup.append(createYearButton(year));
 }
