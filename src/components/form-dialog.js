@@ -2,41 +2,13 @@
 // que se guarde. Cada diálogo pone su título, sus campos y cómo se guarda.
 import { ApiError } from '../api/http.js';
 import { createNode } from '../core/dom.js';
+import { clearFieldError, createField, showFieldErrors } from './form-fields.js';
 import { openModal } from './modal.js';
 
-/**
- * Un campo del formulario. createField() arma los de texto y los select; una
- * casilla o un grupo de radios los arma cada diálogo con esta misma forma.
- *
- * @typedef {object} FormField
- * @property {string} name El que usa la API en los errores.
- * @property {HTMLElement} container Recibe el mensaje de error.
- * @property {HTMLElement} control Anuncia el error; lleva id. En un grupo de
- *     radios es el fieldset.
- */
+// Los diálogos importan de aquí todo lo que necesitan para armar su formulario.
+export { createField };
 
-/**
- * Arma un campo obligatorio con su etiqueta. A un select se le agregan después
- * las opciones, en control.
- *
- * @param {string} label
- * @param {'input'|'select'} tag
- * @param {object} properties Propiedades del control; name es obligatoria. Para
- *     editar, value lleva el valor actual.
- * @returns {FormField}
- */
-export function createField(label, tag, properties) {
-  const control = Object.assign(document.createElement(tag), {
-    id: `form-dialog-${properties.name}`,
-    required: true,
-    autocomplete: 'off',
-    ...properties,
-  });
-  const labelNode = createNode('label', '', label);
-  labelNode.htmlFor = control.id;
-  const container = createNode('div', 'field', labelNode, control);
-  return { name: properties.name, container, control };
-}
+/** @typedef {import('./form-fields.js').FormField} FormField */
 
 /**
  * Arma el diálogo sin mostrarlo.
@@ -71,62 +43,6 @@ function createDialog(titleText, fields, submitText) {
   const dialog = createNode('div', 'dialog', title, form);
   dialog.setAttribute('aria-labelledby', title.id);
   return { dialog, form, fields, formError, submitButton, cancelButton };
-}
-
-/**
- * Un grupo de radios no recibe el foco: lo recibe el elegido.
- *
- * @param {FormField} field
- */
-function focusField({ control }) {
-  const target = control.matches('fieldset') ? control.querySelector(':checked') : control;
-  target.focus();
-}
-
-/**
- * @param {FormField} field
- */
-function clearFieldError({ container, control }) {
-  const error = document.getElementById(`${control.id}-error`);
-  if (!error) return;
-
-  error.remove();
-  container.classList.remove('field--error');
-  control.removeAttribute('aria-invalid');
-  // Un campo puede tener además su propia descripción, que se conserva.
-  const rest = control.getAttribute('aria-describedby').replace(error.id, '').trim();
-  if (rest) control.setAttribute('aria-describedby', rest);
-  else control.removeAttribute('aria-describedby');
-}
-
-/**
- * @param {FormField} field
- * @param {string} message
- */
-function showFieldError({ container, control }, message) {
-  const error = createNode('p', 'field__error', message);
-  error.id = `${control.id}-error`;
-  container.classList.add('field--error');
-  container.append(error);
-  control.setAttribute('aria-invalid', 'true');
-  const description = control.getAttribute('aria-describedby') ?? '';
-  control.setAttribute('aria-describedby', `${description} ${error.id}`.trim());
-}
-
-/**
- * Marca los campos con error y lleva el foco al primero.
- *
- * @param {FormField[]} fields
- * @param {Record<string, string>} messages Mensaje por nombre de campo.
- * @returns {boolean} false si ninguno es de este formulario.
- */
-function showFieldErrors(fields, messages) {
-  const invalid = fields.filter(({ name }) => messages[name]);
-  for (const field of invalid) showFieldError(field, messages[field.name]);
-  if (invalid.length === 0) return false;
-
-  focusField(invalid[0]);
-  return true;
 }
 
 /**
