@@ -5,6 +5,10 @@ Las versiones llevan solo números, por ejemplo 2.0.0.
 
 ## [Sin publicar]
 
+## [2.0.0] - 2026-12-30
+
+Sistema reescrito desde cero, que ya permite registrar, consultar y editar producciones. Todavía no incluye todo lo que tenía la versión 1: faltan, entre otras cosas, el buscador, los reportes y la exportación.
+
 ### Agregado
 
 - Documentación de la versión 2 en `docs/`: alcance, requerimientos, permisos por rol, modelo de datos, privacidad, ruta y riesgos.
@@ -19,7 +23,7 @@ Las versiones llevan solo números, por ejemplo 2.0.0.
 - Migraciones numeradas: un comando crea las tablas y aplica solo las que faltan.
 - Guías para levantar la API en una computadora y para construir páginas, y la documentación de cada ruta en `docs/api/`.
 - Diseño «Oliva y maíz», con letra e íconos instalados en el proyecto, sin servicios externos.
-- Menú lateral en computadora y menú abajo en celular; cada persona ve solo los enlaces de su rol.
+- Menú lateral en computadora y menú abajo en celular, con Producciones, Registrar y «Más», que abre las demás páginas y el botón de cerrar sesión. Cada persona ve solo los enlaces de su rol.
 - Páginas de ingreso, de contraseña nueva y de perfil, donde cada persona cambia su contraseña.
 - Protección del ingreso: límite de intentos fallidos, cierre de la sesión a los 30 minutos sin uso y token CSRF en cada cambio.
 - Contraseñas de 10 caracteres o más, con letras y números. Cambiarla cierra las otras sesiones de esa cuenta.
@@ -31,8 +35,8 @@ Las versiones llevan solo números, por ejemplo 2.0.0.
 - Página para registrar una producción: la unidad sale del producto, la cantidad se escribe con coma o con punto y se puede repetir una de las últimas cuatro.
 - Lista de producciones, de 20 en 20, con filtros por fecha, producto, sección, estado y persona. Es la primera página que se ve al ingresar.
 - Página de cada producción: al tocar una en la lista se ven todos sus datos, y quien tiene permiso la edita ahí mismo.
+- Historial de cada producción: al registrarla o editarla se guarda quién lo hizo, con qué rol, cuándo y qué cambió. Todavía no hay una pantalla para verlo.
 - Columna «Registros» en productos y en secciones: dice cuántas producciones usan cada uno.
-- En celular, el menú de abajo tiene Producciones, Registrar y «Más», que abre las demás páginas y el botón de cerrar sesión.
 
 ### Cambiado
 
@@ -58,5 +62,6 @@ Las versiones llevan solo números, por ejemplo 2.0.0.
 - Exportación de los reportes a Excel y PDF, con sus totales.
 - Interfaz con modo claro y oscuro, tablas adaptadas al celular y gráfico de producción de 7 días.
 
-[Sin publicar]: https://github.com/paulina-rc/Production-Manager/compare/v1.0.0...main
+[Sin publicar]: https://github.com/paulina-rc/Production-Manager/compare/v2.0.0...main
+[2.0.0]: https://github.com/paulina-rc/Production-Manager/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/paulina-rc/Production-Manager/releases/tag/v1.0.0
