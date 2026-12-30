@@ -37,14 +37,15 @@ Todas las páginas enlazan `main.css`:
 | `fields.css`      | Campos de formulario y casillas                                                |
 | `table.css`       | Tablas y etiquetas de estado                                                   |
 | `record-list.css` | Lista de una página, en tabla o en tarjetas                                    |
+| `user-card.css`   | Tarjeta de una persona y círculo con sus iniciales                             |
 | `dialog.css`      | Diálogo modal                                                                  |
 | `message.css`     | Mensajes dentro de la página y toast                                           |
 | `sidebar.css`     | Estructura de las páginas internas y menú lateral                              |
 | `mobile-nav.css`  | Barra de arriba, menú de celular y panel de «Más»                              |
 | `guard.css`       | Oculta las páginas internas mientras se revisa la sesión                       |
 | `access.css`      | Pantallas de acceso, y campos y requisitos de contraseña                       |
-| `profile.css`     | Tarjetas de la página de perfil                                                |
-| `users.css`       | Lo propio de la lista de cuentas y sus diálogos                                |
+| `profile.css`     | Lo propio de la página de perfil                                               |
+| `users.css`       | Lo propio de la lista de cuentas, el panel de una cuenta y sus diálogos        |
 | `products.css`    | Lo propio de las listas de productos y de unidades                             |
 | `sections.css`    | Lo propio de la lista de secciones                                             |
 
@@ -52,15 +53,16 @@ Un archivo nuevo se importa en `main.css`, después de `base.css`. Las excepcion
 
 ### `src/core/`
 
-| Archivo      | Exporta               | Qué hace                                                                |
-| ------------ | --------------------- | ----------------------------------------------------------------------- |
-| `icons.js`   | `renderIcons`         | Cambia cada elemento con `data-icon` por su SVG                         |
-| `paths.js`   | `paths`, `afterLogin` | Da la ruta de cada página y la de después de ingresar                   |
-| `guard.js`   | `guardPage`           | Muestra una página interna solo si hay sesión                           |
-| `logout.js`  | `initLogout`          | Activa los botones de cerrar sesión                                     |
-| `dom.js`     | `createNode`          | Crea un elemento con sus clases y su contenido                          |
-| `dates.js`   | `getCostaRicaYear`    | Da el año actual en Costa Rica, sin importar la zona horaria del equipo |
-| `sidebar.js` | `initSidebar`         | Pliega y despliega el menú lateral, y guarda la elección                |
+| Archivo      | Exporta                              | Qué hace                                                             |
+| ------------ | ------------------------------------ | -------------------------------------------------------------------- |
+| `icons.js`   | `renderIcons`                        | Cambia cada elemento con `data-icon` por su SVG                      |
+| `paths.js`   | `paths`, `afterLogin`                | Da la ruta de cada página y la de después de ingresar                |
+| `guard.js`   | `guardPage`                          | Muestra una página interna solo si hay sesión                        |
+| `logout.js`  | `initLogout`                         | Activa los botones de cerrar sesión                                  |
+| `dom.js`     | `createNode`                         | Crea un elemento con sus clases y su contenido                       |
+| `dates.js`   | `getCostaRicaYear`, `formatDateTime` | Da el año actual y escribe una fecha con hora, en hora de Costa Rica |
+| `roles.js`   | `ROLES`, `getRole`                   | Los roles, con su nombre y su descripción                            |
+| `sidebar.js` | `initSidebar`                        | Pliega y despliega el menú lateral, y guarda la elección             |
 
 ### `src/api/`
 
@@ -76,32 +78,35 @@ Solo los archivos de `src/api/` llaman a la API, y siempre por `http.js`.
 
 ### `src/components/`
 
-| Archivo                        | Exporta                               | Qué hace                                                      |
-| ------------------------------ | ------------------------------------- | ------------------------------------------------------------- |
-| `password-toggle.js`           | `addPasswordToggle`                   | Agrega el botón para ver u ocultar una contraseña             |
-| `password-form.js`             | `initPasswordForm`                    | Activa el formulario para cambiar la contraseña propia        |
-| `modal.js`                     | `openModal`                           | Abre un diálogo, mantiene el foco adentro y lo cierra         |
-| `form-dialog.js`               | `openFormDialog`, `createField`       | Diálogo con un formulario, para crear o editar                |
-| `confirm-dialog.js`            | `openConfirmDialog`                   | Diálogo para confirmar una acción delicada                    |
-| `record-list.js`               | `RecordList`, `createStatus`          | Lista de una página: la carga, la muestra y hace sus acciones |
-| `catalog-actions.js`           | `createActions`, `createActiveStatus` | Las acciones y el estado de cada fila en los catálogos        |
-| `product-dialog.js`            | `showProductDialog`                   | Diálogo para agregar o editar un producto                     |
-| `unit-dialog.js`               | `showUnitDialog`                      | Diálogo para agregar o editar una unidad                      |
-| `section-dialog.js`            | `showSectionDialog`                   | Diálogo para agregar o editar una sección                     |
-| `create-user-dialog.js`        | `showCreateUser`                      | Diálogo para crear una cuenta                                 |
-| `temporary-password-dialog.js` | `showTemporaryPassword`               | Diálogo que muestra una contraseña temporal una sola vez      |
-| `deactivate-user-dialog.js`    | `confirmDeactivation`                 | Diálogo para confirmar que se desactiva una cuenta            |
+| Archivo                        | Exporta                                                                                                        | Qué hace                                                      |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `password-toggle.js`           | `addPasswordToggle`                                                                                            | Agrega el botón para ver u ocultar una contraseña             |
+| `password-form.js`             | `initPasswordForm`                                                                                             | Activa el formulario para cambiar la contraseña propia        |
+| `modal.js`                     | `openModal`                                                                                                    | Abre un diálogo, mantiene el foco adentro y lo cierra         |
+| `form-dialog.js`               | `openFormDialog`, `createField`                                                                                | Diálogo con un formulario, para crear o editar                |
+| `form-fields.js`               | `createField`, `showFieldErrors`, `clearFieldError`                                                            | Arma los campos de un formulario y pone o quita sus errores   |
+| `confirm-dialog.js`            | `openConfirmDialog`                                                                                            | Diálogo para confirmar una acción delicada                    |
+| `record-list.js`               | `RecordList`, `createStatus`, `getErrorMessage`, `isSessionOver`                                               | Lista de una página: la carga, la muestra y hace sus acciones |
+| `user-card.js`                 | `createCardHeader`, `createInitials`, `createUserStatus`, `createUserData`, `getLastLogin`, `getLastLoginText` | Las partes de la tarjeta de una persona                       |
+| `user-panel.js`                | `UserPanel`                                                                                                    | Panel para ver y editar una cuenta                            |
+| `catalog-actions.js`           | `createActions`, `createActiveStatus`                                                                          | Las acciones y el estado de cada fila en los catálogos        |
+| `product-dialog.js`            | `showProductDialog`                                                                                            | Diálogo para agregar o editar un producto                     |
+| `unit-dialog.js`               | `showUnitDialog`                                                                                               | Diálogo para agregar o editar una unidad                      |
+| `section-dialog.js`            | `showSectionDialog`                                                                                            | Diálogo para agregar o editar una sección                     |
+| `create-user-dialog.js`        | `showCreateUser`                                                                                               | Diálogo para crear una cuenta                                 |
+| `temporary-password-dialog.js` | `showTemporaryPassword`                                                                                        | Diálogo que muestra una contraseña temporal una sola vez      |
+| `deactivate-user-dialog.js`    | `confirmDeactivation`                                                                                          | Diálogo para confirmar que se desactiva una cuenta            |
 
 ### `src/pages/`
 
-| Archivo           | Página                  | Qué hace                                                                        |
-| ----------------- | ----------------------- | ------------------------------------------------------------------------------- |
-| `login.js`        | `index.html`            | Inicia la sesión y muestra los errores                                          |
-| `new-password.js` | `app/new-password.html` | Cambia la contraseña temporal                                                   |
-| `profile.js`      | `app/profile.html`      | Muestra los datos de la persona y cambia su contraseña                          |
-| `users.js`        | `app/users.html`        | Lista las cuentas, las crea, las activa o desactiva y da contraseñas temporales |
-| `products.js`     | `app/products.html`     | Lista los productos y las unidades, los agrega, edita, activa y desactiva       |
-| `sections.js`     | `app/sections.html`     | Lista las secciones de un curso lectivo, las agrega, edita, activa y desactiva  |
+| Archivo           | Página                  | Qué hace                                                                       |
+| ----------------- | ----------------------- | ------------------------------------------------------------------------------ |
+| `login.js`        | `index.html`            | Inicia la sesión y muestra los errores                                         |
+| `new-password.js` | `app/new-password.html` | Cambia la contraseña temporal                                                  |
+| `profile.js`      | `app/profile.html`      | Muestra la tarjeta de la persona y cambia su contraseña                        |
+| `users.js`        | `app/users.html`        | Lista las cuentas, las crea y abre el panel de cada una                        |
+| `products.js`     | `app/products.html`     | Lista los productos y las unidades, los agrega, edita, activa y desactiva      |
+| `sections.js`     | `app/sections.html`     | Lista las secciones de un curso lectivo, las agrega, edita, activa y desactiva |
 
 ## 2. Variables de diseño
 
@@ -109,25 +114,25 @@ Están en `src/css/tokens.css`. Se usan con `var(--nombre)`. Si un color o una m
 
 ### Colores
 
-| Variable                 | Valor                 | Uso                                                       |
-| ------------------------ | --------------------- | --------------------------------------------------------- |
-| `--color-sidebar`        | `#2c3520`             | Fondo del menú lateral y del toast                        |
-| `--color-sidebar-text`   | `#bfc8ae`             | Texto e íconos del menú lateral                           |
-| `--color-sidebar-active` | `#434f31`             | Página actual y elemento bajo el mouse en el menú lateral |
-| `--color-corn`           | `#ebc64e`             | Detalles; no sirve para texto sobre fondo claro           |
-| `--color-accent`         | `#4f6b16`             | Botón principal y página actual en el menú de celular     |
-| `--color-accent-hover`   | `#3e5510`             | Botón principal bajo el mouse                             |
-| `--color-link`           | `#46600f`             | Enlaces                                                   |
-| `--color-focus`          | `var(--color-accent)` | Contorno de foco sobre fondo claro                        |
-| `--color-focus-on-dark`  | `var(--color-corn)`   | Contorno de foco sobre fondo oscuro                       |
-| `--color-background`     | `#f7f7f2`             | Fondo de la página                                        |
-| `--color-tint`           | `#ebf1da`             | Zonas suaves, como la fila bajo el mouse                  |
-| `--color-curve-shadow`   | `#d3ddb9`             | Borde claro de la curva en las pantallas de acceso        |
-| `--color-line`           | `#e1e3d9`             | Líneas que separan contenido                              |
-| `--color-field-border`   | `#8b917d`             | Borde de campos y botones                                 |
-| `--color-text`           | `#1d2117`             | Texto principal                                           |
-| `--color-text-secondary` | `#5c6152`             | Texto secundario                                          |
-| `--color-error`          | `#a3262a`             | Errores y botón de peligro                                |
+| Variable                 | Valor                 | Uso                                                                                        |
+| ------------------------ | --------------------- | ------------------------------------------------------------------------------------------ |
+| `--color-sidebar`        | `#2c3520`             | Fondo del menú lateral y del toast                                                         |
+| `--color-sidebar-text`   | `#bfc8ae`             | Texto e íconos del menú lateral                                                            |
+| `--color-sidebar-active` | `#434f31`             | Página actual y elemento bajo el mouse en el menú lateral                                  |
+| `--color-corn`           | `#ebc64e`             | Detalles; no sirve para texto sobre fondo claro                                            |
+| `--color-accent`         | `#4f6b16`             | Botón principal y página actual en el menú de celular                                      |
+| `--color-accent-hover`   | `#3e5510`             | Botón principal bajo el mouse                                                              |
+| `--color-link`           | `#46600f`             | Enlaces                                                                                    |
+| `--color-focus`          | `var(--color-accent)` | Contorno de foco sobre fondo claro                                                         |
+| `--color-focus-on-dark`  | `var(--color-corn)`   | Contorno de foco sobre fondo oscuro                                                        |
+| `--color-background`     | `#f7f7f2`             | Fondo de la página                                                                         |
+| `--color-tint`           | `#ebf1da`             | Zonas suaves, como la fila bajo el mouse                                                   |
+| `--color-curve-shadow`   | `#d3ddb9`             | Borde claro de la curva en las pantallas de acceso y círculo de las iniciales en una lista |
+| `--color-line`           | `#e1e3d9`             | Líneas que separan contenido                                                               |
+| `--color-field-border`   | `#8b917d`             | Borde de campos y botones                                                                  |
+| `--color-text`           | `#1d2117`             | Texto principal                                                                            |
+| `--color-text-secondary` | `#5c6152`             | Texto secundario                                                                           |
+| `--color-error`          | `#a3262a`             | Errores y botón de peligro                                                                 |
 
 ### Letra
 
@@ -365,6 +370,19 @@ Las opciones de una vista y de una acción están en los tipos `ListView` y `Lis
 | `add({ errorText, run })` | Crea un elemento, recarga la lista y anuncia el resultado. Lo usan los catálogos                            |
 | `create(openDialog)`      | Solo abre el diálogo: lo que sigue lo decide la página. Lo usa Cuentas, para mostrar la contraseña temporal |
 
+Una lista cuyos elementos se abren, como Cuentas, usa además:
+
+| Método                     | Qué hace                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------ |
+| `setOpen(id)`              | Marca el elemento abierto; con `null`, ninguno. Se conserva al recargar              |
+| `focusName(id)`            | Lleva el foco al nombre de un elemento o, si ya no está, al título                   |
+| `setBusy(isBusy)`          | Desactiva los botones de la lista y el de crear durante un pedido que hace la página |
+| `showActionError(message)` | Muestra un error arriba de la lista y le lleva el foco                               |
+
+- **Abrir:** con `onOpen` en la vista, el nombre es un botón, que es lo que usa el teclado. Con el mouse sirve tocar cualquier parte de la fila o de la tarjeta. El botón del abierto lleva `aria-expanded="true"`, y su fila, un fondo de color.
+- **Nombre con contenido propio:** `createName` da lo que se ve en lugar del nombre solo, como las iniciales y el correo. Puede quedar dentro de un botón, así que lleva `<span>` y no `<p>` ni `<div>`.
+- Sin esas opciones, la lista queda como la de los catálogos.
+
 La clase busca sus elementos por `id`, siempre con `list-` al inicio. Se copian de `app/sections.html`, desde `list-loading` hasta `list-cards`. `list-create`, el botón de crear, es opcional.
 
 Reglas que cumple:
@@ -386,6 +404,8 @@ Las clases empiezan con `record-list`:
 | `record-list__cards`, `record-list__card`            | Lista de tarjetas y cada una                                   |
 | `record-list__card-name`, `record-list__card-detail` | Nombre y datos, en la tarjeta                                  |
 | `record-list__actions`                               | Botones de un elemento                                         |
+| `record-list__item`, `record-list__item--open`       | Fila o tarjeta que se puede abrir, y la que está abierta       |
+| `record-list__open`                                  | Botón del nombre                                               |
 | `record-list__loading`, `record-list__notice`        | Aviso de carga, y aviso de que hay más elementos               |
 | `record-list__error`, `record-list__action-error`    | Error al cargar, y error de una acción                         |
 | `record-list__hidden`                                | Texto solo para el lector de pantalla                          |
@@ -396,7 +416,7 @@ La lista está dos veces en la página, como tabla y como tarjetas, con los mism
 
 | Lista     | Tarjetas por debajo de | Archivo        |
 | --------- | ---------------------- | -------------- |
-| Cuentas   | 920 px                 | `users.css`    |
+| Cuentas   | 680 px                 | `users.css`    |
 | Productos | 670 px                 | `products.css` |
 | Unidades  | 920 px                 | `products.css` |
 | Secciones | 510 px                 | `sections.css` |
@@ -503,6 +523,7 @@ Todas las opciones son obligatorias:
 | `opener`                 | Control que recibe el foco al cerrar                                                               |
 
 - La promesa da lo que dio `save`, o `null` si se canceló. `save` también puede dar `null`, sin hacer el pedido, si al editar no cambió nada.
+- `createField` viene de `form-fields.js`; `form-dialog.js` también lo exporta, para que un diálogo importe todo de un solo lugar.
 - `createField(label, tag, properties)` arma un `input` de texto o un `select` obligatorio, con su etiqueta. Las opciones del `select` se agregan después en `control`.
 - Una casilla o un grupo de radios los arma cada diálogo, con la misma forma: `{ name, container, control }`. `container` recibe el mensaje de error y `control`, que lleva `id`, lo anuncia; en un grupo de radios, `control` es el `<fieldset>`.
 
@@ -536,7 +557,7 @@ const saved = await openConfirmDialog({
 
 ### Diálogos de cuentas
 
-`showCreateUser` usa [`openFormDialog`](#diálogo-con-formulario-form-dialogjs); `confirmDeactivation`, [`openConfirmDialog`](#diálogo-de-confirmar-confirm-dialogjs), y `showTemporaryPassword`, `openModal`. Los abre la [página de cuentas](#cuentas-pagesusersjs) y devuelven una promesa que termina al cerrarse:
+`showCreateUser` usa [`openFormDialog`](#diálogo-con-formulario-form-dialogjs); `confirmDeactivation`, [`openConfirmDialog`](#diálogo-de-confirmar-confirm-dialogjs), y `showTemporaryPassword`, `openModal`. El primero lo abre la [página de cuentas](#cuentas-pagesusersjs), y los otros dos, también el [panel de una cuenta](#panel-de-una-cuenta-user-paneljs). Todos devuelven una promesa que termina al cerrarse:
 
 | Función                                             | Para qué                                                             | Foco inicial      | Qué da la promesa                                                      |
 | --------------------------------------------------- | -------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------- |
@@ -553,8 +574,54 @@ Reglas que cumplen:
 
 Además:
 
-- El rol se elige con `<input type="radio">` que se ven como botones, así que funcionan las flechas del teclado. Debajo se describe el rol elegido; esos textos deben coincidir con los [permisos por rol](permisos.md).
+- El rol se elige con `<input type="radio">` que se ven como botones, así que funcionan las flechas del teclado. Debajo se describe el rol elegido; esos textos están en `src/core/roles.js` y deben coincidir con los [permisos por rol](permisos.md).
 - Si el navegador no deja copiar la contraseña, el diálogo lo dice y la deja seleccionada.
+
+### Tarjeta de una persona: `user-card.js`
+
+La usan el [panel de una cuenta](#panel-de-una-cuenta-user-paneljs) y el [perfil](#perfil-profilejs). Cada función da una parte, y la página las junta:
+
+```js
+import { createCardHeader, createUserData } from '../components/user-card.js';
+
+card.append(createCardHeader(user, 'profile-name'), createUserData(items));
+```
+
+| Clase                                | Uso                                                          |
+| ------------------------------------ | ------------------------------------------------------------ |
+| `user-card`                          | Tarjeta blanca, con `aria-labelledby` al `id` del nombre     |
+| `user-card__header`                  | Encabezado oliva con el borde de abajo curvo                 |
+| `user-card__name`, `user-card__role` | Nombre, que es un `<h2>`, y rol                              |
+| `user-card__section`                 | Cada parte de abajo, separadas con una línea                 |
+| `user-card__data`, `user-card__help` | Datos que solo se leen, y texto de ayuda                     |
+| `user-initials`                      | Círculo con las iniciales; sirve también fuera de la tarjeta |
+
+- Las iniciales son la primera letra de las dos primeras palabras del nombre, o una sola si hay una. Llevan `aria-hidden="true"`: el nombre va al lado.
+- Un nombre largo sin espacios se parte.
+- El estado se crea con `createUserStatus`. El perfil no lo muestra: quien lo ve tiene la cuenta activa.
+
+### Panel de una cuenta: `user-panel.js`
+
+`UserPanel` muestra la tarjeta de una cuenta, con el formulario para editarla y las acciones de «Acceso». Recibe la lista de la página, que marca y recarga:
+
+```js
+const panel = new UserPanel({ list, currentUserId: currentUser.id });
+panel.open(user, button);
+```
+
+- **No es un diálogo:** no lleva `role="dialog"` ni atrapa el foco. Al abrir, el foco va al nombre de la tarjeta. Se cierra con la X o con `Escape`, y el foco vuelve al nombre en la lista.
+- **Al lado o en su lugar:** va a la derecha de la lista, de 352 px, si caben juntos. Si no, ocupa su lugar, y al cerrarlo la lista vuelve donde estaba. El corte es de 1052 px para los dos y está medido en `users.css`. En celular va de orilla a orilla y tapa también el título.
+- **Guardar:** manda solo lo que cambió. Si no cambió nada, dice «No hay cambios para guardar.» sin hacer el pedido. «Cancelar» devuelve los valores guardados.
+- **Cambios sin guardar:** antes de cerrar, abrir otra persona o usar «Acceso», pregunta si se descartan.
+- **Un pedido a la vez:** mientras responde la API, y hasta que llega la lista nueva, el panel y la lista quedan desactivados.
+- **Cuenta propia:** se editan el nombre y el correo. El rol solo se ve, y en lugar de «Acceso» hay un enlace a Perfil: al cambiar su rol o desactivarse, la persona perdería el acceso.
+
+| Caso                         | Qué ve la persona                                                      |
+| ---------------------------- | ---------------------------------------------------------------------- |
+| Error de un campo            | El mensaje debajo del campo, y el foco en el primero                   |
+| Otro error al guardar        | El mensaje arriba de los botones, sin perder lo escrito                |
+| Error en «Acceso»            | El mensaje al inicio de esa sección                                    |
+| La cuenta ya no existe (404) | El panel se cierra, y el mensaje sale arriba de la lista, ya recargada |
 
 ### Diálogos de catálogos
 
@@ -1131,16 +1198,16 @@ Los requisitos, la coincidencia y los errores funcionan como en el [formulario d
 
 `src/pages/profile.js` es el código de `app/profile.html`, una página interna con menú lateral y menú de celular. Llama a `guardPage()` sin opciones: con una contraseña temporal pendiente no se puede ver.
 
-Tiene dos tarjetas:
+Tiene dos partes, una al lado de la otra desde 816 px de contenido; con menos, la tarjeta va arriba:
 
-- **Sus datos:** el nombre y el correo del usuario que devuelve `guardPage`. Son solo de lectura.
+- **La [tarjeta de la persona](#tarjeta-de-una-persona-user-cardjs):** el nombre, el correo y el rol con su descripción. Son solo de lectura. Debajo dice a quién pedirle una corrección; a Admin le muestra un enlace a Cuentas.
 - **Cambiar la contraseña:** el [formulario de contraseña](#formulario-de-contraseña).
 
 | Clase              | Uso                                                         |
 | ------------------ | ----------------------------------------------------------- |
-| `profile`          | Contenedor de las tarjetas, de hasta 640 px                 |
-| `profile__card`    | Tarjeta blanca                                              |
-| `profile__data`    | Lista `<dl>` con los datos                                  |
+| `profile`          | Contenedor; su ancho decide si van al lado                  |
+| `profile__columns` | Las dos partes                                              |
+| `profile__card`    | Tarjeta blanca del formulario                               |
 | `profile__success` | Aviso de éxito; se suma a `message` y `message--success`    |
 | `profile__form`    | Formulario, de hasta 390 px; en celular ocupa todo el ancho |
 
@@ -1151,12 +1218,16 @@ Tiene dos tarjetas:
 
 `src/pages/users.js` es el código de `app/users.html`, donde Admin ve quién entra al sistema. Usa la [lista](#lista-de-una-página-record-listjs) y los [diálogos de cuentas](#diálogos-de-cuentas). A los demás roles la API les responde 403, y la página muestra ese mensaje.
 
-| Acción              | Dónde                                  | Qué hace                                                                                                   |
-| ------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Crear cuenta        | Arriba, junto al título                | Abre `showCreateUser` y, con la cuenta creada, `showTemporaryPassword`; se quita si la persona no es Admin |
-| Contraseña temporal | En cada cuenta, menos la propia        | La genera y abre `showTemporaryPassword`                                                                   |
-| Desactivar          | En cada cuenta activa, menos la propia | Abre `confirmDeactivation` y después hace el pedido                                                        |
-| Activar             | En cada cuenta inactiva                | Hace el pedido, sin confirmar                                                                              |
+De cada persona se ven las iniciales, el nombre, el correo, el rol, el estado y el último ingreso, o «Nunca» si no ha entrado.
+
+| Acción              | Dónde                              | Qué hace                                                                                                   |
+| ------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Crear cuenta        | Arriba, junto al título            | Abre `showCreateUser` y, con la cuenta creada, `showTemporaryPassword`; se quita si la persona no es Admin |
+| Abrir una cuenta    | En su fila o su tarjeta            | Abre el [panel](#panel-de-una-cuenta-user-paneljs)                                                         |
+| Editar              | En el panel                        | Cambia el nombre, el correo y el rol; en la cuenta propia, el rol no                                       |
+| Contraseña temporal | En el panel, menos en el propio    | La genera y abre `showTemporaryPassword`                                                                   |
+| Desactivar          | En el panel, menos en el propio    | Abre `confirmDeactivation` y después hace el pedido                                                        |
+| Activar             | En el panel de una cuenta inactiva | Hace el pedido, sin confirmar                                                                              |
 
 ### Productos: `pages/products.js`
 
