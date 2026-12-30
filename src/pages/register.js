@@ -9,6 +9,7 @@ import { getErrorMessage, isSessionOver } from '../components/record-list.js';
 import { guardPage } from '../core/guard.js';
 import { renderIcons } from '../core/icons.js';
 import { initLogout } from '../core/logout.js';
+import { initMobileMenu } from '../core/mobile-menu.js';
 import { formatQuantity } from '../core/quantity.js';
 
 const LOAD_ERROR = 'No se pudieron cargar los datos del formulario. Intente de nuevo.';
@@ -143,6 +144,7 @@ async function load(user) {
 const user = await guardPage();
 renderIcons();
 initLogout();
+initMobileMenu();
 retryButton.addEventListener('click', async () => {
   // El botón se oculta: sin esto, el foco se perdería.
   title.focus();

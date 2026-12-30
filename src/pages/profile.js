@@ -6,6 +6,7 @@ import { createNode } from '../core/dom.js';
 import { guardPage } from '../core/guard.js';
 import { renderIcons } from '../core/icons.js';
 import { initLogout } from '../core/logout.js';
+import { initMobileMenu } from '../core/mobile-menu.js';
 import { paths } from '../core/paths.js';
 import { getRole } from '../core/roles.js';
 
@@ -66,6 +67,7 @@ const user = await guardPage();
 showCard(user);
 renderIcons();
 initLogout();
+initMobileMenu();
 initPasswordForm(form, showSuccess);
 // Un intento nuevo no debe verse junto al aviso del anterior.
 form.addEventListener('submit', hideSuccess);

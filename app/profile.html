@@ -21,6 +21,12 @@
         </div>
         <nav class="sidebar__nav" aria-label="Principal">
           <ul>
+            <li>
+              <a class="sidebar__link" href="/app/productions.html">
+                <i data-icon="productions"></i>
+                <span>Producciones</span>
+              </a>
+            </li>
             <li data-admin-only>
               <a class="sidebar__link" href="/app/products.html">
                 <i data-icon="products"></i>
@@ -137,27 +143,48 @@
     </div>
 
     <nav class="mobile-nav" aria-label="Principal">
-      <a class="mobile-nav__link" href="/app/products.html" data-admin-only>
+      <a class="mobile-nav__link" href="/app/productions.html">
+        <i data-icon="productions"></i>
+        <span>Producciones</span>
+      </a>
+      <a class="mobile-nav__link mobile-nav__link--register" href="/app/register.html">
+        <i data-icon="register"></i>
+        <span>Registrar</span>
+      </a>
+      <button
+        type="button"
+        class="mobile-nav__link mobile-nav__link--active"
+        aria-expanded="false"
+        aria-controls="mobile-sheet"
+      >
+        <i data-icon="more"></i>
+        <span>Más</span>
+      </button>
+    </nav>
+
+    <!-- Lo abre y lo cierra src/core/mobile-menu.js. -->
+    <nav class="mobile-sheet" id="mobile-sheet" aria-label="Más opciones">
+      <a class="mobile-sheet__link" href="/app/products.html" data-admin-only>
         <i data-icon="products"></i>
         <span>Productos</span>
       </a>
-      <a class="mobile-nav__link" href="/app/sections.html" data-admin-only>
+      <a class="mobile-sheet__link" href="/app/sections.html" data-admin-only>
         <i data-icon="sections"></i>
         <span>Secciones</span>
       </a>
-      <a class="mobile-nav__link" href="/app/users.html" data-admin-only>
+      <a class="mobile-sheet__link" href="/app/users.html" data-admin-only>
         <i data-icon="users"></i>
         <span>Cuentas</span>
       </a>
       <a
-        class="mobile-nav__link mobile-nav__link--active"
+        class="mobile-sheet__link mobile-sheet__link--active"
         href="/app/profile.html"
         aria-current="page"
       >
         <i data-icon="profile"></i>
         <span>Perfil</span>
       </a>
-      <button type="button" class="mobile-nav__link" data-logout>
+      <button type="button" class="mobile-sheet__link" data-logout>
         <i data-icon="logout"></i>
         <span>Cerrar sesión</span>
       </button>

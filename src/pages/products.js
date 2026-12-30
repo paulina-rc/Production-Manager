@@ -9,6 +9,7 @@ import { createNode } from '../core/dom.js';
 import { guardPage } from '../core/guard.js';
 import { renderIcons } from '../core/icons.js';
 import { initLogout } from '../core/logout.js';
+import { initMobileMenu } from '../core/mobile-menu.js';
 
 // El máximo que da la API en un pedido.
 const MAX_UNITS = 100;
@@ -266,6 +267,7 @@ function changeView(name) {
 
 renderIcons();
 initLogout();
+initMobileMenu();
 createButton?.addEventListener('click', () => list.add(currentView.add));
 for (const button of viewButtons) {
   button.addEventListener('click', () => changeView(button.dataset.view));

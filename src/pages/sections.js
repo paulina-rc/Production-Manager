@@ -9,6 +9,7 @@ import { createNode } from '../core/dom.js';
 import { guardPage } from '../core/guard.js';
 import { renderIcons } from '../core/icons.js';
 import { initLogout } from '../core/logout.js';
+import { initMobileMenu } from '../core/mobile-menu.js';
 
 const yearGroup = document.querySelector('#sections-years');
 const thisYear = getCostaRicaYear();
@@ -153,5 +154,6 @@ function addSection() {
 
 renderIcons();
 initLogout();
+initMobileMenu();
 createButton?.addEventListener('click', addSection);
 await showYear(readYear());
