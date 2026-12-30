@@ -48,54 +48,60 @@ Todas las páginas enlazan `main.css`:
 | `users.css`       | Lo propio de la lista de cuentas, el panel de una cuenta y sus diálogos        |
 | `products.css`    | Lo propio de las listas de productos y de unidades                             |
 | `sections.css`    | Lo propio de la lista de secciones                                             |
+| `register.css`    | Lo propio de la página para registrar una producción y de su formulario        |
 
-Un archivo nuevo se importa en `main.css`, después de `base.css`. Las excepciones son `profile.css`, `users.css`, `products.css` y `sections.css`, que solo sirven para una página: cada una enlaza el suyo después de `main.css`.
+Un archivo nuevo se importa en `main.css`, después de `base.css`. Las excepciones son `profile.css`, `users.css`, `products.css`, `sections.css` y `register.css`, que solo sirven para una página: cada una enlaza el suyo después de `main.css`.
 
 ### `src/core/`
 
-| Archivo      | Exporta                              | Qué hace                                                             |
-| ------------ | ------------------------------------ | -------------------------------------------------------------------- |
-| `icons.js`   | `renderIcons`                        | Cambia cada elemento con `data-icon` por su SVG                      |
-| `paths.js`   | `paths`, `afterLogin`                | Da la ruta de cada página y la de después de ingresar                |
-| `guard.js`   | `guardPage`                          | Muestra una página interna solo si hay sesión                        |
-| `logout.js`  | `initLogout`                         | Activa los botones de cerrar sesión                                  |
-| `dom.js`     | `createNode`                         | Crea un elemento con sus clases y su contenido                       |
-| `dates.js`   | `getCostaRicaYear`, `formatDateTime` | Da el año actual y escribe una fecha con hora, en hora de Costa Rica |
-| `roles.js`   | `ROLES`, `getRole`                   | Los roles, con su nombre y su descripción                            |
-| `sidebar.js` | `initSidebar`                        | Pliega y despliega el menú lateral, y guarda la elección             |
+| Archivo      | Exporta                                                                          | Qué hace                                                                                                              |
+| ------------ | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `icons.js`   | `renderIcons`                                                                    | Cambia cada elemento con `data-icon` por su SVG                                                                       |
+| `paths.js`   | `paths`, `afterLogin`                                                            | Da la ruta de cada página y la de después de ingresar                                                                 |
+| `guard.js`   | `guardPage`                                                                      | Muestra una página interna solo si hay sesión                                                                         |
+| `logout.js`  | `initLogout`                                                                     | Activa los botones de cerrar sesión                                                                                   |
+| `dom.js`     | `createNode`                                                                     | Crea un elemento con sus clases y su contenido                                                                        |
+| `dates.js`   | `getCostaRicaYear`, `formatDateTime`, `getToday`, `getLastWeekdays`, `formatDay` | Da el año, el día de hoy y los dos últimos días hábiles, y escribe un día o una fecha con hora, en hora de Costa Rica |
+| `roles.js`   | `ROLES`, `getRole`                                                               | Los roles, con su nombre y su descripción                                                                             |
+| `sidebar.js` | `initSidebar`                                                                    | Pliega y despliega el menú lateral, y guarda la elección                                                              |
 
 ### `src/api/`
 
-| Archivo       | Exporta                                                                            | Qué hace                                                               |
-| ------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `http.js`     | `api`, `ApiError`, `setCsrfToken`, `clearCsrfToken`                                | Hace los pedidos a la API y convierte las fallas en `ApiError`         |
-| `auth.js`     | `login`, `current`, `changePassword`, `logout`                                     | Inicia y cierra la sesión, da el usuario actual y cambia la contraseña |
-| `users.js`    | `listUsers`, `createUser`, `getUser`, `updateUser`, `resetUserPassword`            | Lista, crea y edita cuentas, y genera contraseñas temporales           |
-| `catalogs.js` | `listUnits`, `createUnit`, `updateUnit` y las mismas tres de `Product` y `Section` | Lista, crea y edita unidades, productos y secciones                    |
-| `query.js`    | `buildQuery`                                                                       | Arma la consulta de una lista, sin los filtros vacíos                  |
+| Archivo          | Exporta                                                                                  | Qué hace                                                               |
+| ---------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `http.js`        | `api`, `ApiError`, `setCsrfToken`, `clearCsrfToken`                                      | Hace los pedidos a la API y convierte las fallas en `ApiError`         |
+| `auth.js`        | `login`, `current`, `changePassword`, `logout`                                           | Inicia y cierra la sesión, da el usuario actual y cambia la contraseña |
+| `users.js`       | `listUsers`, `createUser`, `getUser`, `updateUser`, `resetUserPassword`                  | Lista, crea y edita cuentas, y genera contraseñas temporales           |
+| `catalogs.js`    | `listUnits`, `createUnit`, `updateUnit` y las mismas tres de `Product` y `Section`       | Lista, crea y edita unidades, productos y secciones                    |
+| `productions.js` | `listProductions`, `getProduction`, `createProduction`, `updateProduction`, `listPeople` | Lista, da, registra y edita producciones, y lista las personas         |
+| `all-pages.js`   | `listAllPages`                                                                           | Trae una lista completa, página por página                             |
+| `query.js`       | `buildQuery`                                                                             | Arma la consulta de una lista, sin los filtros vacíos                  |
 
 Solo los archivos de `src/api/` llaman a la API, y siempre por `http.js`.
 
 ### `src/components/`
 
-| Archivo                        | Exporta                                                                                                        | Qué hace                                                      |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `password-toggle.js`           | `addPasswordToggle`                                                                                            | Agrega el botón para ver u ocultar una contraseña             |
-| `password-form.js`             | `initPasswordForm`                                                                                             | Activa el formulario para cambiar la contraseña propia        |
-| `modal.js`                     | `openModal`                                                                                                    | Abre un diálogo, mantiene el foco adentro y lo cierra         |
-| `form-dialog.js`               | `openFormDialog`, `createField`                                                                                | Diálogo con un formulario, para crear o editar                |
-| `form-fields.js`               | `createField`, `showFieldErrors`, `clearFieldError`                                                            | Arma los campos de un formulario y pone o quita sus errores   |
-| `confirm-dialog.js`            | `openConfirmDialog`                                                                                            | Diálogo para confirmar una acción delicada                    |
-| `record-list.js`               | `RecordList`, `createStatus`, `getErrorMessage`, `isSessionOver`                                               | Lista de una página: la carga, la muestra y hace sus acciones |
-| `user-card.js`                 | `createCardHeader`, `createInitials`, `createUserStatus`, `createUserData`, `getLastLogin`, `getLastLoginText` | Las partes de la tarjeta de una persona                       |
-| `user-panel.js`                | `UserPanel`                                                                                                    | Panel para ver y editar una cuenta                            |
-| `catalog-actions.js`           | `createActions`, `createActiveStatus`                                                                          | Las acciones y el estado de cada fila en los catálogos        |
-| `product-dialog.js`            | `showProductDialog`                                                                                            | Diálogo para agregar o editar un producto                     |
-| `unit-dialog.js`               | `showUnitDialog`                                                                                               | Diálogo para agregar o editar una unidad                      |
-| `section-dialog.js`            | `showSectionDialog`                                                                                            | Diálogo para agregar o editar una sección                     |
-| `create-user-dialog.js`        | `showCreateUser`                                                                                               | Diálogo para crear una cuenta                                 |
-| `temporary-password-dialog.js` | `showTemporaryPassword`                                                                                        | Diálogo que muestra una contraseña temporal una sola vez      |
-| `deactivate-user-dialog.js`    | `confirmDeactivation`                                                                                          | Diálogo para confirmar que se desactiva una cuenta            |
+| Archivo                        | Exporta                                                                                                        | Qué hace                                                            |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `password-toggle.js`           | `addPasswordToggle`                                                                                            | Agrega el botón para ver u ocultar una contraseña                   |
+| `password-form.js`             | `initPasswordForm`                                                                                             | Activa el formulario para cambiar la contraseña propia              |
+| `modal.js`                     | `openModal`                                                                                                    | Abre un diálogo, mantiene el foco adentro y lo cierra               |
+| `form-dialog.js`               | `openFormDialog`, `createField`                                                                                | Diálogo con un formulario, para crear o editar                      |
+| `form-fields.js`               | `createField`, `showFieldErrors`, `clearFieldError`                                                            | Arma los campos de un formulario y pone o quita sus errores         |
+| `confirm-dialog.js`            | `openConfirmDialog`                                                                                            | Diálogo para confirmar una acción delicada                          |
+| `record-list.js`               | `RecordList`, `createStatus`, `getErrorMessage`, `isSessionOver`                                               | Lista de una página: la carga, la muestra y hace sus acciones       |
+| `user-card.js`                 | `createCardHeader`, `createInitials`, `createUserStatus`, `createUserData`, `getLastLogin`, `getLastLoginText` | Las partes de la tarjeta de una persona                             |
+| `user-panel.js`                | `UserPanel`                                                                                                    | Panel para ver y editar una cuenta                                  |
+| `catalog-actions.js`           | `createActions`, `createActiveStatus`                                                                          | Las acciones y el estado de cada fila en los catálogos              |
+| `product-dialog.js`            | `showProductDialog`                                                                                            | Diálogo para agregar o editar un producto                           |
+| `unit-dialog.js`               | `showUnitDialog`                                                                                               | Diálogo para agregar o editar una unidad                            |
+| `section-dialog.js`            | `showSectionDialog`                                                                                            | Diálogo para agregar o editar una sección                           |
+| `create-user-dialog.js`        | `showCreateUser`                                                                                               | Diálogo para crear una cuenta                                       |
+| `temporary-password-dialog.js` | `showTemporaryPassword`                                                                                        | Diálogo que muestra una contraseña temporal una sola vez            |
+| `deactivate-user-dialog.js`    | `confirmDeactivation`                                                                                          | Diálogo para confirmar que se desactiva una cuenta                  |
+| `production-form.js`           | `ProductionForm`, `formatQuantity`                                                                             | Formulario para registrar o editar una producción                   |
+| `date-choice.js`               | `createDateChoice`                                                                                             | Campo para elegir el día: los dos últimos días hábiles u otra fecha |
+| `recent-productions.js`        | `RecentProductions`                                                                                            | Las últimas producciones de la persona, para repetir una            |
 
 ### `src/pages/`
 
@@ -107,6 +113,7 @@ Solo los archivos de `src/api/` llaman a la API, y siempre por `http.js`.
 | `users.js`        | `app/users.html`        | Lista las cuentas, las crea y abre el panel de cada una                        |
 | `products.js`     | `app/products.html`     | Lista los productos y las unidades, los agrega, edita, activa y desactiva      |
 | `sections.js`     | `app/sections.html`     | Lista las secciones de un curso lectivo, las agrega, edita, activa y desactiva |
+| `register.js`     | `app/register.html`     | Registra una producción y ofrece repetir una reciente                          |
 
 ## 2. Variables de diseño
 
@@ -524,7 +531,7 @@ Todas las opciones son obligatorias:
 
 - La promesa da lo que dio `save`, o `null` si se canceló. `save` también puede dar `null`, sin hacer el pedido, si al editar no cambió nada.
 - `createField` viene de `form-fields.js`; `form-dialog.js` también lo exporta, para que un diálogo importe todo de un solo lugar.
-- `createField(label, tag, properties)` arma un `input` de texto o un `select` obligatorio, con su etiqueta. Las opciones del `select` se agregan después en `control`.
+- `createField(label, tag, properties)` arma un `input` de texto, un `select` o un `textarea` obligatorio, con su etiqueta. Las opciones del `select` se agregan después en `control`.
 - Una casilla o un grupo de radios los arma cada diálogo, con la misma forma: `{ name, container, control }`. `container` recibe el mensaje de error y `control`, que lleva `id`, lo anuncia; en un grupo de radios, `control` es el `<fieldset>`.
 
 | Caso                                | Qué ve la persona                                                  |
@@ -636,6 +643,69 @@ Los tres usan [`openFormDialog`](#diálogo-con-formulario-form-dialogjs) y sirve
 - La promesa da el elemento guardado, o `null` si se canceló o no cambió nada.
 - Al editar se manda solo lo que cambió. Si no cambió nada, el diálogo se cierra sin hacer el pedido.
 - Al editar un producto con la unidad inactiva, esa unidad aparece marcada como «(inactiva)», para no cambiarla sin querer.
+
+### Formulario de una producción: `production-form.js`
+
+`ProductionForm` arma el formulario para registrar y para editar. La página pide antes los productos y las personas activas, y agrega `element` donde va:
+
+```js
+import { createProduction } from '../api/productions.js';
+import { ProductionForm } from '../components/production-form.js';
+
+const form = new ProductionForm({
+  user,
+  products,
+  people,
+  submitText: 'Registrar producción',
+  busyText: 'Guardando…',
+  errorText: 'No se pudo registrar la producción. Intente de nuevo.',
+  save: (data) => createProduction(data),
+  onSaved: (production) => showSaved(production),
+});
+container.append(form.element);
+```
+
+`showSaved` y `container` son de ejemplo. Para editar se pasa además `production`, con la forma que da la API: llena los campos y conserva el producto, la sección, la persona y la unidad del registro aunque estén inactivos o el producto ya use otra unidad. `save` recibe siempre los seis datos; al editar, la página manda solo los que cambiaron.
+
+| Método             | Qué hace                                                                                                                                      |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fill(production)` | Copia los datos de otra producción, menos la fecha. La promesa da las etiquetas de los campos que quedaron vacíos porque ya no se pueden usar |
+| `clearForNext()`   | Borra la cantidad y la materia prima, y conserva lo demás                                                                                     |
+| `focusQuantity()`  | Lleva el foco a la cantidad                                                                                                                   |
+
+- **Cantidad:** acepta coma o punto y se envía como texto con punto. Lo que no es un número se envía como está, y la API responde el error. La unidad va al lado y cambia con el producto.
+- **Sección:** ofrece las activas del año de la fecha y las vuelve a pedir si cambia el año. Si la carga falla, el campo tiene su propio «Reintentar».
+- **Sin productos o sin secciones,** el campo lo dice: a Admin le da el enlace para agregarlos y a los demás les pide hablar con un administrador.
+- **Errores:** los de validación van debajo de cada campo, con el mensaje de la API y el foco en el primero. Los demás van arriba del botón, sin borrar lo escrito.
+- **Un pedido a la vez:** mientras guarda, el botón queda desactivado.
+- `formatQuantity` quita los decimales que no dicen nada: `"12.00"` se ve como 12 y `"12.50"` queda igual.
+
+### Elegir el día: `date-choice.js`
+
+`createDateChoice` da un [campo](#diálogo-con-formulario-form-dialogjs) con `getValue`, que devuelve el día en `YYYY-MM-DD` o `''` si falta:
+
+```js
+import { createDateChoice } from '../components/date-choice.js';
+
+const date = createDateChoice({ label: 'Fecha', name: 'production_date', id: 'date', onChange });
+```
+
+- Tiene un botón por cada uno de los dos últimos días hábiles, contando hoy, y «Otra fecha», que muestra un campo de fecha hasta hoy. Dicen «Hoy», «Ayer» o el día, como «Viernes 8 ene».
+- Empieza en el día hábil más nuevo, o en `value` si se le da.
+- El día es solo un texto. No se convierte con `new Date` en la hora local: en Costa Rica daría el día anterior. Para calcular con él están las funciones de `dates.js`.
+
+### Repetir una reciente: `recent-productions.js`
+
+`RecentProductions` muestra las últimas cuatro producciones que la persona registró o procesó, cada una en un botón:
+
+```js
+const recent = new RecentProductions({ section, list, personId: user.id, onSelect });
+await recent.load();
+```
+
+- `section` empieza con `hidden` y solo aparece si hay registros. Si la carga falla, queda como estaba: es un atajo, y el formulario sirve sin él.
+- `onSelect` recibe la producción elegida.
+- `setBusy(true)` desactiva los botones mientras se guarda.
 
 ### Mensajes
 
@@ -764,7 +834,7 @@ En el diseño, la barra lleva cinco ítems: Inicio, Producciones, Registrar, Rep
 ```
 
 - `mobile-topbar` va antes de `layout`. No es fija: se desplaza con la página.
-- Por ahora no se usa «Más»: las cuatro páginas con menú llevan en la barra de abajo Productos, Secciones, Cuentas, Perfil y el botón de cerrar sesión. Los tres primeros son [solo para Admin](#elementos-solo-para-admin).
+- Por ahora no se usa «Más»: las cinco páginas con menú llevan en la barra de abajo Productos, Secciones, Cuentas, Perfil y el botón de cerrar sesión. Los tres primeros son [solo para Admin](#elementos-solo-para-admin).
 - El panel solo tiene estilos. Falta el código que ponga y quite `mobile-sheet--open`, actualice `aria-expanded`, cierre con `Escape` y maneje el foco.
 - `layout__content` deja 80 px abajo en celular, para que el menú no tape el final de la página.
 - Contraste sobre blanco: 6.09 en la página actual y 6.39 en los demás ítems.
@@ -943,7 +1013,7 @@ link.href = paths.production(5); // '/app/production.html?id=5'
 
 - `paths.production` recibe el `id` del registro, no su código `PM-`.
 - `afterLogin` es la ruta a la que se va después de ingresar. Por ahora es la del perfil; cambiará a la de inicio cuando exista esa página.
-- De `app/` ya están `products.html`, `sections.html`, `users.html`, `profile.html` y `new-password.html`. Al crear las demás se usan estos nombres.
+- De `app/` ya están `register.html`, `products.html`, `sections.html`, `users.html`, `profile.html` y `new-password.html`. Al crear las demás se usan estos nombres.
 - Las rutas empiezan en `/`: el sistema se publica en la raíz de un dominio o subdominio, no en una subcarpeta.
 - Los ejemplos de HTML de esta guía escriben la ruta para que se lean solos. Si el enlace se crea con JavaScript, se usa `paths`.
 
@@ -1085,6 +1155,31 @@ await updateUser(4, { is_active: false });
 - Las tres listas aceptan `is_active`, `page` y `per_page`. Los productos, además, `q`; las secciones, `school_year`.
 - `updateUnit` falla con `unit_in_use` (409) si se desactiva una unidad que usa algún producto activo, y con `unit_has_decimals` (409) si se le quitan los decimales a una que ya tiene cantidades con decimales.
 - `updateProduct` falla con `unit_inactive` (409) si se activa un producto con la unidad inactiva.
+
+### Producciones: `productions.js`
+
+`src/api/productions.js` tiene las funciones de [Producciones](api/producciones.md), para los tres roles:
+
+| Función                         | Qué hace                      | Devuelve                  |
+| ------------------------------- | ----------------------------- | ------------------------- |
+| `listProductions(filters)`      | Da una página de producciones | `{ data, meta }`          |
+| `getProduction(id)`             | Da una producción             | La producción             |
+| `createProduction(production)`  | Registra una producción       | La producción             |
+| `updateProduction(id, changes)` | Edita una producción          | La producción ya cambiada |
+| `listPeople(filters)`           | Da una página de personas     | `{ data, meta }`          |
+
+- `updateProduction` recibe solo los campos que cambian. Falla con `forbidden` (403) si un profesor edita una que no registró.
+
+### Listas completas: `all-pages.js`
+
+`listAllPages(list, filters)` llama a una función de lista las veces que haga falta, de 100 en 100, y da todos los elementos. Es para los `<select>`, que no pueden quedar incompletos:
+
+```js
+import { listAllPages } from '../api/all-pages.js';
+import { listProducts } from '../api/catalogs.js';
+
+const products = await listAllPages(listProducts, { is_active: true });
+```
 
 ## 8. Sesión en las páginas
 
@@ -1228,6 +1323,19 @@ De cada persona se ven las iniciales, el nombre, el correo, el rol, el estado y 
 | Contraseña temporal | En el panel, menos en el propio    | La genera y abre `showTemporaryPassword`                                                                   |
 | Desactivar          | En el panel, menos en el propio    | Abre `confirmDeactivation` y después hace el pedido                                                        |
 | Activar             | En el panel de una cuenta inactiva | Hace el pedido, sin confirmar                                                                              |
+
+### Registrar producción: `register.js`
+
+`src/pages/register.js` es el código de `app/register.html`, para los tres roles. Tiene el [formulario](#formulario-de-una-producción-production-formjs) y las [recientes](#repetir-una-reciente-recent-productionsjs), una parte al lado de la otra desde 640 px de contenido; con menos, y siempre en celular, las recientes van debajo.
+
+| Caso                                        | Qué ve la persona                                                                                                     |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Se guardó                                   | Un aviso con el código y los datos, que recibe el foco. Sigue en la página, con la cantidad y la materia prima vacías |
+| Repite una reciente                         | Los datos copiados, menos la fecha, y el foco en la cantidad                                                          |
+| Repite una con algo que ya no se puede usar | Un aviso, que recibe el foco, con los campos que faltan                                                               |
+| No se pudieron cargar los datos             | El error con un botón «Reintentar»                                                                                    |
+
+Ningún menú tiene todavía un enlace a esta página: se abre con su dirección.
 
 ### Productos: `pages/products.js`
 
