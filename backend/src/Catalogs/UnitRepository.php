@@ -49,6 +49,20 @@ final class UnitRepository
     }
 
     /**
+     * Bloquea la unidad hasta que termine la transacción y dice si acepta
+     * decimales: así nadie se los quita mientras se guarda una cantidad que los
+     * lleva.
+     *
+     * @return bool|null null si no existe.
+     */
+    public function lockAllowsDecimals(int $id): ?bool
+    {
+        $row = $this->connection->fetchOne('SELECT allows_decimals FROM units WHERE id = ? FOR UPDATE', [$id]);
+
+        return $row === null ? null : $row['allows_decimals'] === 1;
+    }
+
+    /**
      * @return array{units: list<Unit>, total: int} Las unidades de la página y
      *     cuántas cumplen los filtros en total.
      */
