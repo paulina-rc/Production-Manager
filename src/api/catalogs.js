@@ -27,6 +27,7 @@ import { buildQuery } from './query.js';
  * @property {number} default_unit_id Id de su unidad habitual.
  * @property {Pick<Unit, 'id'|'name'|'symbol'|'allows_decimals'>} unit Esa unidad.
  * @property {boolean} is_active Si se puede elegir en un registro nuevo.
+ * @property {number} production_count Producciones que lo usan.
  * @property {string} created_at En UTC.
  */
 
@@ -36,6 +37,7 @@ import { buildQuery } from './query.js';
  * @property {string} name Nombre libre, como 10-3 o 7-A.
  * @property {number} school_year Curso lectivo.
  * @property {boolean} is_active Si se puede elegir en un registro nuevo.
+ * @property {number} production_count Producciones que la usan.
  * @property {string} created_at En UTC.
  */
 

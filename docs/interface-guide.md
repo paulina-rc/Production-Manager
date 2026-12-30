@@ -449,13 +449,13 @@ La lista está dos veces en la página, como tabla y como tarjetas, con los mism
 | Lista        | Tarjetas por debajo de | Archivo           |
 | ------------ | ---------------------- | ----------------- |
 | Cuentas      | 680 px                 | `users.css`       |
-| Productos    | 670 px                 | `products.css`    |
+| Productos    | 780 px                 | `products.css`    |
 | Unidades     | 920 px                 | `products.css`    |
-| Secciones    | 510 px                 | `sections.css`    |
+| Secciones    | 620 px                 | `sections.css`    |
 | Producciones | 930 px                 | `productions.css` |
 
 ```css
-@container record-list (width < 510px) {
+@container record-list (width < 620px) {
   /* Oculta la tabla y muestra las tarjetas. */
 }
 ```
@@ -1518,11 +1518,11 @@ Se abre desde el menú de celular y, en pantallas más anchas, con el botón de 
 
 ### Productos: `pages/products.js`
 
-`src/pages/products.js` es el código de `app/products.html`. Tiene dos vistas, productos y unidades, que se eligen con [botones](#botones-para-elegir-una-opción).
+`src/pages/products.js` es el código de `app/products.html`. Tiene dos vistas, productos y unidades, que se eligen con [botones](#botones-para-elegir-una-opción). De cada producto se ven el nombre, la unidad, cuántas producciones lo usan y el estado.
 
 ### Secciones: `pages/sections.js`
 
-`src/pages/sections.js` es el código de `app/sections.html`. Muestra las secciones de un curso lectivo, que se elige con [botones](#botones-para-elegir-una-opción): desde `FIRST_YEAR`, de `dates.js`, hasta el año siguiente al actual. De cada una se ven el nombre, que es texto libre de hasta 20 caracteres, y el estado.
+`src/pages/sections.js` es el código de `app/sections.html`. Muestra las secciones de un curso lectivo, que se elige con [botones](#botones-para-elegir-una-opción): desde `FIRST_YEAR`, de `dates.js`, hasta el año siguiente al actual. De cada una se ven el nombre, que es texto libre de hasta 20 caracteres, cuántas producciones la usan y el estado.
 
 ### Qué tienen igual los catálogos
 
@@ -1535,6 +1535,7 @@ Productos, unidades y secciones usan la [lista](#lista-de-una-página-record-lis
 | Activar, desactivar | En cada fila            | Hace el pedido sin confirmar, porque se puede deshacer |
 
 - **La elección va en la dirección,** para conservarla al recargar: `?view=units` en Productos y `?year=2027` en Secciones. Con un valor que no existe se ven los productos o el año actual. El botón de atrás sale de la página en vez de recorrer las elecciones.
+- **Registros:** la columna sale de `production_count`, que da la API. En la tarjeta dice «3 registros», «1 registro» o «Sin registros».
 - **Unidades antes que productos:** agregar o editar un producto pide primero las unidades activas. Para agregar tiene que haber al menos una.
 - **Los 409 de la API,** como el de una unidad en uso, se ven como cualquier error de una acción.
 

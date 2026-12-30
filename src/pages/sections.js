@@ -23,6 +23,17 @@ function createSectionStatus({ is_active: isActive }) {
 }
 
 /**
+ * Da la cantidad de producciones para la tarjeta, como «3 registros».
+ *
+ * @param {import('../api/catalogs.js').Section} section
+ * @returns {string}
+ */
+function getRecordsText({ production_count: count }) {
+  if (count === 0) return 'Sin registros';
+  return `${count} ${count === 1 ? 'registro' : 'registros'}`;
+}
+
+/**
  * @param {import('../api/catalogs.js').Section} section
  * @returns {import('../components/record-list.js').ListAction[]}
  */
@@ -58,15 +69,21 @@ function getSectionActions(section) {
 function createYearView(year, isAdmin) {
   return {
     caption: `Secciones de ${year}`,
-    columns: ['Sección', 'Estado'],
+    columns: ['Sección', 'Registros', 'Estado'],
     loadingText: 'Cargando las secciones…',
     emptyText: `Todavía no hay secciones de ${year}.`,
     errorText: 'No se pudieron cargar las secciones. Intente de nuevo.',
     getNoticeText: (shown, total) => `Se muestran las primeras ${shown} secciones de ${total}.`,
     load: (perPage) => listSections({ school_year: year, per_page: perPage }),
     getName: (section) => section.name,
-    createCells: (section) => [createNode('td', '', createSectionStatus(section))],
-    createCardDetails: (section) => [createSectionStatus(section)],
+    createCells: (section) => [
+      createNode('td', 'sections__count', String(section.production_count)),
+      createNode('td', '', createSectionStatus(section)),
+    ],
+    createCardDetails: (section) => [
+      createNode('p', 'record-list__card-detail', getRecordsText(section)),
+      createSectionStatus(section),
+    ],
     getActions: isAdmin ? getSectionActions : undefined,
   };
 }

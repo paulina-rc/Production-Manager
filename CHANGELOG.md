@@ -31,6 +31,7 @@ Las versiones llevan solo números, por ejemplo 2.0.0.
 - Página para registrar una producción: la unidad sale del producto, la cantidad se escribe con coma o con punto y se puede repetir una de las últimas cuatro.
 - Lista de producciones, de 20 en 20, con filtros por fecha, producto, sección, estado y persona. Es la primera página que se ve al ingresar.
 - Página de cada producción: al tocar una en la lista se ven todos sus datos, y quien tiene permiso la edita ahí mismo.
+- Columna «Registros» en productos y en secciones: dice cuántas producciones usan cada uno.
 - En celular, el menú de abajo tiene Producciones, Registrar y «Más», que abre las demás páginas y el botón de cerrar sesión.
 
 ### Cambiado
