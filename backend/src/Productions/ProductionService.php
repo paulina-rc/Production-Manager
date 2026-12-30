@@ -1,6 +1,6 @@
 <?php
 
-// Registro de producciones: revisa las reglas y guarda con su historial.
+// Producciones: las lista, y las registra con su historial si cumplen las reglas.
 
 declare(strict_types=1);
 
@@ -46,6 +46,21 @@ final class ProductionService
         $this->sections = new SectionRepository($connection);
         $this->people = new PersonRepository($connection);
         $this->clock = $clock ?? time(...);
+    }
+
+    /**
+     * Recibe los textos como vienen en la dirección.
+     *
+     * @param array<string, string|null> $filters date_from, date_to, product_id,
+     *     section_id, status y person_id.
+     * @return array{productions: list<Production>, page: int, per_page: int, total: int}
+     * @throws ApiError 422 si algún valor no sirve.
+     */
+    public function list(array $filters = [], ?string $page = null, ?string $perPage = null): array
+    {
+        $valid = ProductionFilters::fromQuery($filters, $page, $perPage);
+
+        return [...$this->productions->list($valid), 'page' => $valid->page, 'per_page' => $valid->perPage];
     }
 
     /**

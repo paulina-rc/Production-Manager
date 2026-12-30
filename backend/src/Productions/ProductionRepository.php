@@ -12,8 +12,16 @@ use DateTimeZone;
 
 final class ProductionRepository
 {
-    // El estado no se guarda: una edición en el historial es lo que lo cambia.
-    private const SELECT = "SELECT productions.id, productions.production_date, productions.quantity,
+    /**
+     * El estado no se guarda: una edición en el historial es lo que lo cambia.
+     * Está una sola vez para que el filtro y lo que se muestra no se contradigan.
+     */
+    private const IS_EDITED = "EXISTS (
+                SELECT 1 FROM change_log
+                WHERE change_log.production_id = productions.id AND change_log.action = 'update'
+            )";
+
+    private const SELECT = 'SELECT productions.id, productions.production_date, productions.quantity,
             productions.raw_materials, productions.created_at, productions.updated_at,
             products.id AS product_id, products.name AS product_name,
             sections.id AS section_id, sections.name AS section_name, sections.school_year,
@@ -21,10 +29,7 @@ final class ProductionRepository
             units.allows_decimals AS unit_allows_decimals,
             registrar.id AS registrar_id, registrar.full_name AS registrar_name,
             processor.id AS processor_id, processor.full_name AS processor_name,
-            CASE WHEN EXISTS (
-                SELECT 1 FROM change_log
-                WHERE change_log.production_id = productions.id AND change_log.action = 'update'
-            ) THEN 'edited' ELSE 'registered' END AS status
+            CASE WHEN ' . self::IS_EDITED . " THEN 'edited' ELSE 'registered' END AS status
         FROM productions
         JOIN products ON products.id = productions.product_id
         JOIN sections ON sections.id = productions.section_id
@@ -41,6 +46,32 @@ final class ProductionRepository
         $row = $this->connection->fetchOne(self::SELECT . ' WHERE productions.id = ?', [$id]);
 
         return $row === null ? null : self::toProduction($row);
+    }
+
+    /**
+     * @return array{productions: list<Production>, total: int} Las producciones
+     *     de la página y cuántas cumplen los filtros en total.
+     */
+    public function list(ProductionFilters $filters): array
+    {
+        [$where, $params] = self::conditions($filters);
+        $total = $this->connection->fetchOne("SELECT COUNT(*) AS total FROM productions{$where}", $params)['total'];
+        $offset = ($filters->page - 1) * $filters->perPage;
+
+        // Además de ahorrar la consulta, evita mandarle a la base un número que
+        // no cabe en un entero, si piden una página enorme.
+        if ($offset >= $total) {
+            return ['productions' => [], 'total' => $total];
+        }
+
+        // El id desempata: sin él, dos del mismo día podrían cambiar de lugar
+        // entre una página y otra.
+        $rows = $this->connection->fetchAll(
+            self::SELECT . "{$where} ORDER BY productions.production_date DESC, productions.id DESC LIMIT ? OFFSET ?",
+            [...$params, $filters->perPage, $offset],
+        );
+
+        return ['productions' => array_map(self::toProduction(...), $rows), 'total' => $total];
     }
 
     /**
@@ -79,6 +110,40 @@ final class ProductionRepository
         );
 
         return $this->connection->lastInsertId();
+    }
+
+    /**
+     * @return array{string, list<int|string>} El WHERE, vacío si no hay filtros,
+     *     y sus parámetros.
+     */
+    private static function conditions(ProductionFilters $filters): array
+    {
+        $conditions = [];
+        $params = [];
+        $comparisons = [
+            'productions.production_date >= ?' => $filters->dateFrom,
+            'productions.production_date <= ?' => $filters->dateTo,
+            'productions.product_id = ?' => $filters->productId,
+            'productions.section_id = ?' => $filters->sectionId,
+        ];
+
+        foreach ($comparisons as $condition => $value) {
+            if ($value !== null) {
+                $conditions[] = $condition;
+                $params[] = $value;
+            }
+        }
+
+        if ($filters->status !== null) {
+            $conditions[] = ($filters->status === 'edited' ? '' : 'NOT ') . self::IS_EDITED;
+        }
+
+        if ($filters->personId !== null) {
+            $conditions[] = '(productions.registered_by = ? OR productions.processed_by = ?)';
+            array_push($params, $filters->personId, $filters->personId);
+        }
+
+        return [$conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions), $params];
     }
 
     /**
