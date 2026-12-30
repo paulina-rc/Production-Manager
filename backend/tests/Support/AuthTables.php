@@ -48,7 +48,9 @@ final class AuthTables
 
     public function drop(): void
     {
-        $this->connection->execute('DROP TABLE IF EXISTS login_attempts, users');
+        // migrate.php pudo dejar change_log y productions. Van primero, en ese
+        // orden, porque sus claves foráneas impiden borrar users.
+        $this->connection->execute('DROP TABLE IF EXISTS change_log, productions, login_attempts, users');
     }
 
     /**
