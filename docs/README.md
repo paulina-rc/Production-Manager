@@ -16,7 +16,7 @@ En el orden en que conviene leerlos:
 | [Sesión](api/sesion.md)                        | ¿Cómo se inicia y se cierra la sesión, y cómo se cambia la contraseña propia?          |
 | [Cuentas](api/cuentas.md)                      | ¿Cómo se crean, editan y desactivan las cuentas, y cómo se da una contraseña temporal? |
 | [Catálogos](api/catalogos.md)                  | ¿Cómo se crean, editan y desactivan las unidades, los productos y las secciones?       |
-| [Producciones](api/producciones.md)            | ¿Cómo se registran, listan y editan las producciones, y de dónde salen las personas?   |
+| [Producciones](api/producciones.md)            | ¿Cómo se registran, listan, editan y anulan, y cómo leer su historial y las personas?  |
 | [Levantar la API en local](api/setup-local.md) | ¿Cómo se corre la API en una computadora de desarrollo?                                |
 | [Privacidad y datos personales](privacidad.md) | ¿Qué datos personales se guardan, para qué, quién los ve y por cuánto tiempo?          |
 | [Ruta y riesgos](ruta-y-riesgos.md)            | ¿En qué orden se construye y qué se hace si algo sale mal?                             |

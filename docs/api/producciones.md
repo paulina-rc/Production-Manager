@@ -1,20 +1,22 @@
 # Producciones
 
-Este documento describe las rutas para listar, registrar, ver y editar producciones, y la lista de personas que usan el formulario y los filtros.
+Este documento describe las rutas para listar, registrar, ver, editar y anular producciones, la de su historial y la lista de personas que usan el formulario y los filtros.
 
 La forma de los pedidos, las respuestas y los errores está en las [convenciones de la API](convenciones.md). Aquí solo va lo propio de este módulo.
 
 ## Rutas
 
-| Método  | Ruta                    | Qué hace                          | Quién puede usarla                                             | Token CSRF |
-| ------- | ----------------------- | --------------------------------- | -------------------------------------------------------------- | ---------- |
-| `GET`   | `/api/productions`      | Lista las producciones            | Todo rol con sesión                                            | No         |
-| `POST`  | `/api/productions`      | Registra una producción           | Todo rol con sesión                                            | Sí         |
-| `GET`   | `/api/productions/{id}` | Devuelve una producción           | Todo rol con sesión                                            | No         |
-| `PATCH` | `/api/productions/{id}` | Edita una producción              | Admin y Administración, todas; Profesor, solo las que registró | Sí         |
-| `GET`   | `/api/people`           | Lista las personas con una cuenta | Todo rol con sesión                                            | No         |
+| Método  | Ruta                            | Qué hace                           | Quién puede usarla                                             | Token CSRF |
+| ------- | ------------------------------- | ---------------------------------- | -------------------------------------------------------------- | ---------- |
+| `GET`   | `/api/productions`              | Lista las producciones             | Todo rol con sesión                                            | No         |
+| `POST`  | `/api/productions`              | Registra una producción            | Todo rol con sesión                                            | Sí         |
+| `GET`   | `/api/productions/{id}`         | Devuelve una producción            | Todo rol con sesión                                            | No         |
+| `PATCH` | `/api/productions/{id}`         | Edita una producción               | Admin y Administración, todas; Profesor, solo las que registró | Sí         |
+| `POST`  | `/api/productions/{id}/void`    | Anula una producción               | Admin y Administración, todas; Profesor, solo las que registró | Sí         |
+| `GET`   | `/api/productions/{id}/history` | Lee el historial de una producción | Todo rol con sesión                                            | No         |
+| `GET`   | `/api/people`                   | Lista las personas con una cuenta  | Todo rol con sesión                                            | No         |
 
-`POST` responde 201 y los demás, 200. Si un profesor edita una producción que registró otra persona, aunque sea quien la procesó, la API responde 403 `forbidden`. El detalle está en los [permisos por rol](../permisos.md#qué-significa-las-que-registró).
+Solo `POST /api/productions` responde 201; las demás rutas, 200. Si un profesor edita o anula una producción que registró otra persona, aunque sea quien la procesó, la API responde 403 `forbidden`. El detalle está en los [permisos por rol](../permisos.md#qué-significa-las-que-registró).
 
 ## Forma de una producción
 
@@ -30,14 +32,19 @@ La forma de los pedidos, las respuestas y los errores está en las [convenciones
 | `raw_materials`   | Texto        | Materia prima usada                                                                             |
 | `registered_by`   | Objeto       | Quién la registró: `id` y `full_name`                                                           |
 | `processed_by`    | Objeto       | Quién la procesó: `id` y `full_name`                                                            |
-| `status`          | Texto        | `registered` o `edited`                                                                         |
-| `can_edit`        | Sí o no      | Si quien hace el pedido puede editarla                                                          |
+| `status`          | Texto        | `registered`, `edited` o `voided`                                                               |
+| `voided_at`       | Fecha y hora | Cuándo se anuló; `null` si no está anulada                                                      |
+| `voided_by`       | Objeto       | Quién la anuló: `id` y `full_name`; `null` si no está anulada                                   |
+| `void_reason`     | Texto        | Por qué se anuló; `null` si no está anulada                                                     |
+| `can_edit`        | Sí o no      | Si quien hace el pedido puede editarla o anularla                                               |
 | `created_at`      | Fecha y hora | Cuándo se registró                                                                              |
 | `updated_at`      | Fecha y hora | Cuándo se modificó por última vez                                                               |
 
 - **Se envían ids y se reciben objetos.** Al registrar o editar se mandan `product_id`, `section_id` y `processed_by` como números. La respuesta trae los objetos `product`, `section` y `processed_by`, para mostrar los nombres sin hacer otro pedido.
-- **`status` no se guarda:** [se calcula](../modelo-de-datos.md#el-estado-se-calcula). Es `edited` si el historial tiene al menos una edición y `registered` si no.
-- **`can_edit` solo sirve para esconder el botón.** La API revisa el permiso igual en cada `PATCH`.
+- **`status` no se guarda:** [se calcula](../modelo-de-datos.md#el-estado-se-calcula). Es `voided` si está anulada, aunque antes se haya editado; `edited` si el historial tiene al menos una edición, y `registered` en los demás casos.
+- **`voided_at`, `voided_by` y `void_reason`** van siempre en la respuesta: los tres con valor o los tres en `null`.
+- **`can_edit` es un solo campo** porque el permiso para editar y para anular es el mismo. En una producción anulada es `false` para todos.
+- **`can_edit` solo sirve para esconder los botones.** La API revisa el permiso igual cada vez que se edita o se anula.
 
 ```json
 {
@@ -58,6 +65,9 @@ La forma de los pedidos, las respuestas y los errores está en las [convenciones
     "registered_by": { "id": 4, "full_name": "Persona de Ejemplo" },
     "processed_by": { "id": 4, "full_name": "Persona de Ejemplo" },
     "status": "registered",
+    "voided_at": null,
+    "voided_by": null,
+    "void_reason": null,
     "can_edit": true,
     "created_at": "2027-03-08T20:15:00Z",
     "updated_at": "2027-03-08T20:15:00Z"
@@ -166,9 +176,182 @@ La unidad pasa a la del producto nuevo y la cantidad se valida otra vez, aunque 
 
 Si el producto no cambia, la unidad tampoco, aunque el producto ya tenga otra unidad habitual.
 
+## Anular una producción
+
+`POST /api/productions/{id}/void` recibe solo `reason`, el motivo. Es un texto de 1 a 500 caracteres y se guarda sin espacios alrededor. [Ahí no se escriben nombres de personas](../privacidad.md#datos-de-estudiantes).
+
+| Campo    | Caso                            | Mensaje                                             |
+| -------- | ------------------------------- | --------------------------------------------------- |
+| `reason` | Falta, está vacío o no es texto | «Escriba el motivo.»                                |
+| `reason` | Pasa de 500 caracteres          | «El motivo es muy largo. Use hasta 500 caracteres.» |
+
+Los dos casos responden 422.
+
+- **Es definitivo.** Una anulación no se puede deshacer. Si fue un error, la producción se registra otra vez.
+- **[No se borra](../modelo-de-datos.md#nada-se-borra).** Conserva sus datos y su código, sigue en la lista y deja de contar en los reportes.
+- **Sí cuenta en los catálogos:** en el `production_count` de su [producto](catalogos.md#productos) y de su [sección](catalogos.md#secciones), y en la regla [`unit_has_decimals`](catalogos.md#quitar-los-decimales-a-una-unidad-en-uso), porque sigue visible con su producto, su sección y su cantidad.
+- **Actualiza `updated_at`** y guarda su fila del [historial](#historial) en la misma transacción.
+
+### Una producción anulada no cambia
+
+No se edita ni se anula otra vez: las dos cosas responden 409 con `production_voided` y no cambian nada. Vale también con pedidos simultáneos: si dos personas la anulan a la vez, se guarda la primera anulación y la segunda recibe el 409.
+
+### Ejemplo
+
+Pedido:
+
+```http
+POST /api/productions/7/void
+Content-Type: application/json
+X-CSRF-Token: token-de-ejemplo-1
+
+{
+  "reason": "Motivo de ejemplo"
+}
+```
+
+Respuesta 200, de una producción que antes se había editado:
+
+```json
+{
+  "data": {
+    "id": 7,
+    "code": "PM-0007",
+    "production_date": "2027-03-08",
+    "product": { "id": 5, "name": "Producto de ejemplo" },
+    "section": { "id": 3, "name": "10-3", "school_year": 2027 },
+    "quantity": "15.00",
+    "unit": {
+      "id": 1,
+      "name": "Kilogramo",
+      "symbol": "kg",
+      "allows_decimals": true
+    },
+    "raw_materials": "Materia prima de ejemplo",
+    "registered_by": { "id": 4, "full_name": "Persona de Ejemplo" },
+    "processed_by": { "id": 4, "full_name": "Persona de Ejemplo" },
+    "status": "voided",
+    "voided_at": "2027-03-10T16:30:00Z",
+    "voided_by": { "id": 6, "full_name": "Otra Persona de Ejemplo" },
+    "void_reason": "Motivo de ejemplo",
+    "can_edit": false,
+    "created_at": "2027-03-08T20:15:00Z",
+    "updated_at": "2027-03-10T16:30:00Z"
+  }
+}
+```
+
+Respuesta 409, si ya estaba anulada:
+
+```json
+{
+  "error": {
+    "code": "production_voided",
+    "message": "Esta producción está anulada y ya no se puede cambiar."
+  }
+}
+```
+
 ## Historial
 
-Registrar y editar guardan la producción y su fila de [`change_log`](../modelo-de-datos.md#change_log) [en la misma transacción](../modelo-de-datos.md#la-producción-y-su-historial-se-guardan-juntos): se guardan las dos o ninguna. Todavía no hay una ruta para leerlo.
+Registrar, editar y anular guardan la producción y su fila de [`change_log`](../modelo-de-datos.md#change_log) [en la misma transacción](../modelo-de-datos.md#la-producción-y-su-historial-se-guardan-juntos): se guardan las dos o ninguna.
+
+`GET /api/productions/{id}/history` responde con esas filas en `data` y la [paginación](convenciones.md#respuesta-con-éxito) en `meta`. También se puede leer el historial de una producción anulada.
+
+**Orden:** del cambio más nuevo al más viejo, por `id`, de mayor a menor.
+
+**Paginación:** `page` y `per_page`, con los mismos valores y [mensajes](cuentas.md#errores) que en [Cuentas](cuentas.md#filtros).
+
+Cada cambio trae estos campos:
+
+| Campo        | Tipo         | Qué dice                                                                                               |
+| ------------ | ------------ | ------------------------------------------------------------------------------------------------------ |
+| `id`         | Número       | Id del cambio                                                                                          |
+| `action`     | Texto        | `create`, `update` o `void`: si se registró, se editó o se anuló                                       |
+| `user`       | Objeto       | Quién lo hizo: `id`, `full_name` y `role`                                                              |
+| `changes`    | Lista        | Qué campos cambiaron, con la forma y los casos del [modelo de datos](../modelo-de-datos.md#change_log) |
+| `reason`     | Texto        | El motivo; `null` si no hay                                                                            |
+| `created_at` | Fecha y hora | Cuándo se hizo                                                                                         |
+
+En `user`, `full_name` y `role` son el nombre y el rol que la persona tenía en ese momento, aunque después cambien en su cuenta.
+
+### Ejemplo
+
+Pedido:
+
+```http
+GET /api/productions/7/history
+```
+
+Respuesta 200, con una anulación, una edición y el registro inicial:
+
+```json
+{
+  "data": [
+    {
+      "id": 23,
+      "action": "void",
+      "user": {
+        "id": 6,
+        "full_name": "Otra Persona de Ejemplo",
+        "role": "administration"
+      },
+      "changes": [],
+      "reason": "Motivo de ejemplo",
+      "created_at": "2027-03-10T16:30:00Z"
+    },
+    {
+      "id": 15,
+      "action": "update",
+      "user": {
+        "id": 4,
+        "full_name": "Persona de Ejemplo",
+        "role": "professor"
+      },
+      "changes": [{ "field": "quantity", "from": "12.50", "to": "15.00" }],
+      "reason": null,
+      "created_at": "2027-03-09T14:05:00Z"
+    },
+    {
+      "id": 12,
+      "action": "create",
+      "user": {
+        "id": 4,
+        "full_name": "Persona de Ejemplo",
+        "role": "professor"
+      },
+      "changes": [
+        { "field": "production_date", "from": null, "to": "2027-03-08" },
+        {
+          "field": "product",
+          "from": null,
+          "to": { "id": 5, "name": "Producto de ejemplo" }
+        },
+        { "field": "section", "from": null, "to": { "id": 3, "name": "10-3" } },
+        { "field": "quantity", "from": null, "to": "12.50" },
+        {
+          "field": "unit",
+          "from": null,
+          "to": { "id": 1, "name": "Kilogramo" }
+        },
+        {
+          "field": "raw_materials",
+          "from": null,
+          "to": "Materia prima de ejemplo"
+        },
+        {
+          "field": "processed_by",
+          "from": null,
+          "to": { "id": 4, "name": "Persona de Ejemplo" }
+        }
+      ],
+      "reason": null,
+      "created_at": "2027-03-08T20:15:00Z"
+    }
+  ],
+  "meta": { "page": 1, "per_page": 50, "total": 3 }
+}
+```
 
 ## Lista de producciones
 
@@ -186,10 +369,11 @@ Todos son opcionales y se combinan. Uno vacío es igual a no mandarlo.
 | `date_to`          | Las de ese día hacia atrás, incluido                                  | «La fecha no es válida.»                      |
 | `product_id`       | Las de ese producto                                                   | «Elija un producto válido.»                   |
 | `section_id`       | Las de esa sección                                                    | «Elija una sección válida.»                   |
-| `status`           | Las que tienen ese estado: `registered` o `edited`                    | «Elija un estado válido.»                     |
+| `status`           | Las que tienen ese estado: `registered`, `edited` o `voided`          | «Elija un estado válido.»                     |
 | `person_id`        | Las que esa persona registró o procesó                                | «Elija una persona válida.»                   |
 | `page`, `per_page` | Lo mismo que en [Cuentas](cuentas.md#filtros), con los mismos valores | Los [mensajes de Cuentas](cuentas.md#errores) |
 
+- Con `status=edited` no salen las anuladas, aunque se hayan editado antes. Sin el filtro salen todas, también las anuladas.
 - Las fechas van en `YYYY-MM-DD`. Como filtro sirve cualquier día, también un sábado, un domingo o uno futuro.
 - `date_from` no puede ser posterior a `date_to`. Si lo es, 422 con «La fecha inicial no puede ser posterior a la final.» en `date_from`.
 - Un id es un número entero desde 1; con otro valor responde 422. Si tiene esa forma pero no existe, la lista sale vacía.
@@ -224,6 +408,9 @@ Respuesta 200:
       "registered_by": { "id": 4, "full_name": "Persona de Ejemplo" },
       "processed_by": { "id": 4, "full_name": "Persona de Ejemplo" },
       "status": "registered",
+      "voided_at": null,
+      "voided_by": null,
+      "void_reason": null,
       "can_edit": true,
       "created_at": "2027-03-08T20:15:00Z",
       "updated_at": "2027-03-08T20:15:00Z"
@@ -262,16 +449,16 @@ Los generales están en las [convenciones](convenciones.md#error), y los de sesi
 | HTTP | `code`              | Cuándo                                                                                                      |
 | ---- | ------------------- | ----------------------------------------------------------------------------------------------------------- |
 | 400  | `bad_request`       | El cuerpo no es un objeto JSON en `application/json`, o un `PATCH` no trae ningún campo que esa ruta acepte |
-| 403  | `forbidden`         | Un profesor edita una producción que registró otra persona                                                  |
+| 403  | `forbidden`         | Un profesor edita o anula una producción que registró otra persona                                          |
 | 404  | `not_found`         | No hay una producción con ese id, o no es un número                                                         |
+| 409  | `production_voided` | Se edita o se anula una [producción ya anulada](#una-producción-anulada-no-cambia)                          |
 | 422  | `validation_failed` | Un campo o un filtro no cumple las reglas                                                                   |
 
-Se revisan en este orden: sesión, 404, permiso sobre el registro, y 400 o 422. El permiso va después del 404 porque depende de quién registró la producción.
+Se revisan en este orden: sesión, 404, permiso sobre el registro, 409, y 400 o 422.
+
+- **El permiso va después del 404** porque depende de quién registró la producción.
+- **El 409 va antes que los datos,** al revés que en [Cuentas](cuentas.md#errores-comunes-a-todas-las-rutas), porque ningún dato corregido permitiría cambiar una producción anulada.
 
 ## Pendiente
 
-Todavía no están en la API:
-
-- Anular una producción.
-- Leer el historial de cambios.
-- Los meses cerrados: por ahora ninguna de estas rutas revisa si el mes está cerrado.
+Todavía no están en la API los meses cerrados: por ahora ninguna de estas rutas revisa si el mes está cerrado.
