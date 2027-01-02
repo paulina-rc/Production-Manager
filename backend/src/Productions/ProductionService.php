@@ -1,6 +1,6 @@
 <?php
 
-// Producciones: las lista, y las registra y edita con su historial si cumplen las reglas.
+// Producciones: las lista, y las registra, edita y anula con su historial si cumplen las reglas.
 
 declare(strict_types=1);
 
@@ -20,7 +20,7 @@ use Closure;
 /**
  * Las reglas y los mensajes están en docs/api/producciones.md. No revisa si hay
  * una sesión: eso le toca a la guardia, antes de llegar aquí. Quién puede editar
- * cada producción lo dice ProductionPolicy.
+ * o anular cada producción lo dice ProductionPolicy.
  */
 final class ProductionService
 {
@@ -154,6 +154,48 @@ final class ProductionService
     }
 
     /**
+     * No revisa si el producto, la sección o las personas están activos: anular
+     * no los cambia.
+     *
+     * @param array<string, mixed> $input Solo usa reason.
+     * @param User $actor Quien la anula.
+     * @throws ApiError 404 si no existe; 403 si $actor no la puede anular; 409 si
+     *     ya está anulada; 422 si el motivo no sirve.
+     */
+    public function void(int $id, array $input, User $actor): Production
+    {
+        return $this->connection->transaction(function () use ($id, $input, $actor): Production {
+            // Va primero para que, de dos pedidos simultáneos, el segundo espere
+            // aquí y encuentre la producción ya anulada.
+            $current = $this->productions->lock($id) ?? throw ApiError::notFound();
+            self::authorizeEdit($actor, $current['registered_by']);
+
+            // Va antes que el motivo: ninguno permitiría anularla otra vez.
+            if ($current['voided_at'] !== null) {
+                throw self::productionVoided();
+            }
+
+            $reason = ChangeReason::fromInput($input);
+            $now = ($this->clock)();
+            $this->productions->void($id, $actor->id, $reason, $now);
+            $this->changeLog->record($id, $actor, 'void', [], $now, $reason);
+
+            return $this->find($id);
+        });
+    }
+
+    private static function productionVoided(): ApiError
+    {
+        return ApiError::custom(
+            409,
+            'production_voided',
+            'Esta producción está anulada y ya no se puede cambiar.',
+        );
+    }
+
+    /**
+     * Anular pide el mismo permiso que editar.
+     *
      * @throws ApiError 403 si $actor no puede editar lo que registró esa persona.
      */
     private static function authorizeEdit(User $actor, int $registeredBy): void
@@ -168,8 +210,8 @@ final class ProductionService
      * comparan dos datos aunque llegue uno solo. Falta el que tiene un error,
      * porque no se sabe cuál va a ser.
      *
-     * @param array<string, int|string> $current La fila bloqueada.
-     * @return array<string, int|string> unit_id es la unidad que ya tenía.
+     * @param array<string, int|string|null> $current La fila bloqueada.
+     * @return array<string, int|string|null> unit_id es la unidad que ya tenía.
      */
     private static function finalValues(ProductionInput $data, array $current): array
     {
@@ -198,7 +240,7 @@ final class ProductionService
      * siguientes, y no se vería lo que guardó el pedido al que este esperó.
      *
      * @param array<string, int|string> $changes Los valores nuevos.
-     * @param array<string, int|string> $final Los que van a quedar, según
+     * @param array<string, int|string|null> $final Los que van a quedar, según
      *     finalValues(); al registrar, los mismos.
      * @return array{unit_id: int|null, allows_decimals: bool|null, section: Section|null, people: array<int, Person>}
      *     unit_id es la unidad que va a quedar, o null si no se sabe porque el
@@ -251,7 +293,7 @@ final class ProductionService
      * que van a quedar.
      *
      * @param array<string, int|string> $changes Lo que recibió lock().
-     * @param array<string, int|string> $final Lo que recibió lock().
+     * @param array<string, int|string|null> $final Lo que recibió lock().
      * @param array{unit_id: int|null, allows_decimals: bool|null, section: Section|null, people: array<int, Person>}
      *     $locked Lo que devuelve lock().
      * @throws ApiError 422 si hay algún error.
@@ -279,7 +321,7 @@ final class ProductionService
 
     /**
      * @param array<string, int|string> $changes
-     * @param array<string, int|string> $final
+     * @param array<string, int|string|null> $final
      */
     private static function sectionError(array $changes, array $final, ?Section $section): ?string
     {
@@ -299,7 +341,7 @@ final class ProductionService
     }
 
     /**
-     * @param array<string, int|string> $final
+     * @param array<string, int|string|null> $final
      * @param bool|null $allowsDecimals null si no se sabe la unidad.
      */
     private static function quantityError(array $final, ?bool $allowsDecimals): ?string

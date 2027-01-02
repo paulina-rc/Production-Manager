@@ -60,9 +60,9 @@ final class ProductionRepository
     }
 
     /**
-     * Lee las columnas que se pueden editar, la unidad y quién la registró, y
-     * bloquea la producción hasta que termine la transacción. No une las demás
-     * tablas porque FOR UPDATE también las bloquearía.
+     * Lee las columnas que se pueden editar, la unidad, quién la registró y
+     * cuándo se anuló, y bloquea la producción hasta que termine la transacción.
+     * No une las demás tablas porque FOR UPDATE también las bloquearía.
      *
      * @return array{
      *     production_date: string,
@@ -72,14 +72,15 @@ final class ProductionRepository
      *     unit_id: int,
      *     raw_materials: string,
      *     registered_by: int,
-     *     processed_by: int
+     *     processed_by: int,
+     *     voided_at: string|null
      * }|null null si no existe.
      */
     public function lock(int $id): ?array
     {
         return $this->connection->fetchOne(
             'SELECT production_date, product_id, section_id, quantity, unit_id, raw_materials, registered_by,
-                processed_by
+                processed_by, voided_at
             FROM productions WHERE id = ? FOR UPDATE',
             [$id],
         );
@@ -174,6 +175,22 @@ final class ProductionRepository
         $this->connection->execute(
             "UPDATE productions SET {$columns}, updated_at = ? WHERE id = ?",
             [...array_values($changes), gmdate('Y-m-d H:i:s', $now), $id],
+        );
+    }
+
+    /**
+     * No revisa si ya estaba anulada: eso le toca a ProductionService, con la
+     * producción bloqueada.
+     *
+     * @param int $now Hora actual en segundos.
+     */
+    public function void(int $id, int $voidedBy, string $reason, int $now): void
+    {
+        $date = gmdate('Y-m-d H:i:s', $now);
+
+        $this->connection->execute(
+            'UPDATE productions SET voided_at = ?, voided_by = ?, void_reason = ?, updated_at = ? WHERE id = ?',
+            [$date, $voidedBy, $reason, $date, $id],
         );
     }
 
