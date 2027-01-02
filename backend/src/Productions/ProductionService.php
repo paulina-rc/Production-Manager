@@ -76,12 +76,13 @@ final class ProductionService
      * Sirve para rechazar el pedido antes de leer sus datos. update() lo revisa
      * otra vez, con la producción ya bloqueada.
      *
-     * @throws ApiError 404 si no existe; 403 si $actor no la puede editar.
+     * @throws ApiError 404 si no existe; 403 si $actor no la puede editar; 409 si
+     *     está anulada.
      */
     public function findEditable(int $id, User $actor): Production
     {
         $production = $this->find($id);
-        self::authorizeEdit($actor, $production->registeredBy['id']);
+        self::assertCanChange($actor, $production->registeredBy['id'], $production->isVoided());
 
         return $production;
     }
@@ -113,8 +114,8 @@ final class ProductionService
      *     cambian; al menos uno.
      * @param User $actor Quien la edita.
      * @return Production La producción ya cambiada, o igual si nada cambió.
-     * @throws ApiError 404 si no existe; 403 si $actor no la puede editar; 400 si
-     *     no llegó ningún campo; 422 si algún dato no sirve.
+     * @throws ApiError 404 si no existe; 403 si $actor no la puede editar; 409 si
+     *     está anulada; 400 si no llegó ningún campo; 422 si algún dato no sirve.
      */
     public function update(int $id, array $input, User $actor): Production
     {
@@ -123,7 +124,7 @@ final class ProductionService
             // y parta de lo que esta guarde. No se traba con create(), que nunca
             // espera por una producción que ya existe.
             $current = $this->productions->lock($id) ?? throw ApiError::notFound();
-            self::authorizeEdit($actor, $current['registered_by']);
+            self::assertCanChange($actor, $current['registered_by'], $current['voided_at'] !== null);
 
             $now = ($this->clock)();
             $data = ProductionInput::forUpdate($input, $now);
@@ -168,12 +169,8 @@ final class ProductionService
             // Va primero para que, de dos pedidos simultáneos, el segundo espere
             // aquí y encuentre la producción ya anulada.
             $current = $this->productions->lock($id) ?? throw ApiError::notFound();
-            self::authorizeEdit($actor, $current['registered_by']);
-
             // Va antes que el motivo: ninguno permitiría anularla otra vez.
-            if ($current['voided_at'] !== null) {
-                throw self::productionVoided();
-            }
+            self::assertCanChange($actor, $current['registered_by'], $current['voided_at'] !== null);
 
             $reason = ChangeReason::fromInput($input);
             $now = ($this->clock)();
@@ -184,24 +181,25 @@ final class ProductionService
         });
     }
 
-    private static function productionVoided(): ApiError
-    {
-        return ApiError::custom(
-            409,
-            'production_voided',
-            'Esta producción está anulada y ya no se puede cambiar.',
-        );
-    }
-
     /**
-     * Anular pide el mismo permiso que editar.
+     * Lo que deben cumplir editar y anular, en el orden que dice
+     * docs/api/producciones.md.
      *
-     * @throws ApiError 403 si $actor no puede editar lo que registró esa persona.
+     * @throws ApiError 403 si $actor no puede cambiar lo que registró esa persona;
+     *     409 si la producción está anulada.
      */
-    private static function authorizeEdit(User $actor, int $registeredBy): void
+    private static function assertCanChange(User $actor, int $registeredBy, bool $isVoided): void
     {
         if (!ProductionPolicy::canEdit($actor, $registeredBy)) {
             throw ApiError::forbidden();
+        }
+
+        if ($isVoided) {
+            throw ApiError::custom(
+                409,
+                'production_voided',
+                'Esta producción está anulada y ya no se puede cambiar.',
+            );
         }
     }
 

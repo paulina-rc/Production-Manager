@@ -385,6 +385,54 @@ final class UpdateProductionTest extends TestCase
         self::assertSame([], self::$tables->changeLog());
     }
 
+    #[DataProvider('rolesThatCouldEditIt')]
+    public function testCannotEditAVoidedOne(Role $role): void
+    {
+        $id = $this->insertVoided();
+        $actor = $role === Role::Professor ? $this->professor : self::user($this->otherId, $role, 'Luis Vega');
+        $before = $this->saved($id);
+
+        self::assertApiError(409, [], fn () => self::service()->findEditable($id, $actor), 'production_voided');
+        // Un valor nuevo, el que ya tenía, uno que no sirve y ningún campo.
+        foreach ([['quantity' => '15'], ['quantity' => '12.50'], ['quantity' => 'x'], []] as $input) {
+            self::assertApiError(
+                409,
+                [],
+                fn () => self::service()->update($id, $input, $actor),
+                'production_voided',
+            );
+        }
+
+        self::assertSame($before, $this->saved($id));
+        self::assertSame([], self::$tables->changeLog());
+    }
+
+    /**
+     * @return array<string, array{Role}>
+     */
+    public static function rolesThatCouldEditIt(): array
+    {
+        return ['who registered it' => [Role::Professor], 'admin' => [Role::Admin]];
+    }
+
+    public function testPermissionGoesBeforeVoided(): void
+    {
+        $id = $this->insertVoided();
+        $actor = self::user($this->otherId, Role::Professor, 'Luis Vega');
+        $before = $this->saved($id);
+
+        self::assertApiError(403, [], fn () => self::service()->findEditable($id, $actor), 'forbidden');
+        self::assertApiError(
+            403,
+            [],
+            fn () => self::service()->update($id, ['quantity' => '15'], $actor),
+            'forbidden',
+        );
+
+        self::assertSame($before, $this->saved($id));
+        self::assertSame([], self::$tables->changeLog());
+    }
+
     public function testMissingProductionGoesFirst(): void
     {
         self::assertApiError(404, [], fn () => self::service()->findEditable(999, $this->professor));
@@ -446,13 +494,19 @@ final class UpdateProductionTest extends TestCase
     /**
      * @param array<string, string> $fields
      * @param callable(): mixed $action
+     * @param string|null $code null si no se revisa.
      */
-    private static function assertApiError(int $status, array $fields, callable $action): void
-    {
+    private static function assertApiError(
+        int $status,
+        array $fields,
+        callable $action,
+        ?string $code = null,
+    ): void {
         try {
             $action();
         } catch (ApiError $error) {
             self::assertSame($status, $error->status());
+            self::assertSame($code ?? $error->errorCode(), $error->errorCode());
             // Sin exigir el orden: en JSON no significa nada.
             self::assertEquals($fields, $error->fields());
 
@@ -487,6 +541,18 @@ final class UpdateProductionTest extends TestCase
             'registered_by' => $this->professor->id,
             'processed_by' => $this->professor->id,
             ...$values,
+        ]);
+    }
+
+    /**
+     * La registró el profesor y la anuló otra persona.
+     */
+    private function insertVoided(): int
+    {
+        return $this->insertProduction([
+            'voided_at' => ProductionTables::CREATED_AT,
+            'voided_by' => $this->otherId,
+            'void_reason' => 'Motivo de ejemplo',
         ]);
     }
 
