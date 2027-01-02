@@ -91,6 +91,7 @@ Migraciones aplicadas:
   0006_insert_initial_units.sql
   0007_create_productions.sql
   0008_create_change_log.sql
+  0009_add_void_fields_to_productions.sql
 ```
 
 La `0006` carga las unidades iniciales: kilogramo, gramo, litro y unidad.

@@ -20,6 +20,7 @@ final class ProductionTables
     private const MIGRATIONS = [
         __DIR__ . '/../../migrations/0007_create_productions.sql',
         __DIR__ . '/../../migrations/0008_create_change_log.sql',
+        __DIR__ . '/../../migrations/0009_add_void_fields_to_productions.sql',
     ];
 
     public function __construct(private readonly Connection $connection)

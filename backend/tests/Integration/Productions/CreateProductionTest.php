@@ -101,6 +101,9 @@ final class CreateProductionTest extends TestCase
                 'processed_by' => $this->actor->id,
                 'created_at' => self::NOW_TEXT,
                 'updated_at' => self::NOW_TEXT,
+                'voided_at' => null,
+                'voided_by' => null,
+                'void_reason' => null,
             ]],
             self::$tables->productions(),
         );
