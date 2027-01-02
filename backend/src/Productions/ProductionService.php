@@ -1,6 +1,6 @@
 <?php
 
-// Producciones: las lista, y las registra, edita y anula con su historial si cumplen las reglas.
+// Producciones: las lista, lee su historial, y las registra, edita y anula si cumplen las reglas.
 
 declare(strict_types=1);
 
@@ -13,6 +13,7 @@ use App\Catalogs\SectionRepository;
 use App\Catalogs\UnitRepository;
 use App\Database\Connection;
 use App\Http\ApiError;
+use App\Http\ListFilters;
 use App\People\Person;
 use App\People\PersonRepository;
 use Closure;
@@ -73,11 +74,12 @@ final class ProductionService
     }
 
     /**
-     * Sirve para rechazar el pedido antes de leer sus datos. update() lo revisa
-     * otra vez, con la producción ya bloqueada.
+     * Sirve para rechazar el pedido antes de leer sus datos, al editar y al
+     * anular. update() y void() lo revisan otra vez, con la producción ya
+     * bloqueada.
      *
-     * @throws ApiError 404 si no existe; 403 si $actor no la puede editar; 409 si
-     *     está anulada.
+     * @throws ApiError 404 si no existe; 403 si $actor no la puede editar ni
+     *     anular; 409 si está anulada.
      */
     public function findEditable(int $id, User $actor): Production
     {
@@ -85,6 +87,21 @@ final class ProductionService
         self::assertCanChange($actor, $production->registeredBy['id'], $production->isVoided());
 
         return $production;
+    }
+
+    /**
+     * También sirve para una producción anulada. Recibe la página como viene en
+     * la dirección.
+     *
+     * @return array{changes: list<Change>, page: int, per_page: int, total: int}
+     * @throws ApiError 404 si la producción no existe; 422 si la página no sirve.
+     */
+    public function history(int $id, ?string $page = null, ?string $perPage = null): array
+    {
+        $this->find($id);
+        $valid = ListFilters::fromQuery([], $page, $perPage, []);
+
+        return [...$this->changeLog->list($id, $valid), 'page' => $valid->page, 'per_page' => $valid->perPage];
     }
 
     /**
