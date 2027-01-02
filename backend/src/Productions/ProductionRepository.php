@@ -13,8 +13,14 @@ use DateTimeZone;
 final class ProductionRepository
 {
     /**
-     * El estado no se guarda: una edición en el historial es lo que lo cambia.
-     * Está una sola vez para que el filtro y lo que se muestra no se contradigan.
+     * El estado no se guarda: sale de esta condición y de IS_EDITED. Cada una
+     * está una sola vez para que el filtro y lo que se muestra no se contradigan.
+     */
+    private const IS_VOIDED = 'productions.voided_at IS NOT NULL';
+
+    /**
+     * Tiene al menos una edición en el historial. También se cumple en una
+     * anulada que antes se editó, así que IS_VOIDED se revisa primero.
      */
     private const IS_EDITED = "EXISTS (
                 SELECT 1 FROM change_log
@@ -23,19 +29,24 @@ final class ProductionRepository
 
     private const SELECT = 'SELECT productions.id, productions.production_date, productions.quantity,
             productions.raw_materials, productions.created_at, productions.updated_at,
+            productions.voided_at, productions.void_reason,
             products.id AS product_id, products.name AS product_name,
             sections.id AS section_id, sections.name AS section_name, sections.school_year,
             units.id AS unit_id, units.name AS unit_name, units.symbol AS unit_symbol,
             units.allows_decimals AS unit_allows_decimals,
             registrar.id AS registrar_id, registrar.full_name AS registrar_name,
             processor.id AS processor_id, processor.full_name AS processor_name,
-            CASE WHEN ' . self::IS_EDITED . " THEN 'edited' ELSE 'registered' END AS status
+            voider.id AS voider_id, voider.full_name AS voider_name,
+            CASE WHEN ' . self::IS_VOIDED . " THEN 'voided'
+                WHEN " . self::IS_EDITED . " THEN 'edited'
+                ELSE 'registered' END AS status
         FROM productions
         JOIN products ON products.id = productions.product_id
         JOIN sections ON sections.id = productions.section_id
         JOIN units ON units.id = productions.unit_id
         JOIN users AS registrar ON registrar.id = productions.registered_by
-        JOIN users AS processor ON processor.id = productions.processed_by";
+        JOIN users AS processor ON processor.id = productions.processed_by
+        LEFT JOIN users AS voider ON voider.id = productions.voided_by";
 
     public function __construct(private readonly Connection $connection)
     {
@@ -189,7 +200,7 @@ final class ProductionRepository
         }
 
         if ($filters->status !== null) {
-            $conditions[] = ($filters->status === 'edited' ? '' : 'NOT ') . self::IS_EDITED;
+            $conditions[] = self::statusCondition($filters->status);
         }
 
         if ($filters->personId !== null) {
@@ -198,6 +209,16 @@ final class ProductionRepository
         }
 
         return [$conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions), $params];
+    }
+
+    private static function statusCondition(string $status): string
+    {
+        // Sin default: un estado nuevo falla hasta que se decida cómo se filtra.
+        return match ($status) {
+            'registered' => 'NOT (' . self::IS_VOIDED . ') AND NOT ' . self::IS_EDITED,
+            'edited' => 'NOT (' . self::IS_VOIDED . ') AND ' . self::IS_EDITED,
+            'voided' => self::IS_VOIDED,
+        };
     }
 
     /**
@@ -229,6 +250,11 @@ final class ProductionRepository
             registeredBy: ['id' => $row['registrar_id'], 'full_name' => $row['registrar_name']],
             processedBy: ['id' => $row['processor_id'], 'full_name' => $row['processor_name']],
             status: $row['status'],
+            voidedAt: $row['voided_at'] === null ? null : new DateTimeImmutable($row['voided_at'], $utc),
+            voidedBy: $row['voider_id'] === null
+                ? null
+                : ['id' => $row['voider_id'], 'full_name' => $row['voider_name']],
+            voidReason: $row['void_reason'],
             createdAt: new DateTimeImmutable($row['created_at'], $utc),
             updatedAt: new DateTimeImmutable($row['updated_at'], $utc),
         );

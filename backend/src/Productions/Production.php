@@ -24,7 +24,10 @@ final readonly class Production
      * @param array{id: int, name: string, symbol: string, allows_decimals: bool} $unit
      * @param array{id: int, full_name: string} $registeredBy
      * @param array{id: int, full_name: string} $processedBy
-     * @param string $status registered o edited.
+     * @param string $status registered, edited o voided.
+     * @param DateTimeImmutable|null $voidedAt En UTC; null si no está anulada,
+     *     igual que los dos siguientes.
+     * @param array{id: int, full_name: string}|null $voidedBy
      * @param DateTimeImmutable $createdAt En UTC.
      * @param DateTimeImmutable $updatedAt En UTC.
      */
@@ -40,8 +43,16 @@ final readonly class Production
         public array $registeredBy,
         public array $processedBy,
         public string $status,
+        public ?DateTimeImmutable $voidedAt,
+        public ?array $voidedBy,
+        public ?string $voidReason,
         public DateTimeImmutable $createdAt,
         public DateTimeImmutable $updatedAt,
     ) {
+    }
+
+    public function isVoided(): bool
+    {
+        return $this->voidedAt !== null;
     }
 }

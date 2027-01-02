@@ -82,7 +82,7 @@ final class ProductionController
      * Nombra cada campo: uno que se agregue a Production no sale por su cuenta.
      *
      * @param User $user Quien pregunta: de esa persona depende can_edit.
-     * @return array<string, array<string, bool|int|string>|bool|int|string>
+     * @return array<string, array<string, bool|int|string>|bool|int|string|null>
      */
     private static function production(Production $production, User $user): array
     {
@@ -110,7 +110,12 @@ final class ProductionController
             'registered_by' => self::person($production->registeredBy),
             'processed_by' => self::person($production->processedBy),
             'status' => $production->status,
-            'can_edit' => ProductionPolicy::canEdit($user, $production->registeredBy['id']),
+            'voided_at' => ApiTime::format($production->voidedAt),
+            'voided_by' => $production->voidedBy === null ? null : self::person($production->voidedBy),
+            'void_reason' => $production->voidReason,
+            // La anulación es definitiva: ni Admin la puede cambiar.
+            'can_edit' => !$production->isVoided()
+                && ProductionPolicy::canEdit($user, $production->registeredBy['id']),
             'created_at' => ApiTime::format($production->createdAt),
             'updated_at' => ApiTime::format($production->updatedAt),
         ];

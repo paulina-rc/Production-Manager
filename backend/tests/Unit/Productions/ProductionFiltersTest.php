@@ -105,6 +105,7 @@ final class ProductionFiltersTest extends TestCase
     {
         return [
             'registered' => [['status' => 'registered'], 'status', 'registered'],
+            'voided' => [['status' => 'voided'], 'status', 'voided'],
             'only one day' => [['date_from' => '2027-03-08', 'date_to' => '2027-03-08'], 'dateFrom', '2027-03-08'],
             'only the last day' => [['date_to' => '2027-03-08'], 'dateTo', '2027-03-08'],
             // Tiene la forma de un id, así que no es un error.
@@ -154,7 +155,7 @@ final class ProductionFiltersTest extends TestCase
                 ['date_from' => '2027-13-01', 'date_to' => '2027-03-08'],
                 ['date_from' => self::BAD_DATE],
             ],
-            'other status' => [['status' => 'voided'], self::BAD_STATUS],
+            'other status' => [['status' => 'deleted'], self::BAD_STATUS],
             'status in other case' => [['status' => 'Edited'], self::BAD_STATUS],
             'everything' => [
                 [

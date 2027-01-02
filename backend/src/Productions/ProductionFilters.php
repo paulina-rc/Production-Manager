@@ -14,7 +14,7 @@ use App\Http\ListFilters;
  */
 final readonly class ProductionFilters
 {
-    private const STATUSES = ['registered', 'edited'];
+    private const STATUSES = ['registered', 'edited', 'voided'];
 
     /**
      * Un filtro en null no se aplica.

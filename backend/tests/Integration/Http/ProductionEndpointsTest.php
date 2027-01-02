@@ -16,6 +16,7 @@ use App\Tests\Support\ProductionTables;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\TestWith;
 
 /**
  * Los cuerpos se comparan con assertSame, que también revisa los tipos, el orden
@@ -87,6 +88,9 @@ final class ProductionEndpointsTest extends CatalogApiTestCase
             'registered_by' => ['id' => $this->professorId, 'full_name' => 'Ana Mora'],
             'processed_by' => ['id' => $this->adminId, 'full_name' => 'Luisa Vega'],
             'status' => 'registered',
+            'voided_at' => null,
+            'voided_by' => null,
+            'void_reason' => null,
             'can_edit' => true,
             'created_at' => $createdAt,
             'updated_at' => $createdAt,
@@ -206,6 +210,40 @@ final class ProductionEndpointsTest extends CatalogApiTestCase
             'administration' => ['administration', [true, true]],
             'professor' => ['professor', [false, true]],
         ];
+    }
+
+    /**
+     * La registró quien pregunta: si no estuviera anulada, los tres roles
+     * podrían editarla.
+     */
+    #[TestWith(['admin'])]
+    #[TestWith(['administration'])]
+    #[TestWith(['professor'])]
+    public function testNobodyCanEditAVoidedProduction(string $role): void
+    {
+        $userId = self::$tables->insertUser(['email' => 'rol@example.com', 'role' => $role]);
+        $id = $this->insertProduction([
+            'registered_by' => $userId,
+            'voided_at' => '2026-12-02 16:30:00',
+            'voided_by' => $this->adminId,
+            'void_reason' => 'Motivo de ejemplo',
+        ]);
+        // Sin anular, para comprobar que el filtro llega.
+        $this->insertProduction(['registered_by' => $userId]);
+        $client = $this->client();
+        $client->logIn('rol@example.com');
+
+        $shown = ApiClient::json($client->request('GET', self::PATH . "/{$id}"))['data'];
+
+        self::assertSame('voided', $shown['status']);
+        self::assertSame('2026-12-02T16:30:00Z', $shown['voided_at']);
+        self::assertSame(['id' => $this->adminId, 'full_name' => 'Luisa Vega'], $shown['voided_by']);
+        self::assertSame('Motivo de ejemplo', $shown['void_reason']);
+        self::assertFalse($shown['can_edit']);
+        self::assertBody(
+            ['data' => [$shown], 'meta' => ['page' => 1, 'per_page' => 50, 'total' => 1]],
+            self::list($client, ['status' => 'voided']),
+        );
     }
 
     /**
