@@ -27,7 +27,9 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 final class ProductionPermissionsTest extends CatalogApiTestCase
 {
     private const PATH = '/api/productions';
+    private const REASON = ['reason' => 'Motivo de ejemplo'];
     private const MALFORMED = 'El JSON del pedido está mal formado.';
+    private const VOIDED = 'Esta producción está anulada y ya no se puede cambiar.';
     private const CSRF_INVALID = 'No se pudo verificar el pedido. Recargue la página e intente de nuevo.';
 
     private static ProductionTables $productions;
@@ -69,7 +71,8 @@ final class ProductionPermissionsTest extends CatalogApiTestCase
         foreach ($this->routes($this->insertProduction($userId)) as [$method, $path, $body]) {
             $response = $client->request($method, $path, $body, $token);
 
-            self::assertStatus($method === 'POST' ? 201 : 200, $response, "{$method} {$path}");
+            $status = $method === 'POST' && $path === self::PATH ? 201 : 200;
+            self::assertStatus($status, $response, "{$method} {$path}");
         }
     }
 
@@ -103,7 +106,27 @@ final class ProductionPermissionsTest extends CatalogApiTestCase
         }
     }
 
+    #[DataProvider('editors')]
+    public function testVoidingTheOneOfAnotherPerson(string $role, int $status): void
+    {
+        self::$tables->insertUser(['role' => $role]);
+        $client = $this->client();
+        $token = $client->logIn();
+        $before = self::saved();
+
+        $response = $client->request('POST', self::PATH . "/{$this->id}/void", self::REASON, $token);
+
+        self::assertStatus($status, $response, $role);
+
+        if ($status === 403) {
+            self::assertError(403, 'forbidden', self::FORBIDDEN, $response);
+            self::assertSame($before, self::saved());
+        }
+    }
+
     /**
+     * Quien puede editar la de otra persona también la puede anular.
+     *
      * @return array<string, array{string, int}>
      */
     public static function editors(): array
@@ -169,7 +192,8 @@ final class ProductionPermissionsTest extends CatalogApiTestCase
     }
 
     /**
-     * Primero 404, después 403 y al final 400 o 422.
+     * Primero 404, después 403 y al final 400 o 422. El 409 está en
+     * testVoidedProductionIsAConflict().
      */
     public function testOrderOfTheChecks(): void
     {
@@ -199,6 +223,56 @@ final class ProductionPermissionsTest extends CatalogApiTestCase
         self::assertSame($before, self::saved());
     }
 
+    public function testOrderOfTheChecksWhenVoiding(): void
+    {
+        $ownId = $this->insertProduction(self::$tables->insertUser());
+        $client = $this->client();
+        $token = $client->logIn();
+        $before = self::saved();
+        $send = static fn (int $id, string $body): Response
+            => self::sendBody($client, 'POST', self::PATH . "/{$id}/void", $body, $token);
+
+        foreach (['{mal', '{}'] as $body) {
+            self::assertError(404, 'not_found', self::NOT_FOUND, $send(999, $body));
+            self::assertError(403, 'forbidden', self::FORBIDDEN, $send($this->id, $body));
+        }
+
+        self::assertError(400, 'bad_request', self::MALFORMED, $send($ownId, '{mal'));
+        self::assertError(422, 'validation_failed', self::INVALID_DATA, $send($ownId, '{}'), [
+            'reason' => 'Escriba el motivo.',
+        ]);
+        self::assertSame($before, self::saved());
+    }
+
+    /**
+     * Va después del 403 y antes que los datos, al editar y al anular.
+     */
+    public function testVoidedProductionIsAConflict(): void
+    {
+        $void = [
+            'voided_at' => ProductionTables::CREATED_AT,
+            'voided_by' => $this->adminId,
+            'void_reason' => 'Motivo de ejemplo',
+        ];
+        $ownId = $this->insertProduction(self::$tables->insertUser(), $void);
+        $othersId = $this->insertProduction($this->adminId, $void);
+        $client = $this->client();
+        $token = $client->logIn();
+        $before = self::saved();
+
+        foreach (['PATCH' => '', 'POST' => '/void'] as $method => $suffix) {
+            foreach (['{mal', '{}', '{"quantity":"15","reason":"Otro motivo"}'] as $body) {
+                $send = static fn (int $id): Response
+                    => self::sendBody($client, $method, self::PATH . "/{$id}{$suffix}", $body, $token);
+
+                self::assertError(403, 'forbidden', self::FORBIDDEN, $send($othersId));
+                self::assertError(409, 'production_voided', self::VOIDED, $send($ownId));
+            }
+        }
+
+        self::assertSame($before, self::saved());
+    }
+
     public function testMissingIdIsNotFound(): void
     {
         $client = $this->client();
@@ -207,11 +281,18 @@ final class ProductionPermissionsTest extends CatalogApiTestCase
 
         // El último no cabe en un entero de PHP.
         foreach (['999', 'abc', '99999999999999999999'] as $id) {
-            foreach (['GET' => null, 'PATCH' => ['quantity' => '15']] as $method => $body) {
+            $requests = [
+                ['GET', '', null],
+                ['PATCH', '', ['quantity' => '15']],
+                ['POST', '/void', self::REASON],
+                ['GET', '/history', null],
+            ];
+
+            foreach ($requests as [$method, $suffix, $body]) {
                 // Con abc se responde sin abrir la sesión, y ApiClient lo toma
                 // como que la cookie se borró.
                 $client->sessionId = $sessionId;
-                $response = $client->request($method, self::PATH . "/{$id}", $body, $token);
+                $response = $client->request($method, self::PATH . "/{$id}{$suffix}", $body, $token);
 
                 self::assertError(404, 'not_found', self::NOT_FOUND, $response);
             }
@@ -224,14 +305,22 @@ final class ProductionPermissionsTest extends CatalogApiTestCase
         $token = $client->logIn(self::ADMIN_EMAIL);
         $sessionId = $client->sessionId;
         $before = self::saved();
-        $allowed = [self::PATH => 'GET, POST', self::PATH . "/{$this->id}" => 'GET, PATCH'];
+        $one = self::PATH . "/{$this->id}";
+        $allowed = [
+            self::PATH => 'GET, POST',
+            $one => 'GET, PATCH',
+            "{$one}/void" => 'POST',
+            "{$one}/history" => 'GET',
+        ];
 
         foreach ($allowed as $path => $methods) {
-            foreach (['DELETE', 'PUT'] as $method) {
+            $others = array_diff(['GET', 'POST', 'PATCH', 'PUT', 'DELETE'], explode(', ', $methods));
+
+            foreach ($others as $method) {
                 // El 405 sale sin abrir la sesión, y ApiClient lo toma como que
                 // la cookie se borró.
                 $client->sessionId = $sessionId;
-                $response = $client->request($method, $path, ['quantity' => '15'], $token);
+                $response = $client->request($method, $path, ['quantity' => '15', ...self::REASON], $token);
 
                 self::assertError(405, 'method_not_allowed', 'Esta acción no está disponible.', $response);
                 self::assertSame($methods, $response->headers()['Allow'] ?? null);
@@ -242,7 +331,8 @@ final class ProductionPermissionsTest extends CatalogApiTestCase
     }
 
     /**
-     * Las cuatro rutas.
+     * Las seis rutas. Anular va después de editar, porque una anulada no se
+     * edita.
      *
      * @return list<array{string, string, array<string, mixed>|null}>
      */
@@ -263,10 +353,15 @@ final class ProductionPermissionsTest extends CatalogApiTestCase
             ['POST', self::PATH, $production],
             ['GET', self::PATH . "/{$id}", null],
             ['PATCH', self::PATH . "/{$id}", ['quantity' => '15']],
+            ['POST', self::PATH . "/{$id}/void", self::REASON],
+            ['GET', self::PATH . "/{$id}/history", null],
         ];
     }
 
-    private function insertProduction(int $registeredBy): int
+    /**
+     * @param array<string, int|string> $values Las columnas que se agregan.
+     */
+    private function insertProduction(int $registeredBy, array $values = []): int
     {
         return self::$productions->insertProduction([
             'production_date' => '2026-12-01',
@@ -275,6 +370,7 @@ final class ProductionPermissionsTest extends CatalogApiTestCase
             'unit_id' => $this->unitId,
             'registered_by' => $registeredBy,
             'processed_by' => $this->adminId,
+            ...$values,
         ]);
     }
 

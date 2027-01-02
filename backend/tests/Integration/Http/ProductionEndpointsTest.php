@@ -62,16 +62,8 @@ final class ProductionEndpointsTest extends CatalogApiTestCase
     {
         $client = $this->client();
         $token = $client->logIn();
-        $input = [
-            'production_date' => self::DATE,
-            'product_id' => $this->productId,
-            'section_id' => $this->sectionId,
-            'quantity' => '12.5',
-            'raw_materials' => 'Materia prima de ejemplo',
-            'processed_by' => $this->adminId,
-        ];
 
-        $response = $client->request('POST', self::PATH, $input, $token);
+        $response = $client->request('POST', self::PATH, $this->newProduction(), $token);
 
         self::assertSame(201, $response->status(), $response->body());
         ['created_at' => $createdAt] = ApiClient::json($response)['data'];
@@ -110,6 +102,104 @@ final class ProductionEndpointsTest extends CatalogApiTestCase
             ['data' => [$edited], 'meta' => ['page' => 1, 'per_page' => 50, 'total' => 1]],
             self::list($client),
         );
+    }
+
+    public function testVoidAndHistory(): void
+    {
+        $professor = $this->client();
+        $token = $professor->logIn();
+        $admin = $this->client();
+        $adminToken = $admin->logIn(self::ADMIN_EMAIL);
+        $created = ApiClient::json($professor->request('POST', self::PATH, $this->newProduction(), $token))['data'];
+        $edited = ApiClient::json(
+            $professor->request('PATCH', self::PATH . '/1', ['quantity' => '15'], $token),
+        )['data'];
+
+        $response = $admin->request('POST', self::PATH . '/1/void', ['reason' => ' Motivo de ejemplo '], $adminToken);
+
+        self::assertSame(200, $response->status(), $response->body());
+        ['voided_at' => $voidedAt] = ApiClient::json($response)['data'];
+        self::assertMatchesRegularExpression(self::TIME, $voidedAt);
+        $voided = [
+            ...$edited,
+            'status' => 'voided',
+            'voided_at' => $voidedAt,
+            'voided_by' => ['id' => $this->adminId, 'full_name' => 'Luisa Vega'],
+            'void_reason' => 'Motivo de ejemplo',
+            'can_edit' => false,
+            'updated_at' => $voidedAt,
+        ];
+        self::assertBody(['data' => $voided], $response);
+        self::assertBody(['data' => $voided], $admin->request('GET', self::PATH . '/1'));
+
+        $response = $professor->request('GET', self::PATH . '/1/history');
+
+        self::assertSame(200, $response->status(), $response->body());
+        $user = ['id' => $this->professorId, 'full_name' => 'Ana Mora', 'role' => 'professor'];
+        $product = ['id' => $this->productId, 'name' => 'Producto de ejemplo'];
+        $processor = ['id' => $this->adminId, 'name' => 'Luisa Vega'];
+        self::assertBody(
+            [
+                'data' => [
+                    [
+                        'id' => 3,
+                        'action' => 'void',
+                        'user' => ['id' => $this->adminId, 'full_name' => 'Luisa Vega', 'role' => 'admin'],
+                        'changes' => [],
+                        'reason' => 'Motivo de ejemplo',
+                        'created_at' => $voidedAt,
+                    ],
+                    [
+                        'id' => 2,
+                        'action' => 'update',
+                        'user' => $user,
+                        'changes' => [['field' => 'quantity', 'from' => '12.50', 'to' => '15.00']],
+                        'reason' => null,
+                        'created_at' => $edited['updated_at'],
+                    ],
+                    [
+                        'id' => 1,
+                        'action' => 'create',
+                        'user' => $user,
+                        'changes' => [
+                            ['field' => 'production_date', 'from' => null, 'to' => self::DATE],
+                            ['field' => 'product', 'from' => null, 'to' => $product],
+                            ['field' => 'section', 'from' => null, 'to' => ['id' => $this->sectionId, 'name' => '10-3']],
+                            ['field' => 'quantity', 'from' => null, 'to' => '12.50'],
+                            ['field' => 'unit', 'from' => null, 'to' => ['id' => $this->unitId, 'name' => 'Kilogramo']],
+                            ['field' => 'raw_materials', 'from' => null, 'to' => 'Materia prima de ejemplo'],
+                            ['field' => 'processed_by', 'from' => null, 'to' => $processor],
+                        ],
+                        'reason' => null,
+                        'created_at' => $created['created_at'],
+                    ],
+                ],
+                'meta' => ['page' => 1, 'per_page' => 50, 'total' => 3],
+            ],
+            $response,
+        );
+    }
+
+    public function testHistoryPages(): void
+    {
+        $id = $this->insertProduction();
+        self::$productions->insertChange($id, $this->adminId, 'create');
+        self::$productions->insertChange($id, $this->adminId, 'update');
+        $client = $this->client();
+        $client->logIn();
+        $path = self::PATH . "/{$id}/history";
+
+        $body = ApiClient::json(self::list($client, ['page' => '2', 'per_page' => '1'], $path));
+
+        self::assertSame(['create'], array_column($body['data'], 'action'));
+        self::assertSame(['page' => 2, 'per_page' => 1, 'total' => 2], $body['meta']);
+
+        $response = self::list($client, ['page' => '0', 'per_page' => '101'], $path);
+
+        self::assertError(422, 'validation_failed', self::INVALID_DATA, $response, [
+            'page' => 'La página debe ser un número desde 1.',
+            'per_page' => 'Use un número de 1 a 100.',
+        ]);
     }
 
     /**
@@ -247,6 +337,21 @@ final class ProductionEndpointsTest extends CatalogApiTestCase
     }
 
     /**
+     * @return array<string, int|string> Los datos para registrar una.
+     */
+    private function newProduction(): array
+    {
+        return [
+            'production_date' => self::DATE,
+            'product_id' => $this->productId,
+            'section_id' => $this->sectionId,
+            'quantity' => '12.5',
+            'raw_materials' => 'Materia prima de ejemplo',
+            'processed_by' => $this->adminId,
+        ];
+    }
+
+    /**
      * Crea una producción que registró y procesó Admin.
      *
      * @param array<string, int|string> $values Las columnas que deben ser
@@ -268,9 +373,9 @@ final class ProductionEndpointsTest extends CatalogApiTestCase
     /**
      * @param array<string, string> $query
      */
-    private static function list(ApiClient $client, array $query = []): Response
+    private static function list(ApiClient $client, array $query = [], string $path = self::PATH): Response
     {
-        return $client->send(Request::create('GET', self::PATH, $query, '', [], ApiClient::IP));
+        return $client->send(Request::create('GET', $path, $query, '', [], ApiClient::IP));
     }
 
     /**
