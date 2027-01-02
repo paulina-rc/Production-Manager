@@ -72,17 +72,17 @@ Una lista sin resultados responde 200 con `data` vacío (`[]`), no 404.
 
 ### Error
 
-| HTTP | `code`               | Cuándo se usa                                                                                                                  |
-| ---- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| 400  | `bad_request`        | El pedido no se puede leer, por ejemplo, porque el JSON está mal formado                                                       |
-| 401  | `unauthenticated`    | No hay una sesión válida                                                                                                       |
-| 403  | `forbidden`          | Hay sesión, pero la persona no tiene [permiso](../permisos.md) para esa acción                                                 |
-| 404  | `not_found`          | La ruta o el registro no existe                                                                                                |
-| 405  | `method_not_allowed` | La ruta existe, pero no acepta ese método; el encabezado `Allow` dice cuáles acepta                                            |
-| 409  | `conflict`           | Los datos son válidos, pero chocan con el estado actual, por ejemplo, si el cambio deja el sistema sin un administrador activo |
-| 422  | `validation_failed`  | El JSON se lee bien, pero uno o más campos no cumplen las reglas; lleva `fields`                                               |
-| 429  | `too_many_requests`  | Hubo demasiados intentos fallidos de ingreso                                                                                   |
-| 500  | `internal_error`     | Falló algo en el servidor                                                                                                      |
+| HTTP | `code`               | Cuándo se usa                                                                                               |
+| ---- | -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| 400  | `bad_request`        | El pedido no se puede leer, por ejemplo, porque el JSON está mal formado                                    |
+| 401  | `unauthenticated`    | No hay una sesión válida                                                                                    |
+| 403  | `forbidden`          | Hay sesión, pero la persona no tiene [permiso](../permisos.md) para esa acción                              |
+| 404  | `not_found`          | La ruta o el registro no existe                                                                             |
+| 405  | `method_not_allowed` | La ruta existe, pero no acepta ese método; el encabezado `Allow` dice cuáles acepta                         |
+| 409  | `conflict`           | El pedido choca con el estado actual, por ejemplo, si el cambio deja el sistema sin un administrador activo |
+| 422  | `validation_failed`  | El JSON se lee bien, pero uno o más campos no cumplen las reglas; lleva `fields`                            |
+| 429  | `too_many_requests`  | Hubo demasiados intentos fallidos de ingreso                                                                |
+| 500  | `internal_error`     | Falló algo en el servidor                                                                                   |
 
 Estos nueve códigos base no cambian. Un módulo puede sumar códigos propios con el mismo estado HTTP, como `month_closed` o `csrf_invalid`, los dos con 403, y los documenta en su archivo de `docs/api/`.
 
