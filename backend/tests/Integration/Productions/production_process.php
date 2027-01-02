@@ -1,9 +1,9 @@
 <?php
 
-// Registra o edita una producción, o edita una unidad, desde otro proceso, para
-// probar dos pedidos a la vez.
+// Registra, edita o anula una producción, o edita una unidad, desde otro proceso,
+// para probar dos pedidos a la vez.
 //
-// Lo inicia ProductionConcurrencyTest.php con la acción, el id de lo que se edita
+// Lo inicia ProductionConcurrencyTest.php con la acción, el id de lo que se cambia
 // (0 al registrar), el id de quien hace el pedido, la hora en segundos y los datos
 // en JSON. Escribe el id de su conexión y, al terminar, el resultado: el estado,
 // el código y los campos con error.
@@ -33,6 +33,7 @@ try {
     match ($action) {
         'create_production' => (new ProductionService($connection, $clock))->create($input, $actor),
         'update_production' => (new ProductionService($connection, $clock))->update((int) $id, $input, $actor),
+        'void_production' => (new ProductionService($connection, $clock))->void((int) $id, $input, $actor),
         'update_unit' => (new UnitService($connection, $clock))->update((int) $id, $input),
     };
     echo 'saved';

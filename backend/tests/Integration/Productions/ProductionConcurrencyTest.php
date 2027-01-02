@@ -1,6 +1,6 @@
 <?php
 
-// Comprueba que registrar y editar una producción cumpla las reglas aunque otro
+// Comprueba que registrar, editar y anular una producción cumpla las reglas aunque otro
 // pedido cambie la misma producción, su unidad o su producto a la vez.
 //
 // Necesita una base de pruebas: ver tests/Support/TestDatabase.php. Su usuario
@@ -114,19 +114,8 @@ final class ProductionConcurrencyTest extends TestCase
 
     public function testTwoEditsOfTheSameProduction(): void
     {
-        $id = self::$tables->insertProduction([
-            'product_id' => $this->productId,
-            'section_id' => $this->sectionId,
-            'unit_id' => $this->unitId,
-            'registered_by' => $this->userId,
-            'processed_by' => $this->userId,
-        ]);
-        // update() pide la hora con la producción ya bloqueada.
-        $service = new ProductionService(self::$connection, function () use ($id): int {
-            $this->startSecond('update_production', $id, ['quantity' => '20']);
-
-            return self::NOW;
-        });
+        $id = $this->insertProduction();
+        $service = $this->serviceStarting('update_production', $id, ['quantity' => '20']);
 
         $first = $service->update($id, ['quantity' => '15', 'raw_materials' => 'Otra'], $this->actor());
 
@@ -147,6 +136,58 @@ final class ProductionConcurrencyTest extends TestCase
                 self::$tables->changeLog(),
             ),
         );
+    }
+
+    public function testTwoVoidsOfTheSameProduction(): void
+    {
+        $id = $this->insertProduction();
+        $service = $this->serviceStarting('void_production', $id, ['reason' => 'Segundo motivo']);
+
+        $service->void($id, ['reason' => 'Primer motivo'], $this->actor());
+
+        self::assertSame('409 production_voided', $this->process->result());
+        self::assertSame(['Primer motivo'], array_column(self::$tables->productions(), 'void_reason'));
+        self::assertSame(['Primer motivo'], array_column(self::$tables->changeLog(), 'reason'));
+    }
+
+    public function testProductionIsEditedWhileVoiding(): void
+    {
+        $id = $this->insertProduction();
+        $service = $this->serviceStarting('update_production', $id, ['quantity' => '20']);
+
+        $service->void($id, ['reason' => 'Motivo de ejemplo'], $this->actor());
+
+        self::assertSame('409 production_voided', $this->process->result());
+        self::assertSame(['12.50'], array_column(self::$tables->productions(), 'quantity'));
+        self::assertSame(['void'], array_column(self::$tables->changeLog(), 'action'));
+    }
+
+    public function testProductionIsVoidedWhileEditing(): void
+    {
+        $id = $this->insertProduction();
+        $service = $this->serviceStarting('void_production', $id, ['reason' => 'Motivo de ejemplo']);
+
+        $service->update($id, ['quantity' => '15'], $this->actor());
+
+        self::assertSame('saved', $this->process->result());
+        $saved = self::$tables->productions()[0];
+        self::assertSame(['15.00', 'Motivo de ejemplo'], [$saved['quantity'], $saved['void_reason']]);
+        self::assertSame(['update', 'void'], array_column(self::$tables->changeLog(), 'action'));
+    }
+
+    /**
+     * update() y void() piden la hora con la producción ya bloqueada: ahí empieza
+     * el segundo pedido.
+     *
+     * @param array<string, mixed> $input Los datos del segundo.
+     */
+    private function serviceStarting(string $action, int $id, array $input): ProductionService
+    {
+        return new ProductionService(self::$connection, function () use ($action, $id, $input): int {
+            $this->startSecond($action, $id, $input);
+
+            return self::NOW;
+        });
     }
 
     /**
@@ -178,6 +219,20 @@ final class ProductionConcurrencyTest extends TestCase
             json_encode($input, JSON_THROW_ON_ERROR),
         );
         $this->process->waitUntilBlocked();
+    }
+
+    /**
+     * Crea una producción de 12.50 que registró y procesó quien hace los pedidos.
+     */
+    private function insertProduction(): int
+    {
+        return self::$tables->insertProduction([
+            'product_id' => $this->productId,
+            'section_id' => $this->sectionId,
+            'unit_id' => $this->unitId,
+            'registered_by' => $this->userId,
+            'processed_by' => $this->userId,
+        ]);
     }
 
     private function actor(): User
