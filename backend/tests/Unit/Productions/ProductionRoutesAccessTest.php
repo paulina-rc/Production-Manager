@@ -31,6 +31,8 @@ final class ProductionRoutesAccessTest extends TestCase
                 'POST /api/productions',
                 'GET /api/productions/{id}',
                 'PATCH /api/productions/{id}',
+                'POST /api/productions/{id}/void',
+                'GET /api/productions/{id}/history',
             ],
             array_keys($routes),
         );
@@ -38,7 +40,7 @@ final class ProductionRoutesAccessTest extends TestCase
         foreach ($routes as $name => $access) {
             self::assertFalse($access->isPublic, "{$name} es pública.");
             self::assertFalse($access->allowsPendingPassword, "{$name} permite una contraseña temporal pendiente.");
-            // Qué producciones edita cada rol se revisa en ProductionPolicyTest.
+            // Qué producciones edita y anula cada rol se revisa en ProductionPolicyTest.
             self::assertSame(
                 Role::cases(),
                 array_values(array_filter(Role::cases(), $access->allowsRole(...))),

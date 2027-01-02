@@ -71,11 +71,42 @@ final class ProductionController
      */
     public function update(Request $request, array $params, User $user): Response
     {
-        // Va antes de leer el cuerpo: si la producción no existe o no la puede
-        // editar, la respuesta es 404 o 403 aunque el JSON esté mal formado.
+        // Va antes de leer el cuerpo: si la producción no existe, no la puede
+        // editar o está anulada, la respuesta es 404, 403 o 409 aunque el JSON
+        // esté mal formado.
         $id = $this->productions->findEditable((int) $params['id'], $user)->id;
 
         return Response::data(self::production($this->productions->update($id, $request->json(), $user), $user));
+    }
+
+    /**
+     * @param array<string, string> $params
+     */
+    public function void(Request $request, array $params, User $user): Response
+    {
+        // Va antes de leer el cuerpo, igual que en update().
+        $id = $this->productions->findEditable((int) $params['id'], $user)->id;
+
+        return Response::data(self::production($this->productions->void($id, $request->json(), $user), $user));
+    }
+
+    /**
+     * @param array<string, string> $params
+     */
+    public function history(Request $request, array $params): Response
+    {
+        $result = $this->productions->history(
+            (int) $params['id'],
+            $request->query('page'),
+            $request->query('per_page'),
+        );
+
+        return Response::list(
+            array_map(self::change(...), $result['changes']),
+            $result['page'],
+            $result['per_page'],
+            $result['total'],
+        );
     }
 
     /**
@@ -118,6 +149,27 @@ final class ProductionController
                 && ProductionPolicy::canEdit($user, $production->registeredBy['id']),
             'created_at' => ApiTime::format($production->createdAt),
             'updated_at' => ApiTime::format($production->updatedAt),
+        ];
+    }
+
+    /**
+     * Nombra cada campo, igual que production().
+     *
+     * @return array<string, array<mixed>|int|string|null>
+     */
+    private static function change(Change $change): array
+    {
+        return [
+            'id' => $change->id,
+            'action' => $change->action,
+            'user' => [
+                'id' => $change->user['id'],
+                'full_name' => $change->user['full_name'],
+                'role' => $change->user['role'],
+            ],
+            'changes' => $change->changes,
+            'reason' => $change->reason,
+            'created_at' => ApiTime::format($change->createdAt),
         ];
     }
 

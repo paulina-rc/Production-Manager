@@ -110,13 +110,15 @@ return static function (Router $router, Connection $database, Config $config, Se
     $router->get('/api/sections/{id}', $sections->show(...), $everyRole);
     $router->patch('/api/sections/{id}', $sections->update(...), $onlyAdmin);
 
-    // Producciones: docs/api/producciones.md. Un profesor solo edita las que
-    // registró: eso depende de cada producción y lo revisa el servicio.
+    // Producciones: docs/api/producciones.md. Un profesor solo edita y
+    // anula las que registró: eso depende de cada producción y lo revisa el servicio.
     $productions = new ProductionController(new ProductionService($database));
     $router->get('/api/productions', $productions->list(...), $everyRole);
     $router->post('/api/productions', $productions->create(...), $everyRole);
     $router->get('/api/productions/{id}', $productions->show(...), $everyRole);
     $router->patch('/api/productions/{id}', $productions->update(...), $everyRole);
+    $router->post('/api/productions/{id}/void', $productions->void(...), $everyRole);
+    $router->get('/api/productions/{id}/history', $productions->history(...), $everyRole);
 
     $people = new PersonController(new PersonRepository($database));
     $router->get('/api/people', $people->list(...), $everyRole);
